@@ -147,16 +147,10 @@ run:
   cpu_set: [9, 15, 16, 17, 18, 19]
   mem_min_gb: 40
 
-pending:                           # open author decisions; the runner refuses while any is here
-  h1_h2_test_of_record: >-
-    Real-layout dry run (2026-11-05): CR1 is liberal for H1 (size 0.11-0.12, 95% coverage
-    0.88-0.895) and for H2 at +Delta (coverage 0.898; size 0.076). The restricted wild score
-    bootstrap (Webb, 999, clusters = units) has size 0.05-0.06 (H1) and 0.054 (H2). Recommended:
-    its p-value as the test of record for H1 and H2, with intervals by inverting it (coverage to
-    be checked on the real layout before the tag: H2 about 15 min, H1 about 5 core-hours);
-    alternative: keep CR1 and disclose the dry-run size and coverage.
-  s1_qwi_status: >-
-    Real-layout dry run: S1 (QWI) matched test size 0.105 and inverted-interval coverage 0.885 at
-    phi = 1 (fails), 0.060 and 0.94 at phi = 3 (passes). Recommended: apply the author's fallback of
-    2026-11-01 (S1 from a failing source is reported as descriptive); alternative: keep it with
-    the result disclosed.
+decided:                           # author decisions 2026-11-05 (docs/decisions.md), coded in p4_analysis
+  h1_h2_test_of_record: wild_score_inverted   # P4-a: restricted wild score bootstrap p (Webb, B_wild,
+                                              # clusters = units), 90/95% intervals inverting it;
+                                              # coverage checked 2026-11-07 (design.md section 10)
+  s1_qwi_status: descriptive                  # P4-b: no label, outside the secondary family
+
+pending: {}                        # open author decisions; the runner refuses while any is here
