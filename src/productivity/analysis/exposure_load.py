@@ -556,7 +556,7 @@ def acs_persons(c: dict, year: int, real: bool = False, synthetic: bool = False,
                    else [])
     if not real:
         cols = [k for k in cols if k not in ACS_OUTCOMES]
-    d = pq.read_table(p, columns=cols).to_pandas()
+    d = numeric_outcomes(pq.read_table(p, columns=cols).to_pandas())
     gq = c["acs"]["group_quarters"]
     if year < 2019:
         d = d[~d.RELP.isin(gq["relp_before_2019"])]
@@ -569,6 +569,19 @@ def acs_persons(c: dict, year: int, real: bool = False, synthetic: bool = False,
     if synthetic:
         d = synthetic_acs(d, year, seed + year)
     return d.reset_index(drop=True)
+
+
+def numeric_outcomes(d: pd.DataFrame) -> pd.DataFrame:
+    """Post-freeze deviation 2026-11-09 (docs/decisions.md): the 2014 extract stores WAGP and WKHP
+    as text, with a single blank where the other years hold a null. Text columns among the
+    outcomes are converted to numbers, blank -> missing, as in the other years; any other
+    non-numeric text raises."""
+    for k in ACS_OUTCOMES:
+        if k in d and not pd.api.types.is_numeric_dtype(d[k]):
+            v = d[k].astype("string").str.strip()
+            v = v.where(v.notna() & (v != ""))
+            d[k] = pd.to_numeric(v.astype(object).where(v.notna(), np.nan), errors="raise")
+    return d
 
 
 def acs_band(age: pd.Series, c: dict) -> pd.Series:
