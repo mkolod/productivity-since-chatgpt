@@ -1,8 +1,8 @@
 # METHODS: Paper 18 (P18), US productivity since ChatGPT (exploratory)
 
 Plan: `docs/notes/productivity_paper_analysis_plan.md` (commit 521848d4; amendment 1, d5f1dd76).
-Results: `docs/notes/productivity_paper_results.md`. Paper: `paper/paper.tex` (draft v4, 2026-12-05;
-rendered as ~/ai-labor-papers/p18_productivity_v4.1.pdf). Responses: `docs/notes/productivity_v1_response.md`
+Results: `docs/notes/productivity_paper_results.md`. Paper: `paper/paper.tex` (draft v5, 2026-12-05;
+rendered as ~/ai-labor-papers/p18_productivity_v5.pdf). Responses: `docs/notes/productivity_v1_response.md`
 (v1), `docs/notes/p18_v2_response.md` (v2). Section numbers below are those of draft v3 (unchanged from v2).
 Run on spark-5856, core 0 (figures also cores 2–4, 10). Raw data are read from `data/raw/` (gitignored;
 sha256 in `data/provenance.jsonl`).
