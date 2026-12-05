@@ -1,0 +1,162 @@
+# Analysis plan: "US productivity since ChatGPT: a return to normal, not (yet) an AI boom?"
+
+Written 2026-12-05, before any result below sections A–D was computed. Committed before the one
+approved download (BLS ip) and before any new estimate. **Everything in this paper is exploratory.**
+The headline break findings (section 0) were seen before this plan was written, so nothing here is
+a confirmatory test; the plan only fixes the *next* computations so that they are not chosen after
+seeing their own results. Deviations from this plan will be logged in
+`docs/notes/productivity_paper_results.md` (section "Deviations") and labeled where they are reported.
+
+## 0. What was already seen (not re-decided here)
+
+Data: BLS PRS85006093 (nonfarm business output per hour, `data/raw/bls_productivity_p7v8/2026-11-29/pr.data.1.AllData`)
+and Fernald's quarterly TFP file (vintage produced 2026-11-06, through 2026Q3;
+`data/raw/sffed_tfp/2026-11-12/quarterly_tfp.xlsx`). Growth g<sub>t</sub> = 400·Δln(level), % per year (annual rate).
+
+Break design ("the design" below): OLS of g<sub>t</sub> on a constant, post<sub>t</sub> = 1{t ≥ 2022Q4}, and
+one dummy per quarter 2020Q2–2021Q4 (pandemic); sample 2005Q1 to the last quarter; Newey–West HAC
+with 4 lags. Seen results: output per hour +1.37 pp/yr [90%: 0.70, 2.04]; TFP +1.17 [0.50, 1.83];
+Bonferroni over 8 break dates 2022Q4–2024Q3, p = 0.006 and 0.015; against 1947–2004 the shift is
+small and imprecise, and post-2022Q4 growth is below the 1995–2004 rates; growth rates are I(0)
+(ADF/KPSS), log levels I(1). Scripts: `tools/figures/us_productivity_*.py` (exploratory, brought into
+this branch unchanged).
+
+Reporting rules (program standards): changes in pp/yr with the base level stated; estimates with
+90% intervals and continuous p-values (raw, and adjusted where a family is named); no
+"significant/insignificant" verdicts. Pre-set margins of economic interest (Δ, marked on figures):
+**Δ<sub>agg</sub> = 0.5 pp/yr** for aggregate growth shifts (about one third of 2005–2019 output-per-hour
+growth of roughly 1.5%/yr, a change that would matter for any 2030 projection) and
+**Δ<sub>ind</sub> = 0.5 pp/yr per one industry-level SD of exposure** for section C.
+
+HAC check (all time-series regressions): besides 4 lags (primary, kept for comparability with what
+was seen), Newey–West with S = ⌈1.3√T⌉ lags (Lazarus–Lewis–Stock–Watson 2018 bandwidth, normal
+critical values) is reported in a robustness column. No other variants.
+
+## A. Growth accounting of the shift
+
+Source: Fernald quarterly sheet, columns dY, dhours, dLP, dk, dLQ, alpha, dtfp, dutil, dtfp_util
+(all 400·Δln). Fernald's output is business-sector output (average of product and income sides),
+so dLP differs from BLS PRS85006093; both are reported, and the decomposition uses Fernald's dLP.
+
+Components, each quarter:
+- capital deepening CD<sub>t</sub> = alpha<sub>t</sub>·(dk<sub>t</sub> − dhours<sub>t</sub>)
+- labor composition LC<sub>t</sub> = (1 − alpha<sub>t</sub>)·dLQ<sub>t</sub>
+- TFP dtfp<sub>t</sub>; split further as dtfp<sub>t</sub> = dutil<sub>t</sub> + dtfp_util<sub>t</sub>
+
+Identity checks (run and reported before any regression; tolerance 0.01 pp/yr per quarter, max
+absolute residual reported): (i) dLP = dY − dhours; (ii) dLP = CD + LC + dtfp;
+(iii) dtfp = dutil + dtfp_util. If (ii) or (iii) fails beyond tolerance, the residual is reported
+as its own component ("residual") and the failure is logged; nothing is rescaled.
+
+Estimation: each component, and dLP, through the design (same sample, dummies, HAC). OLS is linear,
+so the component shifts sum to the dLP shift exactly (shown in the table as a check). Report for
+each: pre mean (2005Q1–2022Q3, ex-pandemic dummies), shift, 90% interval, p; the share of the dLP
+shift each component accounts for (point estimate only). Also BLS PRS85006093 through the design
+for comparison. Same table repeated with 1995Q1–2004Q4 and 1947Q2–2004Q4 component means
+(descriptive, no test), so the reader sees whether the post-2022Q4 mix resembles 1995–2004.
+
+## B. Acceleration (H0: no change in the slope of growth)
+
+Series: BLS output per hour (PRS85006093), Fernald dtfp and dtfp_util.
+
+**B1. Joint mean + slope break at 2022Q4.** g<sub>t</sub> = a + b·post<sub>t</sub> + c·post<sub>t</sub>·(τ<sub>t</sub>/4) + pandemic dummies + e<sub>t</sub>,
+τ<sub>t</sub> = quarters since 2022Q4 (0 in 2022Q4), so c is the change in growth per year of
+post-period time (pp/yr per year). Sample 2005Q1–last; HAC 4 lags (and the S-lag check). Report b, c,
+90% intervals, p for c (the test of H0), and the fitted growth at 2022Q4 and at the last quarter.
+
+**B2. Change in four-quarter-average growth.** a<sub>t</sub> = mean(g<sub>t−3</sub>, …, g<sub>t</sub>);
+S<sub>t</sub> = a<sub>t</sub> − a<sub>t−8</sub> (8-quarter change in 4-quarter-average growth).
+- Current value: S<sub>T</sub> at the last quarter T.
+- 1995 episode at the matching point: S at 1995Q1 + k, where k = number of quarters from 2022Q4 to T
+  (k = 15 if T = 2026Q3, i.e. 1998Q4). Also S averaged over 1995Q1–2004Q4 and its min–max.
+- Reference distribution: S<sub>t</sub> for every t from 1950Q1 to T, excluding any t whose two
+  averaging windows (t−11 … t) contain a quarter in 2020Q2–2021Q4. Report the percentile of S<sub>T</sub>
+  in that distribution and the percentile of the 1995 matching value. Descriptive (overlapping
+  windows; no p-value claimed).
+
+**B3. Bonferroni over break dates.** B1 re-estimated with the break at each of the 8 dates
+2022Q4–2024Q3 (same family as before); report c, raw p, and Bonferroni p = min(1, 8·min p).
+
+**Power.** For B1, the minimum detectable slope at 80% power for a two-sided 10% test,
+MDE = (1.645 + 0.842)·SE(ĉ), using the estimated HAC SE (a design-based approximation, not
+"observed power"); translated into the extra growth it implies at T. State plainly that with
+~12–16 post quarters, a slope of the size that a gradual AI diffusion would plausibly produce in
+the first years is below the MDE unless the MDE turns out small.
+
+## C. Industry test
+
+**Data.** BLS labor productivity for detailed industries (ip time-series database,
+download.bls.gov/pub/time.series/ip/, the one approved download; contact-email User-Agent;
+sha256 + provenance). Measure: the annual output-per-hour index for each industry (all-workers
+basis; the "employees" basis only if all-workers is not published for that industry, flagged).
+Growth = 100·Δln(index) per year.
+
+**Windows** (annual data). Post: average annual growth from 2022 to E, where E is the latest
+year with output per hour published for at least 80% of matched industries (else E − 1); 2022 is a
+base year, so post years are 2023…E. Baselines: 2014→2019 ("2015–2019") and 2004→2019 ("2005–2019").
+Outcome Y1<sub>i</sub> = post − 2015–19 baseline; Y2<sub>i</sub> = post − 2005–19 baseline.
+Placebo outcome P<sub>i</sub> = (2014→2019) − (2004→2014).
+
+**Exposure** (occupation level, from data already in the repo; Paper 3/Paper 4 pipeline):
+- E1 (primary): Eloundou et al. human-rated β (`eloundou_human_beta`, P3's OCC2010 file).
+- E2: Anthropic Economic Index observed exposure (`data/raw/aei_p7v8/.../labor_market_impacts_job_exposure.csv`,
+  SOC 2018 detailed → OCC2010 with P4's `soc_to_occ2010`, unweighted mean over SOC codes).
+- E3: Felten–Raj–Seamans AIOE (`aioe`). E4: Webb AI patent exposure (`webb_pct_ai`; licence: cite
+  Webb 2019, never upload raw scores; only derived industry coefficients are committed).
+- E5: Eloundou GPT-4-rated β (`eloundou_gpt4_beta`).
+Each standardized across occupations with OEWS May 2021 weights (P4's `exposure_occ`).
+
+**Industry mapping.** OEWS May 2019 national 4-digit industry staffing
+(`data/raw/p4_oews_2019_ind/.../oesm19in4.zip`, already in the repo) with P4's `oews_staffing`
+(bridged 2017/2022 NAICS units, broad-group fallback for hybrid SOC codes): E<sub>u</sub> =
+Σ<sub>o</sub> s<sub>uo</sub> e<sub>o</sub>. An ip industry is matched when its NAICS code is a 4-digit code (or a
+list of 4-digit codes) that falls in a P4 unit; an ip industry spanning several units takes their
+employment-weighted mean; several ip industries in one unit each take the unit's exposure. 3-, 5- and
+6-digit ip industries are not used (no double counting). Coverage (industries, 2019 employment
+share) is reported.
+
+**Specification** (fixed): WLS of Y1 on standardized E (scaled per one industry-level SD,
+employment-weighted across the matched industries), weights = industry hours (or employment if
+hours unpublished) in 2019 from the ip file; HC3 standard errors (cross-section, n < 250).
+- C1: Y1 on E (no controls). C2: Y1 on E + baseline growth (2014→2019) + pandemic shock
+  (Δln hours 2019→2020). C3: Y2 on E + controls of C2 with the 2004→2019 baseline.
+- Unweighted versions of C1–C3 (robustness column).
+- Placebo P: P on E, weights and SEs as C1.
+- Every exposure measure E1–E5 in every specification; BH q-values over the five measures within
+  each specification (exploratory family). Reported: β (pp/yr per industry-SD of exposure), 90%
+  interval, p, q, n.
+- Power: MDE = 2.487·SE(β̂) for C1 with E1, compared with Δ<sub>ind</sub>.
+- Interpretation limits stated in advance: industries with output-per-hour data are a subset
+  (heavy on manufacturing and trade, light on professional services, where exposure is highest);
+  exposure is a shift-share built from 2019 staffing, not randomly assigned; this is a descriptive
+  association, not a causal effect.
+
+If the ip file turns out not to be matchable to OEWS units for at least 40 industries, C is reported
+as not run and the reason logged.
+
+## D. Explanatory context (descriptive only; no causal claims)
+
+From data already in the repo:
+- D1. Capital input growth by asset type (Fernald "Capital-input-details": information-processing
+  equipment, software, R&D, other equipment, structures), pre (2005Q1–2022Q3) vs post means with the
+  design (intervals shown, labeled descriptive), and income-share-weighted contributions.
+- D2. Business AI use rate (Census BTOS AI Core Questions, `data/raw/btos_ai/2026-11-05/`), plotted
+  over its whole span; no regression.
+- D3. Labor composition (dLQ) is already in A.
+Not in the repo, so listed and **not fetched**: Census Business Formation Statistics (business
+applications), Business Dynamics Statistics (reallocation rates), BLS JOLTS quit/hire rates, BEA
+fixed assets by type (detailed). They are named in the results note as possible additions only.
+
+## Figures (presentation only)
+
+Program house style where available (R ggplot via `ail_save`); otherwise a logged deviation.
+F1 growth-accounting shifts with 90% intervals and the Δ<sub>agg</sub> margin; F2 B2 distribution with
+current and 1995 matching values; F3 industry scatter (E1) with WLS fit and 90% band, and a
+coefficient plot over E1–E5 × C1–C3 + placebo with Δ<sub>ind</sub>; F4 D1/D2 context.
+
+## Disclosure (to appear in the paper)
+
+The 2022Q4 mean-shift design and a Kalman trend ramp were set before results; the Bonferroni family,
+the 1947–2004 and 1995–2004 comparisons, and this whole plan (A–D) were written after the headline
+shift was seen. All results of this plan are reported, including null and adverse ones. No
+specification search.
