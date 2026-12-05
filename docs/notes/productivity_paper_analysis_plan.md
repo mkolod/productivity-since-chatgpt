@@ -160,3 +160,70 @@ The 2022Q4 mean-shift design and a Kalman trend ramp were set before results; th
 the 1947–2004 and 1995–2004 comparisons, and this whole plan (A–D) were written after the headline
 shift was seen. All results of this plan are reported, including null and adverse ones. No
 specification search.
+
+## Amendment 1 (2026-12-05, before any new result was computed)
+
+Logged after the plan commit and before any estimate of sections A–E. Sources: an author note on
+break interactions, and the prior-art notes `docs/notes/productivity_prior_art_2026-12-05.md`
+(sections 1–3). Still exploratory throughout.
+
+**1a. Data deviation (C).** The approved scripted pull of the BLS ip database returned HTTP 403
+(index and `ip.txt`, program User-Agent with a contact email, 2026-12-05). Per the rule, no other
+route was tried. The repo already holds the same BLS data as the author's manual browser download
+`data/raw/manual/p7/labor-productivity-detailed-industries.xlsx` (BLS "Annual labor productivity
+and costs: detailed industries", released 2026-09-24; provenance line `p7_bls_productivity`,
+sha256 9c121392…). Section C uses its MachineReadable sheet (Basis "All workers", Measure "Labor
+productivity" index, and "Hours worked" for weights and the pandemic shock). Nothing else changes in C.
+
+**1b. Primary contribution: "which normal?" test (new section W).** For each of: BLS output per
+hour; Fernald dLP, dtfp, dtfp_util, dutil; and the components CD and LC of section A: the
+post-2022Q4 mean against each regime: 1947–73 (1947Q2–1972Q4), 1947–2004 (1947Q2–2004Q4),
+1973–95 (1973Q1–1994Q4), 1995–2004 (1995Q1–2004Q4), 2005–22 (2005Q1–2022Q3, with the pandemic
+dummies). Regression on the pooled regime + post sample: constant + post dummy (+ pandemic dummies
+for the 2005–22 regime only); HAC 4 lags (S-lag check). Report regime mean, post mean, difference,
+90% interval, p, and BH q over the five regimes within each series. Reading aid (no verdict): whether
+the 90% interval lies inside ±Δ<sub>agg</sub>.
+
+**1c. Andrews sup-Wald (new, beside B3's Bonferroni).** Mean shift at an unknown date, 15% trimming,
+sample 2005Q1–T, pandemic dummies, HAC 4; for BLS output per hour, dtfp, dtfp_util. Report sup-W,
+its date, the Wald at 2022Q4, and the asymptotic p-value from a simulation of
+sup<sub>r∈[0.15,0.85]</sub> B(r)²/(r(1−r)) (Brownian bridge, 20,000 draws, 2,000-step grid, seed 20261205);
+Andrews (1993) critical values quoted beside it. Secondary: the same on 1947Q2–T.
+
+**1d. Against published forecasts (new section F).** Table and figure placing the 90% intervals of
+the TFP and util-adjusted TFP shifts (vs 2005–22, and vs 1947–2004) beside TFP-growth forecasts:
+Acemoglu (2025) ≤ 0.7% cumulative over 10 years (≈ 0.07 pp/yr); Aghion & Bunel (2024) median
+0.68 pp/yr; Filippucci, Gal & Schief (OECD 2024) 0.25–0.6 pp/yr; and the output-per-hour shift
+beside Briggs & Kodnani (Goldman Sachs 2023) +1.5 pp/yr over 10 years. Figures as in the notes; to
+be checked against the sources before the paper. Stated limit: these are 10-year averages, not
+2023–26 paths (GS assumed no boost before 2027), so the comparison is descriptive.
+
+**1e. A and C become replication/context.** The decomposition replicates Fernald (Nov 2026 slides;
+utilization explains the measured-TFP pickup); the industry test sits beside Çakır Melek & Miller
+(KC Fed 2026), Hobijn et al. (Chicago Fed 2025), Leukhina & Bass (St. Louis Fed 2025) and Dao &
+Platzer (IMF 2024). Both are run as planned and cited; neither is a headline.
+
+**1f. Vintages.** The repo holds one vintage of each series: Fernald produced 2026-11-06 (two pulls,
+identical sha256), BLS pr pulled 2026-11-29, BLS detailed industries released 2026-09-24. No
+vintage sensitivity is possible without new downloads (ALFRED OPHNFB vintages; older Fernald
+files); listed, not fetched. The paper states this as a limit (the Cleveland Fed regime result
+flipped with the Nov-2024 revision).
+
+**1g. Explanatory variables: full-sample exogenous regressors, no break interactions (author
+note).** Primary explanatory specification (new section E): the design plus X<sub>t</sub> entered over the
+WHOLE sample (2005Q1–T), no X × post terms; the question is whether X absorbs the 2022Q4 shift,
+read from b with and without X (both reported, with intervals). Dependent series: BLS output per
+hour and dtfp. X candidates from the repo: (i) Fernald's utilization dutil<sub>t</sub>; (ii) the
+four-quarter change in the unemployment rate (Fernald & Li 2022), unemployment rate = 1 − CE16OV/CLF16OV
+from `fred_p16_us` (quarterly means of monthly values; if not through T, `alfred_p12_unrate`, latest
+vintage); (iii) capital deepening CD<sub>t</sub> (for output per hour only). Each alone, then (i)+(ii) jointly.
+No other X. D stays descriptive.
+
+**1h. B1 kept, labeled low-power.** The slope-break test is reported with the effective post-break
+n (number of post-2022Q4 quarters) and explicitly labeled low-power/few post-break points. Fixed
+power calculation (replaces the MDE-only line): (i) analytic MDE = 2.487·SE(ĉ); (ii) simulation:
+AR(p), p ≤ 4 by AIC, fitted to 2005Q1–2022Q3 growth with pandemic quarters removed (the AR is
+fitted on the series with pandemic quarters set to the pre-period mean); 2,000 series of length
+equal to the actual sample, with a post-2022Q4 ramp of slope c* ∈ {0, 0.25, 0.5, 1.0, 1.5}
+pp/yr per year added; rejection rate of the B1 test at the 10% level (two-sided); seed 20261205.
+Same simulation gives the power of the mean-shift test for shifts of {0.25, 0.5, 1.0, 1.5} pp/yr.
