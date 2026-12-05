@@ -20,6 +20,7 @@ PAPER = HERE.parent / "paper"
 MINUS = "−"
 SER = {"LP": "bls_lp", "TFP": "dtfp", "UTFP": "dtfp_util", "FLP": "fernald_dLP", "CD": "CD", "LC": "LC",
        "UTIL": "dutil"}
+BBD_PER_USER_1124 = 5.4  # Bick, Blandin & Deming (2025, On the Economy, 27 Feb): users saved 5.4% of work hours
 REG = {"4773": "1947-73", "4704": "1947-2004", "7395": "1973-95", "9504": "1995-2004", "0522": "2005-22"}
 
 
@@ -43,6 +44,13 @@ def pct(x, d=0):
     return f"{100 * x:.{d}f}"
 
 
+def ordinal(s: str) -> str:
+    """'66' -> '66th', '72' -> '72nd' (English ordinal suffix for an integer string)."""
+    n = int(s)
+    suf = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suf}"
+
+
 def load():
     C = pd.read_csv(OUT / "cal_break_slope.csv")
     return dict(
@@ -57,7 +65,12 @@ def load():
         RA=pd.read_csv(OUT / "rps_aggregate.csv"), RO=pd.read_csv(OUT / "rps_occupation.csv"),
         RS=json.load(open(OUT / "rps_summary.json")), FC=pd.read_csv(OUT / "F_forecasts_v2.csv"),
         BT=pd.read_csv(OUT / "D2_btos_ai_use.csv"), META=json.load(open(OUT / "meta.json")),
-        B1=pd.read_csv(OUT / "B1_slope_break.csv"), PW1=pd.read_csv(OUT / "power_simulation.csv"))
+        B1=pd.read_csv(OUT / "B1_slope_break.csv"), PW1=pd.read_csv(OUT / "power_simulation.csv"),
+        # v3 (post-hoc, second-round reviews): prod_v3_checks.py
+        L3=pd.read_csv(OUT / "v3_leverage.csv"), LP3=pd.read_csv(OUT / "v3_leverage_power.csv"),
+        WB3=pd.read_csv(OUT / "v3_wild_weighted.csv"), ST3=pd.read_csv(OUT / "v3_survey_timing.csv"),
+        K3=json.load(open(OUT / "v3_checks.json")),
+        DR=pd.read_csv(OUT / "C_robust_dropped.csv"))
 
 
 def cal(C, s, stat, dgp="fill"):
@@ -136,6 +149,7 @@ def values(D) -> dict[str, str]:
         V[f"post-{tag}"] = f(W[W.series == s].post_mean.iloc[0])
     # ---- descriptive checks
     V["rank-pct"] = f(K["rank_pct_to_2004"], 0); V["rank-n"] = str(K["rank_n_windows_to_2004"])
+    V["rank-ord"] = ordinal(V["rank-pct"]); V["rank22-ord"] = ordinal(f(K["rank_pct_to_2022Q3_nonpand"], 0))
     V["rank-first"] = K["rank_first_window_end"]
     V["rank22-pct"] = f(K["rank_pct_to_2022Q3_nonpand"], 0); V["rank22-n"] = str(K["rank_n_windows_to_2022Q3_nonpand"])
     V["win2020Q3"] = f(K["window_2020Q3"]); V["win2021Q2"] = f(K["window_2021Q2"])
@@ -166,6 +180,7 @@ def values(D) -> dict[str, str]:
     for tag in ["LP", "TFP", "UTFP"]:
         r = b2.loc[SER[tag]]
         V[f"S-{tag}"] = f(r.S_last, 1, sign=True); V[f"Spct-{tag}"] = f(r.S_last_percentile, 0)
+        V[f"Spct-{tag}-ord"] = ordinal(V[f"Spct-{tag}"])
         V[f"S95-{tag}"] = f(r.S_1995_match, 1, sign=True); V[f"S95pct-{tag}"] = f(r.S_1995_match_percentile, 0)
         V[f"a4-{tag}"] = f(r.a4_last, 1); V[f"a4m8-{tag}"] = f(r.a4_last_minus8, 1)
     V["S-match"] = b2.loc["bls_lp", "match_1995"]
@@ -220,11 +235,15 @@ def values(D) -> dict[str, str]:
     V["rps-all-s"] = f(R["all_saved"], 1)
     V["rps-pu-med"] = f(R["occ_per_user_median"], 1)
     RO = D["RO"].set_index("occupation")
-    for k, nm in [("cm", "Computer & Math"), ("mgmt", "Management"), ("office", "Office & Admin"),
-                  ("prod", "Production"), ("food", "Food Prep & Serving"), ("bg", "Building & Grounds")]:
-        V[f"rps-{k}-ad"] = f(RO.loc[nm, "adoption"], 1); V[f"rps-{k}-s"] = f(RO.loc[nm, "saved"], 1)
-        V[f"rps-{k}-pu"] = f(RO.loc[nm, "saved_per_user"], 1)
-    V["rps-ad-min"] = f(RO.adoption.min(), 0); V["rps-ad-max"] = f(RO.adoption.max(), 0)
+    # v3: one worked example only (author decision, 2026-12-05: no occupation table or figure)
+    V["rps-cm-ad"] = f(RO.loc["Computer & Math", "adoption"], 1); V["rps-cm-s"] = f(RO.loc["Computer & Math", "saved"], 1)
+    # Illustrative example (author, 2026-12-05): one number from each BBD source. Share using GenAI for
+    # work in computer & math occupations: tracker, August 2026 (above). Hours saved among users: 5.4%
+    # of users' work hours, all users, November 2024 (Bick, Blandin & Deming, St. Louis Fed On the
+    # Economy, 27 Feb 2025; quoted in the text). No occupation-specific per-user figure is used.
+    V["bbd-peruser"] = f(BBD_PER_USER_1124, 1)
+    prod = RO.loc["Computer & Math", "adoption"] * BBD_PER_USER_1124 / 100
+    V["rps-cm-ill"] = f(prod, 1); V["rps-cm-ill-lvl"] = f(R["conversion"] * prod, 1)
     # ---- forecasts and BTOS
     FC = D["FC"].set_index("forecast")
     V["fc-acem"] = f(FC.iloc[0].lo, 3); V["fc-oecd-lo"] = f(FC.iloc[1].lo); V["fc-oecd-hi"] = f(FC.iloc[1].hi, 1)
@@ -237,6 +256,72 @@ def values(D) -> dict[str, str]:
     p = P[(P.series == "bls_lp") & (P.stat == "slope") & (P.dgp == "fill")].iloc[0]
     V["mde-LP-extra"] = f(p.mde80_cal * (int(D["META"]["post_quarters_fernald"]) - 1) / 4, 1)
     V["T"] = D["META"]["T_fernald"]; V["npost"] = str(D["META"]["post_quarters_fernald"])
+    V.update(values_v3(D))
+    return V
+
+
+def values_v3(D) -> dict[str, str]:
+    """Numbers added in draft v3 (post-hoc, after the second-round reviews)."""
+    V: dict[str, str] = {}
+    C, P, W, K3, L3, LP3 = D["C"], D["P"], D["W"], D["K3"], D["L3"], D["LP3"]
+    # N16 / D8: slope without 2023 and without 2022Q4 (trend on 2024Q1-2026Q3)
+    for tag in ["LP", "TFP", "UTFP"]:
+        s = SER[tag]
+        for stat, key in [("slope_no2023", "lev23"), ("slope_no2023_no22q4", "slopeno2223")]:
+            r = L3[(L3.series == s) & (L3.stat == stat) & (L3.dgp == "fill")].iloc[0]
+            V[f"{key}-{tag}"] = f(r.est, sign=True); V[f"{key}-{tag}-lo"] = f(r.lo90); V[f"{key}-{tag}-hi"] = f(r.hi90)
+            V[f"{key}-{tag}-pc"] = fp(r.p_cal); V[f"{key}-{tag}-cv"] = f(r.cv90)
+            rr = L3[(L3.series == s) & (L3.stat == stat)]
+            V[f"{key}-{tag}-pcmin"] = fp(rr.p_cal.min()); V[f"{key}-{tag}-pcmax"] = fp(rr.p_cal.max())
+            pw = LP3[(LP3.series == s) & (LP3.stat == stat) & (LP3.dgp == "fill")].iloc[0]
+            V[f"{key}-{tag}-mde"] = f(pw.mde80_cal, 1)
+        V[f"slopeno2223-{tag}-n"] = str(int(L3[(L3.series == s) & (L3.stat == "slope_no2023_no22q4")].n_undummied_post.iloc[0]))
+    # reproduction check: the v2 row recomputed from the same draws
+    for tag in ["LP", "TFP", "UTFP"]:
+        a = L3[(L3.series == SER[tag]) & (L3.stat == "slope_no2023") & (L3.dgp == "fill")].iloc[0]
+        b = cal(C, SER[tag], "slope_no2023")
+        assert abs(a.lo90 - b.lo90) < 1e-9 and abs(a.p_cal - b.p_cal) < 1e-12, "v3 leverage run does not reproduce v2"
+    # N15: white-noise nulls and the slope critical values
+    z = C[(C.stat == "slope") & C.series.isin(["bls_lp", "dtfp", "dtfp_util"])]
+    wn = z[z.ar_order == 0]
+    V["wn-count"] = str(len(wn)); V["wn-total"] = str(len(z))
+    V["cvslope-wn-min"] = f(wn.cv90.min()); V["cvslope-wn-max"] = f(wn.cv90.max())
+    V["cvslope-LP-fill"] = f(cal(C, "bls_lp", "slope").cv90)
+    # N11: calibrated regime p and q for output per hour (used in text)
+    for rk, reg in REG.items():
+        w = W[(W.series == "bls_lp") & (W.regime == reg)].iloc[0]
+        V[f"wnp-LP-{rk}"] = fp(w.p_cal); V[f"wnq-LP-{rk}"] = f(w.q_bh_cal)
+    # N14: weighted and unweighted wild cluster bootstrap (full enumeration)
+    WB = D["WB3"]
+    for spec, k in [("C1", "c1"), ("C2", "c2")]:
+        for wt, wk in [(True, "w"), (False, "u")]:
+            r = WB[(WB.spec == f"{spec}, sector-clustered") & (WB.weighted == wt)].iloc[0]
+            V[f"wild3-{k}-{wk}"] = fp(r.p_wild_enum)
+    V["wild3-draws"] = f"{int(WB.draws.iloc[0]):,}"
+    DR = D["DR"].sort_values(["last_year", "sector", "industry"], ascending=[False, True, True])
+    V["ind-dropped-names"] = "; ".join(f"{r.industry} ({r.last_year})" for r in DR.itertuples()).replace("&", "\\&")
+    # N1-N6: survey
+    V["rps-yrobs26"] = f(K3["obs_1124_0826"]); V["rps-se26"] = f(K3["se_launch_0826"], 3)
+    V["rps-se26-2"] = f(K3["se_launch_0826"])
+    V["rps-ci26-lo"] = f(K3["lo90_launch_0826"]); V["rps-ci26-hi"] = f(K3["hi90_launch_0826"])
+    V["rps-range-lo"] = f(K3["range_lo"], 1); V["rps-range-hi"] = f(K3["range_hi"], 1)
+    V["rps-ratio-0522"] = pct(K3["ratio_0826_shift"]); V["rps-ratio-0519"] = pct(K3["ratio_0826_shift19"])
+    V["rps-ratio-4704"] = pct(K3["ratio_0826_gap47"])
+    V["rps-shift-unr"] = f(K3["shift_lp"], 3); V["rps-shift19-unr"] = f(K3["shift19_lp"], 3)
+    V["rps-gap47-unr"] = f(K3["gap47_lp"], 3); V["rps-yr0826-unr"] = f(D["RS"]["ppyr_since_break_0826"], 3)
+    V["rps-lwratio"] = f(K3["per_lastweek_user_0826"], 1)
+    V["shiftpow-030"] = pct(K3["shiftpow_030"]); V["shiftpow-040"] = pct(K3["shiftpow_040"])
+    V["shiftpow-050"] = pct(K3["shiftpow_050"]); V["shiftpow-yr0826"] = pct(K3["shiftpow_yr0826"])
+    V["shiftpow-yr0526"] = pct(K3["shiftpow_yr0526"])
+    V["shiftmde-LP"] = f(P[(P.series == "bls_lp") & (P.stat == "shift") & (P.dgp == "fill")].mde80_cal.iloc[0], 1)
+    V["tim-g-first"] = f(K3["timing_first_gain"]); V["tim-g-last"] = f(K3["timing_last_gain"])
+    V["tim-b-first"] = f(K3["timing_first_bls"]); V["tim-b-last"] = f(K3["timing_last_bls"])
+    V["tim-b-max"] = f(K3["timing_max_bls"])
+    V["rps-s0825"] = f(K3["saved_0825"]); V["rps-s0525"] = f(K3["saved_0525"]); V["rps-s1125"] = f(K3["saved_1125"])
+    V["rps-se-early-lo"] = f(K3["se_earlier_min"]); V["rps-se-early-hi"] = f(K3["se_earlier_max"])
+    # N17: bridge column totals (rows sum exactly to capital deepening)
+    br = D["BR"].set_index("part"); parts = br.drop(index="total_CD")
+    V["br-pre-total"] = f(parts.pre_mean.sum()); V["br-post-total"] = f(parts.post_mean.sum())
     return V
 
 
@@ -272,8 +357,10 @@ def tab_slope(D):
     for tag, nm in names.items():
         s = SER[tag]; r = cal(C, s, "slope"); n23 = cal(C, s, "slope_no2023")
         p = P[(P.series == s) & (P.stat == "slope") & (P.dgp == "fill")].iloc[0]
+        L3 = D["L3"]; m = L3[(L3.series == s) & (L3.stat == "slope_no2023_no22q4") & (L3.dgp == "fill")].iloc[0]
         rows.append(f"{nm} & {f(r.est, sign=True)} & [{f(r.est - 1.6448536 * r.se)}, {f(r.est + 1.6448536 * r.se)}] & "
                     f"[{f(r.lo90)}, {f(r.hi90)}] & {fp(r.p_cal)} & {f(n23.est, sign=True)} [{f(n23.lo90)}, {f(n23.hi90)}] & "
+                    f"{f(m.est, sign=True)} [{f(m.lo90)}, {f(m.hi90)}] & "
                     f"{f(r.cv90)} & {pct(p['power_cal_0.25'])} & {pct(p['power_cal_0.4'])} & {pct(p['power_cal_1.0'])} & "
                     f"{pct(p['power_cal_1.7'])} & {f(p.mde80_cal, 1)} \\\\")
     return "\n".join(rows)
@@ -287,7 +374,7 @@ def tab_regimes(D):
         cells = [f(lp.regime_mean)]
         for tag in ["LP", "TFP", "UTFP", "CD"]:
             w = W[(W.series == SER[tag]) & (W.regime == reg)].iloc[0]
-            cells.append(f"{f(w.est, sign=True)} [{f(w.lo90)}, {f(w.hi90)}] ({fp(w.q_bh_cal)})")
+            cells.append(f"{f(w.est, sign=True)} [{f(w.lo90)}, {f(w.hi90)}] ({fp(w.p_cal)}; {fp(w.q_bh_cal)})")
         rows.append(regl[rk] + " & " + " & ".join(cells) + " \\\\")
     return "\n".join(rows)
 
@@ -315,7 +402,9 @@ def tab_bridge(D):
                   ("Hours term, $-\\alpha\\,\\Delta\\ln H$", "hours_term")]:
         r = br.loc[k]
         rows.append(f"{nm} & {f(r.pre_mean)} & {f(r.post_mean)} & {f(r.est, sign=True)} & [{f(r.lo90)}, {f(r.hi90)}] \\\\")
-    rows.append(f"\\midrule Capital deepening, $\\alpha(\\Delta\\ln K-\\Delta\\ln H)$ & & & {f(br.loc['total_CD', 'est'], sign=True)} & \\\\")
+    parts = br.drop(index="total_CD")
+    rows.append(f"\\midrule Capital deepening, $\\alpha(\\Delta\\ln K-\\Delta\\ln H)$ & {f(parts.pre_mean.sum())} & "
+                f"{f(parts.post_mean.sum())} & {f(br.loc['total_CD', 'est'], sign=True)} & \\\\")
     return "\n".join(rows)
 
 
@@ -327,16 +416,6 @@ def tab_rps_agg(D):
         hs = "--" if pd.isna(r.hours_share) else f(r.hours_share, 1)
         lv = "--" if pd.isna(r.implied_level_gain) else f(r.implied_level_gain, 1)
         rows.append(f"{r.date} & {f(r.work_lastweek, 1)} & {f(r.work_any, 1)} & {hs} & {sv} & {lv} \\\\")
-    return "\n".join(rows)
-
-
-def tab_rps_occ(D):
-    RO = D["RO"]; R = D["RS"]; rows = []
-    for _, r in RO.iterrows():
-        rows.append(f"{r.occupation.replace('&', chr(92) + '&')} & {f(r.adoption, 1)} & {f(r.saved_per_user, 1)} & "
-                    f"{f(r.saved)} ({f(r.saved_se)}) \\\\")
-    rows.append(f"\\midrule All workers & {f(R['all_adoption'], 1)} & {f(R['all_per_user'], 1)} & "
-                f"{f(R['all_saved'])} ({f(R['saved_0826_se'])}) \\\\")
     return "\n".join(rows)
 
 
@@ -357,19 +436,28 @@ def tab_ind(D):
             r = CR[(CR.spec == sp) & (CR.weighted == wt)].iloc[0]
             cells.append(f"{f(r.est, sign=True)} [{f(r.lo90)}, {f(r.hi90)}] & {r.n}")
         rows.append(lab[sp].replace("  ", "\\quad ") + " & " + " & ".join(cells) + " \\\\")
+    WB = D["WB3"]
     for sp, nm in [("C1, sector-clustered", "vs 2014--19, sector-clustered"), ("C2, sector-clustered", "both controls, sector-clustered")]:
         cells = []
         for wt in (True, False):
             r = CR[(CR.spec == sp) & (CR.weighted == wt)].iloc[0]
-            extra = "" if wt else f", wild $p$={fp(r.p_wild_cluster)}"
+            wb = WB[(WB.spec == sp) & (WB.weighted == wt)].iloc[0]
+            extra = f", wild $p$={fp(wb.p_wild_enum)}"
             cells.append(f"{f(r.est, sign=True)} [{f(r.lo90)}, {f(r.hi90)}]{extra} & {r.n}")
         rows.append(nm + " & " + " & ".join(cells) + " \\\\")
     return "\n".join(rows)
 
 
+def tab_survey_timing(D):
+    T = D["ST3"]; rows = []
+    for r in T.itertuples():
+        rows.append(f"{r.quarter} & {f(r.saved)} & {f(r.saved_4q_earlier)} & {f(r.implied_4q_gain)} & {f(r.bls_4q_growth)} \\\\")
+    return "\n".join(rows)
+
+
 TABLES = {"tab_breaks": tab_breaks, "tab_timing": tab_timing, "tab_slope": tab_slope, "tab_regimes": tab_regimes,
-          "tab_dgp": tab_dgp, "tab_bridge": tab_bridge, "tab_rps_agg": tab_rps_agg, "tab_rps_occ": tab_rps_occ,
-          "tab_ind": tab_ind}
+          "tab_dgp": tab_dgp, "tab_bridge": tab_bridge, "tab_rps_agg": tab_rps_agg,
+          "tab_ind": tab_ind, "tab_survey_timing": tab_survey_timing}
 
 
 def render(D) -> dict[str, str]:

@@ -100,11 +100,12 @@ ours <- add_cal(rbind(pick("bls_lp", "2005-22", "Output per hour vs 2005–22"),
                       pick("dtfp_util", "1947-2004", "Util.-adj. TFP vs 1947–2004")))
 Fc <- read.csv(file.path(inp, "F_forecasts_v2.csv"))
 rps <- jsonlite::fromJSON(file.path(inp, "rps_summary.json"))
+v3 <- jsonlite::fromJSON(file.path(inp, "v3_checks.json"))  # v3: range over both clocks and endpoints
 fc <- data.frame(lab = c("Acemoglu 2025: TFP, upper bound", "OECD 2024: TFP, scenario range",
                          "Aghion–Bunel 2024: TFP, median", "Goldman Sachs 2023: LP, scenario",
                          "Survey bottom-up (RPS): LP, our estimate"),
-                 lo = c(Fc$lo, min(rps$ppyr_since_break_0826, rps$ppyr_observed_1124_0526)),
-                 hi = c(Fc$hi, rps$ppyr_since_break_0526))
+                 lo = c(Fc$lo, v3$range_lo),
+                 hi = c(Fc$hi, v3$range_hi))
 nr <- nrow(ours) + nrow(fc)
 ours$x <- nr:(nr - nrow(ours) + 1); fc$x <- nrow(fc):1
 f5 <- function(mode) {
@@ -151,31 +152,9 @@ f7 <- function(mode) {
     theme_ailabor(mode)
 }
 
-O <- read.csv(file.path(inp, "rps_occupation.csv"))
-lab_occ <- c("Computer & Math", "Management", "Business & Fin. Ops", "Office & Admin", "Food Prep & Serving",
-             "Building & Grounds")
-f8 <- function(mode) {
-  m <- ail_mode(mode); g <- ail_mix(m$ink, m$paper, 0.6)
-  iso <- expand.grid(adoption = seq(10, 85, 1), per = c(3, 4.5, 6)); iso$saved <- iso$adoption * iso$per / 100
-  O$lab <- ifelse(O$occupation %in% lab_occ, O$occupation, "")
-  ggplot(O, aes(adoption, saved)) +
-    geom_line(data = iso, aes(group = per), colour = g, linetype = "dashed", linewidth = ail_lw(0.5)) +
-    annotate("text", x = 86, y = 86 * c(3, 4.5, 6) / 100, label = paste0(c(3, 4.5, 6), "% per user"),
-             hjust = 0, size = 8, size.unit = "pt", family = ail_font(), colour = g) +
-    geom_linerange(aes(ymin = saved - 1.645 * saved_se, ymax = saved + 1.645 * saved_se),
-                   colour = ail_mix(ail_col(blue, mode), m$paper, 0.5), linewidth = ail_lw(0.8)) +
-    geom_point(shape = 21, size = 2, fill = m$paper, colour = ail_col(blue, mode), stroke = 0.9) +
-    geom_text(aes(label = lab), hjust = -0.1, vjust = -0.6, size = 8, size.unit = "pt", family = ail_font(),
-              colour = m$ink) +
-    scale_x_continuous(limits = c(10, 100)) +
-    labs(title = "Hours saved with generative AI rise with adoption, occupation by occupation",
-         x = "Workers using generative AI for work, any frequency (%)", y = "Work hours saved, all workers (%)",
-         caption = paste0("Real-Time Population Survey, August 2026 wave, 22 occupation groups (St. Louis Fed tracker).\n",
-                          "Bars: 90% intervals from the tracker's standard errors. Dashed: constant savings per user.")) +
-    theme_ailabor(mode)
-}
+# F8 (occupation scatter) removed in draft v3: the paper no longer reproduces per-occupation survey values.
 
-figs <- list(prod_f8_rps_occupations = list(f8, 4.2), prod_f1_growth_accounting = list(f1, 4), prod_f2_which_normal = list(f2, 4.6),
+figs <- list(prod_f1_growth_accounting = list(f1, 4), prod_f2_which_normal = list(f2, 4.6),
              prod_f3_acceleration = list(f3, 3.6), prod_f4_industry = list(f4, 4.8),
              prod_f5_forecasts = list(f5, 4.6), prod_f6_capital_assets = list(f6, 3.4),
              prod_f7_btos = list(f7, 3.4))

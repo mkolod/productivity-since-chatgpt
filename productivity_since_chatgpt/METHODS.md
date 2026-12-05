@@ -1,9 +1,9 @@
 # METHODS: Paper 18 (P18), US productivity since ChatGPT (exploratory)
 
 Plan: `docs/notes/productivity_paper_analysis_plan.md` (commit 521848d4; amendment 1, d5f1dd76).
-Results: `docs/notes/productivity_paper_results.md`. Paper: `paper/paper.tex` (draft v2, 2026-12-05;
-rendered as ~/ai-labor-papers/p18_productivity_v2.pdf). Response to the v1 reviews:
-`docs/notes/productivity_v1_response.md`. Section numbers below are those of draft v2.
+Results: `docs/notes/productivity_paper_results.md`. Paper: `paper/paper.tex` (draft v3, 2026-12-05;
+rendered as ~/ai-labor-papers/p18_productivity_v3.pdf). Responses: `docs/notes/productivity_v1_response.md`
+(v1), `docs/notes/p18_v2_response.md` (v2). Section numbers below are those of draft v3 (unchanged from v2).
 Run on spark-5856, core 0 (figures also cores 2–4, 10). Raw data are read from `data/raw/` (gitignored;
 sha256 in `data/provenance.jsonl`).
 
@@ -27,18 +27,21 @@ sha256 in `data/provenance.jsonl`).
 | **Post-hoc (v2)** Calibrated inference: four null DGPs (fill, 2005–19, exact ML with pandemic missing, residual bootstrap), 20,000 draws; calibrated critical values, intervals and p for the shift, slope, slope without 2023, 2005–19 benchmark, 2023Q1 start, eight-date family and sup-Wald; power and 80% MDE of the slope test; seam-free which-normal comparisons with BH q (Sections 3–7, 9, App. Table 8) | `analysis/prod_calibrated.py` (`hac_t`, `mean_hac`, `designs`, `fit_dgps`, `simulate`, `run_series_dgp`, `which_normal`) | `output/cal_break_slope.csv`, `cal_power.csv`, `cal_power_summary.csv`, `cal_which_normal.csv` |
 | **Post-hoc (v2)** Window rank, 2005–19 and 2023Q1 means, intro windows, utilization shares, capital-deepening bridge, Section 7 common sample, forecast estimands (Sections 1, 4, 5, 7, 9) | `analysis/prod_v2_checks.py` | `output/v2_checks.json`, `v2_capital_bridge.csv`, `F_forecasts_v2.csv` |
 | **Post-hoc (v2)** Industry robustness: C2 as post-period growth, controls one at a time, leave-sector-out, weighted/unweighted, CR1 by sector and wild cluster bootstrap, sector shares, dropped industries (Section 10, App. Table 9) | `analysis/prod_industry_robust.py` (uses `prod_industry`) | `output/C_robust_regressions.csv`, `C_robust_sectors.csv`, `C_robust_dropped.csv` |
-| **Post-hoc, author-requested (v2)** RPS bottom-up cross-check: aggregate waves, occupation table (Aug 2026; May 2026 kept), BBD conversion 1.1/1.4, implied level gain and pp/yr, cross-occupation decomposition (Section 8) | `analysis/prod_rps.py` | `output/rps_aggregate.csv`, `rps_occupation.csv`, `rps_occupation_0526.csv`, `rps_summary.json` |
+| **Post-hoc, author-requested (v2)** RPS bottom-up cross-check: aggregate waves, occupation table (Aug 2026; May 2026 kept), BBD conversion 1.1/1.4, implied level gain and pp/yr, cross-occupation decomposition (Section 8; v3 quotes only the computer-and-mathematical example and the all-worker aggregates, no occupation table or figure) | `analysis/prod_rps.py` | `output/rps_aggregate.csv`, `rps_occupation.csv`, `rps_occupation_0526.csv`, `rps_summary.json` |
+| **Post-hoc (v3)** Slope without 2023 with 2022Q4 also dummied (trend on 2024Q1–2026Q3), all four nulls, same seeds and draws as v2 (the v2 row is reproduced exactly); hours-weighted and unweighted wild cluster bootstrap by full enumeration of the 2^12 Rademacher sign vectors (WLS via √w); survey matched-unit timing table, both observed-window endpoints, sampling interval, ratios under three baselines, last-week-user ratio, mean-shift power at survey sizes (Sections 6, 8, 10, App. Table 9) | `analysis/prod_v3_checks.py` (`leverage_designs`, `run_one`, `wcr_enum`, `wild_weighted`, `survey`) | `output/v3_leverage.csv`, `v3_leverage_power.csv`, `v3_wild_weighted.csv`, `v3_survey_timing.csv`, `v3_checks.json` |
 | Paper numbers and tables generated from the outputs | `analysis/make_macros.py` | `paper/numbers.tex` (`\V{key}`), `paper/tab_*.tex` |
-| Figures (house style; v2 adds F8 and calibrated intervals in F1, F2, F5) | `analysis/figures.R` (run from a repo root with the renv library) | `analysis/figures/prod_f*.pdf/png` |
+| Figures (house style; v2 added calibrated intervals in F1, F2, F5; v3 drops F8, the occupation scatter, and reads the survey range in F5 from `v3_checks.json`) | `analysis/figures.R` (run from a repo root with the renv library) | `analysis/figures/prod_f*.pdf/png` |
 | Filters, unit roots, earlier break scripts (App. A; pre-plan, exploratory) | `tools/figures/us_productivity_*.py` (they `exec` `three.py` = `us_productivity_tfp_three_filters.py`; run from a copy where that name exists) | printed output; earlier PDFs in ~/ai-labor-papers/us_productivity_tfp_since_1985_v*.pdf |
 
 Seeds: 20261205 (sup-Wald simulation, power; wild cluster bootstrap), 20261205 + 1 (v1 post-hoc Monte Carlo),
-20261205 + 2 + 1000·series + DGP index (v2 calibration), 20261205 + 50002 + … (which-normal calibration).
+20261205 + 2 + 1000·series + DGP index (v2 calibration and the v3 leverage check), 20261205 + 50002 + … (which-normal calibration).
 Licence notes: Webb scores are read from `data/raw/webb_patents` via P3's file and never written
 out; only derived industry coefficients are committed. Tests: `tests/unit/test_p18_calibrated.py` (the batch Newey–West routine equals statsmodels; AR simulation;
 location-shift identity behind the power calculation) and `tests/unit/test_p18_macros.py` (the committed
 `numbers.tex` and `tab_*.tex` equal a fresh generation from the outputs; every `\V{}` used in the paper is
-defined; spot values against the CSVs). The identity checks in `meta.json` and the exact additivity of the
+defined; spot values against the CSVs; v3 values, ordinal suffixes, and no occupation table) and
+`tests/unit/test_p18_v3_checks.py` (the wild bootstrap's estimate and CR1 SE equal statsmodels, weighted and
+unweighted; it reproduces the v2 pyfixest p; the leverage design gives 2022Q4 its own dummy). The identity checks in `meta.json` and the exact additivity of the
 component shifts remain built-in checks.
 
 Reproduce:
@@ -51,6 +54,7 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=../../../src:. taskset -c 0,
 PYTHONPATH=../../../src:. taskset -c 0 ../../../.venv/bin/python prod_v2_checks.py
 PYTHONPATH=../../../src:. taskset -c 0 ../../../.venv/bin/python prod_industry_robust.py
 PYTHONPATH=../../../src:. taskset -c 0 ../../../.venv/bin/python prod_rps.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=../../../src:. taskset -c 0,2,3,4,10 ../../../.venv/bin/python prod_v3_checks.py   # ~1 min
 ../../../.venv/bin/python make_macros.py
 Rscript papers/p18_productivity_since_chatgpt/analysis/figures.R papers/p18_productivity_since_chatgpt/analysis   # from repo root
 cd papers/p18_productivity_since_chatgpt/paper && ~/.local/bin/tectonic -k paper.tex

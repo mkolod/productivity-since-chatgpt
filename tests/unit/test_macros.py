@@ -60,3 +60,52 @@ def test_spot_values_against_outputs(files):
     R = json.loads((ANA / "output/rps_summary.json").read_text())
     assert num(V["rps-s0526"]) == pytest.approx(R["saved_0526"], abs=0.005)
     assert num(V["rps-cm-ad"]) == pytest.approx(R["occ_computer_adoption"], abs=0.05)
+
+
+def test_v3_values_against_outputs(files):
+    """Draft v3 numbers (post-hoc, second-round reviews) come from prod_v3_checks.py outputs."""
+    V = macros(files["numbers.tex"])
+    num = lambda s: float(s.replace("−", "-").lstrip("+"))
+    L = pd.read_csv(ANA / "output/v3_leverage.csv")
+    r = L[(L.series == "dtfp") & (L.stat == "slope_no2023_no22q4") & (L.dgp == "fill")].iloc[0]
+    assert num(V["slopeno2223-TFP"]) == pytest.approx(r.est, abs=0.005)
+    assert num(V["slopeno2223-TFP-lo"]) == pytest.approx(r.lo90, abs=0.005)
+    assert num(V["slopeno2223-TFP-pc"]) == pytest.approx(r.p_cal, abs=0.005)
+    # the v2 row is reproduced exactly from the same draws
+    C = pd.read_csv(ANA / "output/cal_break_slope.csv")
+    for s in ["bls_lp", "dtfp", "dtfp_util"]:
+        a = L[(L.series == s) & (L.stat == "slope_no2023") & (L.dgp == "fill")].iloc[0]
+        b = C[(C.series == s) & (C.stat == "slope_no2023") & (C.dgp == "fill")].iloc[0]
+        assert a.hi90 == pytest.approx(b.hi90, abs=1e-9) and a.p_cal == pytest.approx(b.p_cal, abs=1e-12)
+    K3 = json.loads((ANA / "output/v3_checks.json").read_text())
+    assert num(V["rps-ratio-0522"]) == pytest.approx(100 * K3["ratio_0826_shift"], abs=0.5)
+    assert num(V["rps-ratio-4704"]) == pytest.approx(100 * K3["ratio_0826_gap47"], abs=0.5)
+    assert num(V["shiftpow-040"]) == pytest.approx(100 * K3["shiftpow_040"], abs=0.5)
+    assert num(V["rps-yrobs26"]) == pytest.approx(K3["obs_1124_0826"], abs=0.005)
+    W = pd.read_csv(ANA / "output/cal_which_normal.csv")
+    w = W[(W.series == "bls_lp") & (W.regime == "1973-95")].iloc[0]
+    assert num(V["wnp-LP-7395"]) == pytest.approx(w.p_cal, abs=0.0005)
+    WB = pd.read_csv(ANA / "output/v3_wild_weighted.csv")
+    z = WB[(WB.spec == "C2, sector-clustered") & WB.weighted].iloc[0]
+    assert num(V["wild3-c2-w"]) == pytest.approx(z.p_wild_enum, abs=0.0005)
+
+
+def test_ordinals():
+    assert [mm.ordinal(x) for x in ["66", "72", "71", "73", "11", "12", "13", "101"]] == \
+        ["66th", "72nd", "71st", "73rd", "11th", "12th", "13th", "101st"]
+    txt = (PAPER / "paper.tex").read_text()
+    assert not re.search(r"\\V\{[^}]+\}(th|st|nd|rd)\b", txt), "hardcoded ordinal suffix after a macro"
+
+
+def test_no_occupation_table_reproduced():
+    """Author decision 2026-12-05: one worked example only, no per-occupation table or figure."""
+    txt = (PAPER / "paper.tex").read_text()
+    assert "tab_rps_occ" not in txt and "prod_f8_rps_occupations" not in txt
+
+
+def test_illustrative_example_is_product_of_two_quoted_numbers(files):
+    V = macros(files["numbers.tex"])
+    num = lambda s: float(s.replace("−", "-").lstrip("+"))
+    RO = pd.read_csv(ANA / "output/rps_occupation.csv").set_index("occupation")
+    assert num(V["rps-cm-ill"]) == pytest.approx(RO.loc["Computer & Math", "adoption"] * mm.BBD_PER_USER_1124 / 100, abs=0.05)
+    assert "most affected" not in (PAPER / "paper.tex").read_text()
