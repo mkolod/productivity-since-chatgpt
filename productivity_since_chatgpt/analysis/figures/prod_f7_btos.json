@@ -8,9 +8,9 @@
   },
   "rasterised_layers": [],
   "raster_dpi": null,
-  "vector_pdf_bytes": 18579,
+  "vector_pdf_bytes": 18580,
   "vector_render_s": 0.085,
-  "final_pdf_bytes": 18579,
+  "final_pdf_bytes": 18580,
   "final_render_s": 0.085,
   "thresholds": {
     "max_marks": 30000,
@@ -32,17 +32,5 @@
     "ggplot2": "4.0.3",
     "ggdist": "3.3.3",
     "ggrastr": "1.0.2"
-  },
-  "png_quantized": {
-    "prod_f7_btos-dark.png": {
-      "colors": 256,
-      "bytes_before": 84242,
-      "bytes_after": 36900
-    },
-    "prod_f7_btos-light.png": {
-      "colors": 256,
-      "bytes_before": 82583,
-      "bytes_after": 36361
-    }
   }
 }

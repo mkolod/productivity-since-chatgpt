@@ -1,0 +1,5 @@
+forecast,concept,lo,hi,type,note
+Acemoglu (2025),TFP,0.064,0.064,upper bound,<=0.66% cumulative TFP over 10 years; the paper's own annual figure is ~0.064 pp/yr (PDF checked)
+"Filippucci, Gal & Schief (OECD 2024)",TFP,0.25,0.6,scenario range,"annual TFP contribution over 10 years across scenarios (prior-art note, verified at source)"
+Aghion & Bunel (2024),TFP,0.68,0.68,median,"median annual TFP contribution over 10 years, task-based approach (prior-art note)"
+Briggs & Kodnani (Goldman Sachs 2023),LP,1.5,1.5,scenario point,about 1.5 pp/yr labor productivity over 10 years after widespread adoption (prior-art note)

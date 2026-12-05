@@ -35,17 +35,5 @@
     "ggplot2": "4.0.3",
     "ggdist": "3.3.3",
     "ggrastr": "1.0.2"
-  },
-  "png_quantized": {
-    "prod_f6_capital_assets-dark.png": {
-      "colors": 256,
-      "bytes_before": 55688,
-      "bytes_after": 26577
-    },
-    "prod_f6_capital_assets-light.png": {
-      "colors": 256,
-      "bytes_before": 53716,
-      "bytes_after": 25609
-    }
   }
 }

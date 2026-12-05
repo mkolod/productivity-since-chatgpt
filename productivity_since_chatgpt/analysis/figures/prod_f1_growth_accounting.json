@@ -12,9 +12,9 @@
   },
   "rasterised_layers": [],
   "raster_dpi": null,
-  "vector_pdf_bytes": 27964,
+  "vector_pdf_bytes": 27843,
   "vector_render_s": 0.092,
-  "final_pdf_bytes": 27964,
+  "final_pdf_bytes": 27843,
   "final_render_s": 0.092,
   "thresholds": {
     "max_marks": 30000,
@@ -36,17 +36,5 @@
     "ggplot2": "4.0.3",
     "ggdist": "3.3.3",
     "ggrastr": "1.0.2"
-  },
-  "png_quantized": {
-    "prod_f1_growth_accounting-dark.png": {
-      "colors": 256,
-      "bytes_before": 83340,
-      "bytes_after": 38067
-    },
-    "prod_f1_growth_accounting-light.png": {
-      "colors": 256,
-      "bytes_before": 79567,
-      "bytes_after": 37541
-    }
   }
 }

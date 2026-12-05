@@ -12,10 +12,10 @@
   },
   "rasterised_layers": [],
   "raster_dpi": null,
-  "vector_pdf_bytes": 24483,
-  "vector_render_s": 0.107,
-  "final_pdf_bytes": 24483,
-  "final_render_s": 0.107,
+  "vector_pdf_bytes": 25353,
+  "vector_render_s": 0.115,
+  "final_pdf_bytes": 25353,
+  "final_render_s": 0.115,
   "thresholds": {
     "max_marks": 30000,
     "max_pdf_bytes": 1000000,
@@ -36,17 +36,5 @@
     "ggplot2": "4.0.3",
     "ggdist": "3.3.3",
     "ggrastr": "1.0.2"
-  },
-  "png_quantized": {
-    "prod_f2_which_normal-dark.png": {
-      "colors": 256,
-      "bytes_before": 93097,
-      "bytes_after": 41032
-    },
-    "prod_f2_which_normal-light.png": {
-      "colors": 256,
-      "bytes_before": 90496,
-      "bytes_after": 40923
-    }
   }
 }

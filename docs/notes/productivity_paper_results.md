@@ -141,3 +141,54 @@ D2 BTOS: businesses using AI in production 3.7% (Sep 2023) → 10.0% (Sep 2025);
 6 months 6.3% → 14.0%. Low adoption through most of the post window.
 Not in repo, not fetched: Census BFS, BDS reallocation rates, JOLTS, BEA detailed fixed assets,
 ALFRED vintages of OPHNFB and older Fernald vintages (vintage sensitivity not possible).
+
+## Draft v2 additions (2026-12-05, all post-hoc, after reviews A and B; every result reported)
+
+Code: `prod_calibrated.py`, `prod_v2_checks.py`, `prod_industry_robust.py`, `prod_rps.py` (Paper 18
+directory). Paper numbers come from `make_macros.py`; the full tables are in `output/cal_*.csv`,
+`v2_*.{csv,json}`, `C_robust_*.csv`, `rps_*.{csv,json}`.
+
+**Calibrated inference** (main null = v1's AR with the pandemic filled; 20,000 draws; three other nulls
+agree within a few hundredths):
+
+| | Output per hour | TFP | Util-adj. TFP |
+|---|---|---|---|
+| Shift vs 2005–22, 90% asy. → cal. | 1.37 [0.70, 2.04] → [0.48, 2.26], p_cal 0.018 | 1.17 → [0.32, 2.01], 0.028 | 0.80 → [−0.58, 2.18], 0.32 |
+| Size of nominal-10% tests (shift / slope) | 20% / 36% | 18% / 32% | 19% / 33% |
+| Eight-date family, sup-Wald (p_cal) | 0.084, 0.10 | 0.094, 0.12 | 0.62, 0.37 |
+| Slope, cal. 90% | −0.13 [−0.66, 0.40], p 0.63 | +0.12 [−0.59, 0.84], 0.74 | −0.72 [−1.49, 0.04], 0.12 |
+| Slope without 2023 | +0.07 [−0.30, 0.44] | +0.86 [0.05, 1.66], p 0.087 | +0.06 [−0.45, 0.57] |
+| Power at slope 0.25 / 0.4 / 1.0 / 1.7 | 12 / 16 / 43 / 79% | 13 / 17 / 49 / 86% | 12 / 16 / 46 / 83% |
+| 80% power at (range over 4 nulls) | 1.7 (1.5–1.7) | 1.6 (1.5–1.6) | 1.6 (1.6–1.7) |
+| Shift, 2005–19 benchmark | 1.13 [0.25, 2.01] | 0.93 [0.04, 1.83] | 0.65 [−0.75, 2.06] |
+| Shift, post from 2023Q1 | 1.40 [0.46, 2.33] | 1.39 [0.44, 2.35] | 0.88 [−0.66, 2.42] |
+
+v1's power claim (80% at 0.4 for output per hour, 0.6 for TFP; asymptotic 2.487·SE) was wrong; A's
+replication (16% at 0.40; 80% at ≈1.71) is reproduced. The "clearly negative" util-adj. TFP slope
+has calibrated p 0.12 and comes from 2023.
+
+**Which normal, seam-free, calibrated** (output per hour; BH q over 5 regimes): vs 1947–73 −0.09
+[−0.95, 0.78]; vs 1947–2004 +0.38 [−0.37, 1.13] (q 0.63); vs 1973–95 +1.19 [0.27, 2.11] (q 0.11);
+vs 1995–2004 −0.21 [−1.08, 0.67]; vs 2005–22 +1.37 [0.45, 2.30] (q 0.11). TFP vs 1947–2004 +0.01
+[−0.73, 0.76]. With the regime's own AR for both segments the interval ends move by at most 0.13 for output per hour,
+0.20 for TFP (vs 1973–95), 0.36 for util-adj. TFP (vs 1995–2004) and 0.27 for capital deepening (vs 1947–73)
+(`alt_*` columns of `cal_which_normal.csv`). Window rank: 66th percentile of 216 four-year windows ending 1951Q1–2004Q4
+(72nd of 277 non-pandemic windows to 2022Q3). Windows ending 2020Q3 and 2021Q2: 3.07%, 2.95%; last
+non-pandemic window at least as fast ended 2005Q4.
+
+**Accounting**: utilization = 31% of the TFP shift, 25% of Fernald's output-per-hour shift. Bridge:
+five assets +0.20, other assets −0.03, hours term −αΔlnH +0.20; total +0.37. Section 7 regressions:
+n = 86 (2025Q4 missing; BLS output per hour grew 1.2% that quarter), baselines 1.47 and 1.20.
+
+**Industry robustness** (primary measure, weighted / unweighted): C1 +0.62 / +0.09; C2 +1.16 / +0.98
+(identical to post-period growth on exposure + controls); baseline only +1.33 / +0.99; hours shock only
++0.39 / +0.07; C2 without manufacturing +0.99 [−0.12, 2.09] / +0.37; without retail +1.06 / +0.99;
+without wholesale +1.31 / +1.11; CR1 by 12 sectors C2 [0.66, 1.66] / [0.47, 1.48], wild cluster p
+(unweighted) 0.15 (C1: 0.64). 78% of exposure variance is between sectors. Dropped: 6 industries
+ending 2024, 3 ending 2023.
+
+**RPS** (tracker; conversion 1.1/1.4 = 0.786 from BBD): hours saved, all workers, 1.41% (Nov 2024),
+2.17% (May 2026), 2.08% (Aug 2026, SE 0.28); implied level gain 1.6–1.7%, 0.44–0.49 pp/yr since
+2022Q4, 0.40 pp/yr over Nov 2024–May 2026 (32–36% of the 1.37 shift). Occupations, Aug 2026: adoption
+13.5–68.8%, corr. with savings 0.79; adoption carries 48% of the cross-occupation variance in log
+savings (74% in May 2026). Survey savings rose while measured four-quarter growth fell about a point.
