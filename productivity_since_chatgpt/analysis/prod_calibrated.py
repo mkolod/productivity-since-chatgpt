@@ -54,18 +54,40 @@ COMPONENTS = ("fernald_dLP", "CD", "LC", "dutil")
 
 
 # ------------------------------------------------------------------ batch OLS + HAC
-def hac_t(Y: np.ndarray, X: np.ndarray, j: int, L: int = 4):
+def calendar_scores(U: np.ndarray, t: np.ndarray | None) -> np.ndarray:
+    """Place the n score columns (last axis) at their calendar positions t (integers, quarters from
+    the first row) with zeros in missing quarters, so the Newey-West lag j pairs rows exactly j
+    calendar quarters apart (v7 fix: with 2025Q4 absent, 2025Q3/2026Q1 are two lags apart, not one).
+    t=None or a gap-free t returns U itself, so gap-free results are bit-identical."""
+    if t is None:
+        return U
+    t = np.asarray(t, dtype=int) - int(t[0])
+    if t[-1] == len(t) - 1:
+        return U
+    full = np.zeros(U.shape[:-1] + (t[-1] + 1,), dtype=U.dtype)
+    full[..., t] = U
+    return full
+
+
+def hac_t(Y: np.ndarray, X: np.ndarray, j: int, L: int = 4, t: np.ndarray | None = None):
     """Coefficient j and its Newey-West SE (Bartlett, L lags, no small-sample factor) for every
     row of Y (R x n). Equal to statsmodels OLS(y, X).fit(cov_type="HAC", cov_kwds={"maxlags": L})
-    row by row (tests/unit/test_pprod_calibrated.py)."""
+    row by row (tests/unit/test_pprod_calibrated.py). t: calendar positions of the rows when the
+    sample has a gap (see calendar_scores); lag products then use calendar distances."""
     P = np.linalg.pinv(X)
     B = Y @ P.T
     E = Y - B @ X.T
-    U = E * P[j]
+    U = calendar_scores(E * P[j], t)
+    return B[:, j], np.sqrt(nw_sum(U, L))
+
+
+def nw_sum(U: np.ndarray, L: int) -> np.ndarray:
+    """Bartlett-weighted long-run sum of the score rows U (R x n): sum u_t^2 + 2 sum_j w_j u_t u_{t-j},
+    w_j = 1 - j/(L+1), pairs j COLUMNS apart (calendar quarters after calendar_scores)."""
     V = (U ** 2).sum(axis=1)
     for lag in range(1, L + 1):
         V += 2 * (1 - lag / (L + 1)) * (U[:, lag:] * U[:, :-lag]).sum(axis=1)
-    return B[:, j], np.sqrt(V)
+    return V
 
 
 def mean_hac(Y: np.ndarray, X: np.ndarray | None = None, L: int = 4):

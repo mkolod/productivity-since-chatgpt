@@ -1,9 +1,9 @@
-% Paper 18 (P18), US productivity since ChatGPT, draft v6 (2026-12-05).
+% Paper 18 (P18), US productivity since ChatGPT, version 7, final (2026-12-05).
 % Render (from this directory): ~/.local/bin/tectonic -k paper.tex
 % Every number comes from ../analysis/output via ../analysis/make_macros.py (numbers.tex, tab_*.tex);
 % tests/unit/test_p18_macros.py checks them. Figures: ../analysis/figures/ (../analysis/figures.R).
 % Map of methods to code: ../METHODS.md. Responses: docs/notes/productivity_v1_response.md (v1),
-% docs/notes/p18_v2_response.md (v2), docs/notes/p18_v5_response.md (v5).
+% docs/notes/p18_v2_response.md (v2), docs/notes/p18_v5_response.md (v5), docs/notes/p18_v6.1_response.md (v6.1).
 \documentclass[11pt]{article}
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{fontspec}
@@ -30,7 +30,7 @@
 \graphicspath{{../analysis/figures/}}
 
 \title{US Productivity since ChatGPT: Back to the Postwar Pace, Too Early to See AI\\[4pt]
-\large Draft v6, not for circulation}
+\large Version 7}
 \author{Marek Kolodziej\thanks{Repository: github.com/mkolod/ai-labor-program,
 \texttt{papers/p18\_productivity\_since\_chatgpt/}. This is an exploratory analysis. The 2022Q4
 break test and the comparisons with 1947--2004 and 1995--2004 were seen before the analysis plan
@@ -239,8 +239,11 @@ shift exactly, because OLS is linear.
 change in the unemployment rate \citep{fernaldli2022} and, for output per hour, capital deepening
 together to \eqref{eq:break} over the whole sample, without interacting them with the break dummy.
 The unemployment change is computed on calendar dates: 2025Q4, for which only two monthly
-observations exist, is missing, and so is any change that needs it. (Drafts v1--v5 shifted by
-position across that gap, so 2026Q1--Q3 held five-quarter changes; Section~\ref{sec:disclose}.) Utilization and capital deepening are
+observations exist, is missing, and so is any change that needs it (from 2026Q4 on, that quarter's
+change too). Drafts v1--v5 shifted by position across that gap, so 2026Q1--Q3 held five-quarter
+changes. With 2025Q4 missing, the Newey--West sums pair observations by calendar distance, so 2025Q3
+and 2026Q1 are two lags apart (drafts v1--v6.1 paired the retained rows; Section~\ref{sec:disclose}).
+The model is written out in full in \eqref{eq:cycbreak}--\eqref{eq:cyctfp} in the appendix. Utilization and capital deepening are
 parts of the accounting identities and all three are endogenous, so a smaller shift after adding
 them describes co-movement, not a causal attribution.
 
@@ -459,16 +462,18 @@ equipment contributed slightly less than before (\V{br-ipe}) despite the data-ce
 measurement features may explain this: much data-center spending is recorded as structures (which
 rose \V{br-st}), and price indexes may not fully capture the quality of AI compute. We don't test among them.
 
-This paper measures labor productivity and TFP, not GDP. The data-center buildout adds to GDP
-through the investment channel, however it is financed and whether or not the firms building it are
-profitable today, although much of the hardware is imported, so a large part of that spending nets
-out through imports. More equipment per hour does raise output per hour mechanically; that is the
-capital-deepening part of our decomposition, and so far it comes mostly from software (\V{br-sw})
-and R\&D (\V{br-rd}), not from computers and other information-processing equipment (\V{br-ipe}).
-TFP is output growth not explained by more capital or a changed workforce, so it is the cleaner
-signal of real productivity gains from AI. It isn't perfectly immune: buildout-related output
-produced with few hours, the classification of imported chips, and price mismeasurement
-\citep{byrne2016} can all leak into it.
+This paper measures labor productivity and TFP, not GDP. Data-center construction contributes
+domestic value added as the work takes place. Imported equipment enters US investment, and its
+foreign-produced value is subtracted through imports in the GDP accounts. Once installed and put to
+productive use, the equipment can provide capital services that raise output per hour. Across the
+business sector, the contribution of capital deepening to annual productivity growth rose by
+\V{br-total} points after late 2022 (Table~\ref{tab:bridge}): slower hours growth accounted for \V{br-hrs} points and
+changes in capital inputs for \V{br-assets-all}. Software and R\&D made the largest positive asset
+contributions to that change; information-processing equipment still contributed \V{br-ipe-post}
+points a year after 2022, a change of \V{br-ipe} from before. These figures cover all business investment.
+Neither the capital accounts nor the TFP residual, which is what remains after measured capital and
+labor inputs and can also absorb price mismeasurement \citep{byrne2016}, isolates the contribution of
+AI or data centers.
 
 \begin{table}[tbp]\centering\small
 \caption{Bridge from asset contributions to capital deepening, points a year (asymptotic intervals)}\label{tab:bridge}
@@ -484,7 +489,8 @@ not calibrated) and likely too narrow: capital-input growth is smooth and highly
 Post-hoc.}
 \end{table}
 
-Table~\ref{tab:explain} compares two models: the break model
+Table~\ref{tab:explain} compares two models, written out in full in
+\eqref{eq:cycbreak}--\eqref{eq:cyctfp} in the appendix: the break model
 and the same model with all the cyclical indicators added together, without interacting them with
 the break. For output per hour these are the four-quarter change in unemployment, capital
 deepening and utilization; for TFP, of which capital deepening is not a part, the unemployment
@@ -506,7 +512,8 @@ similar break are compatible: an indicator can track quarterly swings while havi
 before and after 2022Q4. For output per hour the small net change is a sum of offsetting parts
 (the omitted-variable identity, appendix): the unemployment change accounts for \V{J-LP-ct-du}
 points, offset by capital deepening (\V{J-LP-ct-cd}; its conditional coefficient is negative) and
-utilization (\V{J-LP-ct-u}). For TFP the unemployment change and utilization account for
+utilization (\V{J-LP-ct-u}); unrounded, \V{J-LP-ct3-du} \V{J-LP-ct3-cd} \V{J-LP-ct3-u} = \V{J-LP-db3}. For TFP
+the unemployment change and utilization account for
 \V{J-TFP-ct-du} and \V{J-TFP-ct-u}. The TFP shift in the full
 model is no longer clearly above zero (calibrated interval \ci{\V{J-TFP-brk-clo}}{\V{J-TFP-brk-chi}});
 with \V{J-LP-npost-w} post-break quarters in this sample and correlated regressors, that says more about precision than
@@ -524,7 +531,9 @@ coefficients are in the appendix (Table~\ref{tab:joint}).
 \tabin{tab_explain.tex}\bottomrule
 \end{tabular}}
 \par\smallskip\parbox{0.95\linewidth}{\footnotesize \V{J-LP-n} quarters (2005Q1--2026Q3 without
-2025Q4); pandemic dummies; Newey--West(4). Indicators: four-quarter change in unemployment, capital
+2025Q4); pandemic dummies; Newey--West(4) with lag products on calendar distances. Model:
+\eqref{eq:cycbreak} (break model), \eqref{eq:cyclp} and \eqref{eq:cyctfp} (with indicators), appendix.
+Indicators: four-quarter change in unemployment, capital
 deepening and utilization for output per hour; the unemployment change and utilization for TFP.
 Calibrated intervals and the joint test's calibrated $p$ come from the simulated null models
 (fill null, Section~\ref{sec:methods}); asymptotic standard errors are Newey--West HAC with 4 lags.
@@ -751,7 +760,20 @@ position, so 2026Q1--Q3 held five-quarter changes (\V{fix-old-2026Q1}, \V{fix-ol
 calendar dates, the break coefficient of the full cyclical model moves from \V{fix-brk-old-LP} to
 \V{fix-brk-new-LP} for output per hour and from \V{fix-brk-old-TFP} to \V{fix-brk-new-TFP} for TFP;
 Tables~\ref{tab:explain} and~\ref{tab:joint} and the decomposition report the corrected numbers.
-Draft v6 also adds, post-hoc and at a reviewer's request, the same-quarter filter averages and the
+Version 7 corrects a second coding error in the same sample, found by a reviewer. With 2025Q4
+missing, the Newey--West sums paired the 86 retained rows by position, so 2025Q3 and 2026Q1 got the
+lag-one weight instead of the lag-two weight, in the observed and the simulated statistics. Pairing by
+calendar distance leaves every point estimate unchanged and moves interval endpoints by at most
+\V{hfix-t7max} points in Table~\ref{tab:explain}'s asymptotic intervals and \V{hfix-t11max} in
+Table~\ref{tab:joint}. The standard error of the output-per-hour break goes from \V{hfix-LP-base-se-old}
+to \V{hfix-LP-base-se-new} without the indicators (calibrated interval
+\ci{\V{hfix-LP-base-clo-old}}{\V{hfix-LP-base-chi-old}} to
+\ci{\V{hfix-LP-base-clo-new}}{\V{hfix-LP-base-chi-new}}) and from \V{hfix-LP-brk-se-old} to
+\V{hfix-LP-brk-se-new} with them (\ci{\V{hfix-LP-brk-clo-old}}{\V{hfix-LP-brk-chi-old}} to
+\ci{\V{hfix-LP-brk-clo-new}}{\V{hfix-LP-brk-chi-new}}); for TFP with the indicators the calibrated
+interval goes from \ci{\V{hfix-TFP-brk-clo-old}}{\V{hfix-TFP-brk-chi-old}} to
+\ci{\V{hfix-TFP-brk-clo-new}}{\V{hfix-TFP-brk-chi-new}}. The 87-quarter regressions have no gap and
+are unchanged. Draft v6 also adds, post-hoc and at a reviewer's request, the same-quarter filter averages and the
 filter's end-point check in Section~\ref{sec:shift} and the pretests on observed growth.
 
 The main limits follow from the data. Sixteen post-break quarters give little power for
@@ -813,18 +835,22 @@ Term & Coef. & [asy.] & [calibrated] & Coef. & [asy.] & [calibrated] \\\midrule
 \tabin{tab_joint.tex}\bottomrule
 \end{tabular}}
 \par\smallskip\parbox{0.97\linewidth}{\footnotesize Same model and \V{J-LP-n} quarters as
-Table~\ref{tab:explain} (2005Q1--2026Q3 without 2025Q4; pandemic dummies; Newey--West(4)). Asymptotic intervals use
-Newey--West HAC standard errors with 4 lags (Bartlett kernel); calibrated intervals are the estimate
+Table~\ref{tab:explain}, equations \eqref{eq:cyclp} and \eqref{eq:cyctfp} (2005Q1--2026Q3 without 2025Q4;
+pandemic dummies; Newey--West(4)). Asymptotic intervals use Newey--West HAC standard errors with 4 lags
+(Bartlett kernel, lag products on calendar distances); calibrated intervals are the estimate
 $\pm$ the simulated null critical value times that standard error, from the null models of
 Section~\ref{sec:methods}. Only these two models are reported, as fixed before estimation; no
 regressor is dropped after seeing its significance, since such a selection step would bias the
 remaining coefficients and make the refit's intervals too narrow. Capital
 deepening is not part of TFP and is left out of the TFP model. Calibration: the observed regressors are
 held fixed; growth is simulated from the unconditional autoregressive null (no break, every regressor
-coefficient zero) on the full 2005Q1--2026Q3 path, and 2025Q4 is dropped afterwards, as in the data, so
-simulated lags are calendar distances. The restricted model for the joint test is the break model
-(indicator coefficients zero); since every $t$ and Wald statistic is invariant to adding a combination of
-the design's columns to growth, the null's mean and break don't matter. The four null models vary only
+coefficient zero) on the full 2005Q1--2026Q3 path, and 2025Q4 is dropped afterwards, as in the data;
+the observed and simulated Newey--West sums both pair observations by calendar distance. The restricted
+model for the joint test is the break model (indicator coefficients zero). The simulated coefficients are
+all zero, so each simulated $t$ is centered on its own generating value, and the estimate $\pm$ the
+critical value times the standard error inverts that test. The joint test of the indicator coefficients
+is unchanged by adding the intercept, break or pandemic columns to growth, so the null's mean and break
+don't matter. The four null models vary only
 the process for growth; the joint behavior of the indicators and the growth innovations is not modeled,
 so the calibrated $p$-values are conditional on the indicator paths. Calibrated intervals and $p$ use the
 fill null model and the same \V{reps} draws as Table~\ref{tab:dgp}; across the four null models the
@@ -833,6 +859,62 @@ calibrated $p$ of the joint test runs from \V{J-LP-wpcmin} to \V{J-LP-wpcmax} (o
 one. Adjusted $R^2$ outside the pandemic quarters leaves out the seven quarters the dummies fit
 exactly. Post-hoc.}
 \end{table}
+
+\paragraph{The cyclical-regression model, in full.} Tables~\ref{tab:explain} and~\ref{tab:joint}
+estimate three equations by ordinary least squares. The break model is
+\begin{equation}
+g_t = \alpha + \delta\,\ind[t \ge \text{2022Q4}] + \sum_{k \in P} \gamma_k\,\mathrm{Pandemic}_{k,t} + \varepsilon_t,
+\label{eq:cycbreak}
+\end{equation}
+with $\mathrm{Pandemic}_{k,t} = \ind[t = k]$, one dummy for each of the seven pandemic quarters
+$P = \{$2020Q2, 2020Q3, 2020Q4, 2021Q1, 2021Q2, 2021Q3, 2021Q4$\}$. The
+full model for output per hour adds the three indicators,
+\begin{equation}
+g^{\mathrm{LP}}_t = \alpha + \delta\,\ind[t \ge \text{2022Q4}] + \sum_{k \in P} \gamma_k\,\mathrm{Pandemic}_{k,t}
++ \beta_1\,\Delta U4_t + \beta_2\,\mathrm{CD}_t + \beta_3\,\mathrm{UTIL}_t + \varepsilon_t,
+\label{eq:cyclp}
+\end{equation}
+and the TFP version leaves out capital deepening, which is not part of TFP:
+\begin{equation}
+g^{\mathrm{TFP}}_t = \alpha + \delta\,\ind[t \ge \text{2022Q4}] + \sum_{k \in P} \gamma_k\,\mathrm{Pandemic}_{k,t}
++ \beta_1\,\Delta U4_t + \beta_3\,\mathrm{UTIL}_t + \varepsilon_t.
+\label{eq:cyctfp}
+\end{equation}
+Here $\alpha$ is the intercept (not the capital share) and $\delta$ the break, both in points a year,
+and \eqref{eq:cycbreak} is \eqref{eq:break} on this sample.
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item $g_t = 400\,\Delta\ln X_t$, percent a year: $X$ is BLS nonfarm business output per hour
+(PRS85006093) for $g^{\mathrm{LP}}$ and \citet{fernald2014}'s business-sector TFP for $g^{\mathrm{TFP}}$.
+\item $\Delta U4_t = u_t - u_{t-4}$, in percentage points, where $u_t$ is the quarterly mean of the
+monthly unemployment rate $100\,(1 - \text{employment}/\text{labor force})$ from the household survey,
+for quarters with all three months. The difference is taken on calendar quarters. $u_{\text{2025Q4}}$
+is missing (no October 2025 survey), so $\Delta U4_{\text{2025Q4}}$ is missing, and from 2026Q4 on
+$\Delta U4_{\text{2026Q4}}$ would be too. $\beta_1$ is in points a year per percentage point.
+\item $\mathrm{CD}_t = \alpha^K_t(\Delta\ln K_t - \Delta\ln H_t)$, Fernald's capital share times the
+annualized growth of capital input less that of hours, in points a year, same quarter as $g_t$.
+\item $\mathrm{UTIL}_t$ is Fernald's annualized growth of factor utilization, percent a year, same
+quarter as $g_t$.
+\end{itemize}
+The sample is 2005Q1--2026Q3 without 2025Q4: $n = \V{J-LP-n}$ quarters, \V{J-LP-npost-w} of them from
+2022Q4 on, for every equation, so the break model and the full models are compared on the same
+quarters. With $x_t$ the regressors of quarter $t$, $\hat e_t$ the residual and $\tau_t$ the quarter's
+calendar position, the Newey--West(4) covariance is
+\begin{equation}
+\hat V = Q^{-1}\Big[\sum_{s,t} w(\tau_t - \tau_s)\,x_t \hat e_t \hat e_s x_s'\Big]Q^{-1},
+\qquad Q = \sum_t x_t x_t', \qquad w(j) = \max\{0,\, 1 - |j|/5\},
+\label{eq:cycnw}
+\end{equation}
+with no small-sample factor. Because the weight depends on calendar distance, 2025Q3 and 2026Q1 are
+two lags apart (weight 0.6). Asymptotic 90\% intervals are $\hat\beta_j \pm 1.645\,\hat s_j$, with
+$\hat s_j^2$ the $j$th diagonal element of $\hat V$. For the calibrated intervals the regressors are
+held fixed at their observed values. Growth is simulated \V{reps} times from each null autoregression
+of Section~\ref{sec:methods} (no break, $\delta = \beta = 0$) along the full 2005Q1--2026Q3 calendar
+path. 2025Q4 is then dropped, and \eqref{eq:cycbreak}--\eqref{eq:cyctfp} and \eqref{eq:cycnw} are
+recomputed on the same quarters. The critical value $c_j$ is the 90\% quantile of the simulated
+$|\hat\beta^*_j/\hat s^*_j|$, and the interval is $\hat\beta_j \pm c_j\,\hat s_j$. The joint test uses
+$W = \hat\beta_J'\hat V_{JJ}^{-1}\hat\beta_J$ for the indicator coefficients $J$, with its calibrated $p$
+the share of simulated $W^*$ at or above the observed value. Reported results use the fill null; the
+other three nulls are summarized in the note to Table~\ref{tab:joint}.
 
 \paragraph{Cyclical regressors together.} Table~\ref{tab:joint} enters the cyclical regressors
 jointly. Statistically, they matter as a set: the joint Wald test has a calibrated $p$ of
@@ -849,7 +931,8 @@ Substantively, what matters is how far they move the shift. Its reduction splits
 coefficient times the regressor's own post-2022Q4 shift (the omitted-variable identity). For output
 per hour the unemployment change accounts for \V{J-LP-ct-du} points (\V{J-LP-cs-du}\% of the
 break-only shift), offset by capital deepening (\V{J-LP-ct-cd}, \V{J-LP-cs-cd}\%) and utilization
-(\V{J-LP-ct-u}, \V{J-LP-cs-u}\%), for a net \V{J-LP-db} points (\V{J-LP-dbsh}\%). For TFP the unemployment change and utilization take \V{J-TFP-ct-du} and \V{J-TFP-ct-u}
+(\V{J-LP-ct-u}, \V{J-LP-cs-u}\%), for a net \V{J-LP-db} points (\V{J-LP-dbsh}\%; the terms are
+rounded, and unrounded they sum to \V{J-LP-db3}). For TFP the unemployment change and utilization take \V{J-TFP-ct-du} and \V{J-TFP-ct-u}
 points (\V{J-TFP-cs-du}\% and \V{J-TFP-cs-u}\%), \V{J-TFP-db} in all (\V{J-TFP-dbsh}\%). So the set
 improves the fit meaningfully even where single coefficients are noisy, yet leaves most of the shift
 in place: about nine-tenths for output per hour and three-quarters for TFP. These regressors are

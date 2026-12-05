@@ -88,7 +88,9 @@ def load():
         # v5 (post-hoc, author request): cyclical regressors entered jointly, prod_v5_joint.py
         JC=pd.read_csv(OUT / "v5_joint_coefs.csv"), JS=pd.read_csv(OUT / "v5_joint_summary.csv"),
         # v6: dU4 lag-bug disclosure, prod_v6_du4_fix.py
-        FX=json.load(open(OUT / "v6_du4_fix.json")))
+        FX=json.load(open(OUT / "v6_du4_fix.json")),
+        # v7: Newey-West calendar-pairing disclosure, prod_v7_hac_fix.py
+        HF=json.load(open(OUT / "v7_hac_fix.json")))
 
 
 def cal(C, s, stat, dgp="fill"):
@@ -182,7 +184,7 @@ def values(D) -> dict[str, str]:
     for k, nm in [("ipe", "info_processing_equip"), ("sw", "software"), ("rd", "r_and_d"), ("oe", "other_equip"),
                   ("st", "struct"), ("oth", "other_assets_and_residual"), ("hrs", "hours_term")]:
         V[f"br-{k}"] = f(br.loc[nm, "est"], sign=True); V[f"br-{k}-lo"] = f(br.loc[nm, "lo90"])
-        V[f"br-{k}-hi"] = f(br.loc[nm, "hi90"])
+        V[f"br-{k}-hi"] = f(br.loc[nm, "hi90"]); V[f"br-{k}-post"] = f(br.loc[nm, "post_mean"])
     V["br-assets5"] = f(K["bridge_assets5_sum"], sign=True); V["br-total"] = f(K["bridge_sum"], sign=True)
     V["br-assets-all"] = f(K["bridge_assets5_sum"] + br.loc["other_assets_and_residual", "est"], sign=True)
     E = D["E"]
@@ -388,13 +390,14 @@ def values_v5(D) -> dict[str, str]:
         V[f"J-{tag}-wpcmin"] = fp(zz.p_wald_cal.min()); V[f"J-{tag}-wpcmax"] = fp(zz.p_wald_cal.max())
         V[f"J-{tag}-r2b"] = f(z.adjr2_base); V[f"J-{tag}-r2j"] = f(z.adjr2_joint)
         V[f"J-{tag}-r2nb"] = f(z.adjr2_np_base); V[f"J-{tag}-r2nj"] = f(z.adjr2_np_joint)
-        V[f"J-{tag}-db"] = f(z.db); V[f"J-{tag}-dbsh"] = pct(z.db_share)
+        V[f"J-{tag}-db"] = f(z.db); V[f"J-{tag}-dbsh"] = pct(z.db_share); V[f"J-{tag}-db3"] = f(z.db, 3, sign=True)
         # v6: post-break quarters in the cyclical-model sample (the full post window less dropped quarters)
         T = pd.Period(D["META"]["T_bls_lp"], "Q"); n_full = (T - pd.Period("2005Q1", "Q")).n + 1
         V[f"J-{tag}-npost-w"] = WORDS[int(D["META"]["post_quarters_bls"]) - (n_full - int(z.n))]
         for x in ["dU4", "CD", "dutil"]:
             if not pd.isna(z.get(f"contrib_{x}", float("nan"))):
                 V[f"J-{tag}-ct-{JTERMS[x]}"] = f(z[f"contrib_{x}"], sign=True)
+                V[f"J-{tag}-ct3-{JTERMS[x]}"] = f(z[f"contrib_{x}"], 3, sign=True)
                 V[f"J-{tag}-cs-{JTERMS[x]}"] = pct(z[f"contrib_share_{x}"])
                 V[f"J-{tag}-dl-{JTERMS[x]}"] = f(z[f"delta_{x}"])
     # v6: dU4 lag-bug disclosure (prod_v6_du4_fix.py)
@@ -403,6 +406,15 @@ def values_v5(D) -> dict[str, str]:
         V[f"fix-old-{q}"] = f(FX[f"old_{q}"]); V[f"fix-new-{q}"] = f(FX[f"new_{q}"])
     for s_, tag in JTAG.items():
         V[f"fix-brk-old-{tag}"] = f(FX[f"brk_old_{s_}"]); V[f"fix-brk-new-{tag}"] = f(FX[f"brk_new_{s_}"])
+    # v7: Newey-West calendar-pairing disclosure (prod_v7_hac_fix.py)
+    HF = D["HF"]
+    V["hfix-t7max"] = f(HF["t7_max_endpoint_change"]); V["hfix-t11max"] = f(HF["t11_max_endpoint_change"])
+    for s_, tag in JTAG.items():
+        for model, key in [("break_only_post", "base"), ("joint_post", "brk")]:
+            h = HF[f"{s_}_{model}"]
+            V[f"hfix-{tag}-{key}-se-old"] = f(h["se_old"], 3); V[f"hfix-{tag}-{key}-se-new"] = f(h["se_new"], 3)
+            V[f"hfix-{tag}-{key}-clo-old"] = f(h["lo_old"]); V[f"hfix-{tag}-{key}-chi-old"] = f(h["hi_old"])
+            V[f"hfix-{tag}-{key}-clo-new"] = f(h["lo_new"]); V[f"hfix-{tag}-{key}-chi-new"] = f(h["hi_new"])
     return V
 
 

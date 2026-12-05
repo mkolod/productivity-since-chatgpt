@@ -6,15 +6,19 @@ Cyclical regressors entered TOGETHER in the break model (Table 7 adds them one a
   TFP:             dU4 and dutil (capital deepening is not part of TFP)
 Same sample and model as Table 7 (prod_analysis.py block "E"): growth on a constant, a post-2022Q4 dummy
 and pandemic dummies 2020Q2-2021Q4; 2005Q1-2026Q3 without 2025Q4 (the quarter is dropped, as in
-Table 7, so the asymptotic numbers reproduce Table 7 exactly); Newey-West(4) without small-sample factor.
+Table 7, so the asymptotic numbers reproduce Table 7 exactly); Newey-West(4) without small-sample factor,
+lag products on calendar distances (2025Q3 and 2026Q1 are two lags apart; fixed in v7, drafts v1-v6.1
+summed products over the retained rows).
 
 For each series:
 - every coefficient of the joint model (break dummy and each regressor) with asymptotic and calibrated
   90% intervals; calibration exactly as in prod_calibrated.py (same four null fits, same seeds, so the
   same 20,000 draws; the simulated 2005Q1-2026Q3 path is computed on the same rows as the data, i.e.
-  2025Q4 dropped). The t statistic of any coefficient is invariant to adding a linear combination of
-  the design columns to y, so the AR null for growth is a valid null for every coefficient, and
-  est +/- cv * SE inverts the calibrated test (as for the shift);
+  2025Q4 dropped). The simulated slopes are all zero, so each simulated t is centered on its own
+  generating value; (b_j - beta_j)/SE does not depend on beta_j, and est +/- cv * SE inverts the
+  calibrated test (as for the shift). The joint Wald test of the indicators is unchanged by adding
+  the intercept, break or pandemic columns to y, so the null's mean and break don't matter (v7 wording;
+  v6.1 claimed invariance to any design column, which is too broad);
 - a joint HAC Wald test of the added regressors, asymptotic chi2(q) p and calibrated p (share of
   null Wald >= observed);
 - adjusted R2 of the break-only model and of the joint model (same quarters);
@@ -43,14 +47,15 @@ REGS = {"bls_lp": ["dU4", "CD", "dutil"], "dtfp": ["dU4", "dutil"]}
 SI = {"bls_lp": 0, "dtfp": 1}  # series index in prod_calibrated.main -> identical seeds and draws
 
 
-def hac_cov(Y: np.ndarray, X: np.ndarray, J: list[int], L: int = 4):
+def hac_cov(Y: np.ndarray, X: np.ndarray, J: list[int], L: int = 4, t: np.ndarray | None = None):
     """Coefficients J and their Newey-West(L) covariance (Bartlett, no small-sample factor) for
     every row of Y (R x n): returns B (R x q), V (R x q x q). Equal to statsmodels
-    OLS(y, X).fit(cov_type="HAC", cov_kwds={"maxlags": L}).cov_params() block (tests)."""
+    OLS(y, X).fit(cov_type="HAC", cov_kwds={"maxlags": L}).cov_params() block (tests) when the rows
+    are consecutive quarters; t gives calendar positions when they are not (v7 fix)."""
     P = np.linalg.pinv(X)
     B = Y @ P.T
     E = Y - B @ X.T
-    U = E[:, None, :] * P[J][None, :, :]  # R x q x n
+    U = pc.calendar_scores(E[:, None, :] * P[J][None, :, :], t)  # R x q x n (calendar positions)
     V = np.einsum("rqn,rpn->rqp", U, U)
     for lag in range(1, L + 1):
         G = np.einsum("rqn,rpn->rqp", U[:, :, lag:], U[:, :, :-lag])
@@ -60,6 +65,11 @@ def hac_cov(Y: np.ndarray, X: np.ndarray, J: list[int], L: int = 4):
 
 def wald(B: np.ndarray, V: np.ndarray) -> np.ndarray:
     return np.einsum("rq,rq->r", B, np.linalg.solve(V, B[:, :, None])[:, :, 0])
+
+
+def cal_pos(idx: pd.PeriodIndex) -> np.ndarray:
+    """Calendar position of each row, in quarters from the first."""
+    return np.array([(p - idx[0]).n for p in idx], dtype=int)
 
 
 def sample(k: str):
@@ -72,7 +82,8 @@ def sample(k: str):
 
 
 def run_one(args):
-    k, dgp, seed = args
+    k, dgp, seed = args[:3]
+    calendar = args[3] if len(args) > 3 else True  # False only in prod_v7_hac_fix.py (old pairing)
     g, gs, Xall, keep = sample(k)
     idx = gs.index[keep]; y = gs.values[keep].astype(float)
     regs = REGS[k]
@@ -82,16 +93,17 @@ def run_one(args):
     rng = np.random.default_rng(seed)
     Y = pc.simulate(dpar, len(gs), rng)[:, keep]  # same call and seed as prod_calibrated.main
     lab = dict(series=k, dgp=dgp, ar_order=len(dpar["phi"]), reps=pc.R, seed=seed, n=len(idx))
+    t = cal_pos(idx) if calendar else None  # 2025Q4 is absent: Newey-West lags on calendar distances (v7 fix)
     rows = []
-    b0, s0 = pc.hac_t(Y, X0.values, list(X0.columns).index("post"))
-    bo, so = pc.hac_t(y[None, :], X0.values, list(X0.columns).index("post"))
+    b0, s0 = pc.hac_t(Y, X0.values, list(X0.columns).index("post"), t=t)
+    bo, so = pc.hac_t(y[None, :], X0.values, list(X0.columns).index("post"), t=t)
     rows.append(pc.calib_row(bo[0], so[0], b0 / s0, {**lab, "model": "break_only", "term": "post"}))
     for term in ["post"] + regs:
         j = cols1.index(term)
-        b0, s0 = pc.hac_t(Y, X1.values, j); bo, so = pc.hac_t(y[None, :], X1.values, j)
+        b0, s0 = pc.hac_t(Y, X1.values, j, t=t); bo, so = pc.hac_t(y[None, :], X1.values, j, t=t)
         rows.append(pc.calib_row(bo[0], so[0], b0 / s0, {**lab, "model": "joint", "term": term}))
-    Bn, Vn = hac_cov(Y, X1.values, J); Wn = wald(Bn, Vn)
-    Bo, Vo = hac_cov(y[None, :], X1.values, J); Wo = float(wald(Bo, Vo)[0])
+    Bn, Vn = hac_cov(Y, X1.values, J, t=t); Wn = wald(Bn, Vn)
+    Bo, Vo = hac_cov(y[None, :], X1.values, J, t=t); Wo = float(wald(Bo, Vo)[0])
     summ = {**lab, "q": len(J), "wald": Wo, "p_wald_asy": float(stats.chi2.sf(Wo, len(J))),
             "p_wald_cal": float((Wn >= Wo).mean()), "wald_cv90_cal": float(np.quantile(Wn, 0.9)),
             "wald_cv90_asy": float(stats.chi2.ppf(0.9, len(J)))}

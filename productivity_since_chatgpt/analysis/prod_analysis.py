@@ -11,6 +11,7 @@ import json
 import math
 import warnings
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -91,9 +92,38 @@ def design_X(idx: pd.PeriodIndex, brk=BREAK, slope=False, extra: pd.DataFrame | 
     return X
 
 
+def calendar_hac_cov(X: np.ndarray, e: np.ndarray, t: np.ndarray, L: int) -> np.ndarray:
+    """Newey-West(L) covariance (Bartlett, no small-sample factor) with lag products on calendar
+    distances: scores sit at calendar positions t with zeros in missing quarters. Equals statsmodels'
+    HAC covariance when t has no gap (tests)."""
+    t = np.asarray(t, dtype=int) - int(t[0])
+    S = np.zeros((t[-1] + 1, X.shape[1])); S[t] = X * e[:, None]
+    M = S.T @ S
+    for lag in range(1, L + 1):
+        G = S[lag:].T @ S[:-lag]
+        M += (1 - lag / (L + 1)) * (G + G.T)
+    Q = np.linalg.inv(X.T @ X)
+    return Q @ M @ Q
+
+
 def fit(y: pd.Series, X: pd.DataFrame, lags: int):
+    """OLS with Newey-West(lags) standard errors. On a consecutive quarterly sample this is exactly
+    statsmodels' HAC fit (unchanged results). When quarters are missing inside the sample (2025Q4 in
+    Table 7), lag products use calendar distances (v7 fix; drafts v1-v6.1 paired retained rows)."""
     ok = y.notna() & X.notna().all(axis=1)
-    return sm.OLS(y[ok], X[ok]).fit(cov_type="HAC", cov_kwds={"maxlags": lags})
+    yy, XX = y[ok], X[ok]
+    idx = yy.index
+    t = np.array([(p - idx[0]).n for p in idx], dtype=int) if isinstance(idx, pd.PeriodIndex) else None
+    if t is None or t[-1] == len(t) - 1:
+        return sm.OLS(yy, XX).fit(cov_type="HAC", cov_kwds={"maxlags": lags})
+    r = sm.OLS(yy, XX).fit()
+    V = calendar_hac_cov(XX.values, r.resid.values, t, lags)
+    from scipy import stats
+    bse = pd.Series(np.sqrt(np.diag(V)), index=XX.columns)
+    z = r.params / bse
+    return SimpleNamespace(params=r.params, bse=bse, tvalues=z,
+                           pvalues=pd.Series(2 * stats.norm.sf(np.abs(z)), index=XX.columns),
+                           nobs=r.nobs, cov=pd.DataFrame(V, index=XX.columns, columns=XX.columns))
 
 
 def coef(r, name: str) -> dict:
