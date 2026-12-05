@@ -128,8 +128,36 @@ def test_v4_filters_and_explain_table(files):
     FS = json.loads((ANA / "output/filters_summary.json").read_text())
     assert num(V["flt-LP-hp"]) == pytest.approx(FS["bls_lp"]["hp_last"], abs=0.005)
     assert num(V["flt-LP-post"]) == pytest.approx(FS["bls_lp"]["mean_post"], abs=0.005)
-    E = pd.read_csv(ANA / "output/E_exogenous_regressors.csv")
-    z = E[(E.series == "dtfp") & (E.spec == "+dutil+dU4") & (E.hac == "hac4")].iloc[0]
-    assert f"{z.b_est:.2f}" in files["tab_explain.tex"]
     txt = (PAPER / "paper.tex").read_text()
     assert "prod_f9a_filters_lp" in txt and "prod_f9b_filters_tfp" in txt and "tab_explain.tex" in txt
+
+
+def test_v5_two_model_cyclical_tables(files):
+    """Author specification (2026-12-05, docs/decisions.md): exactly two models, the break model and the
+    full model with all cyclical regressors; no one-at-a-time rows, no dropped regressors."""
+    V = macros(files["numbers.tex"])
+    num = lambda s: float(s.replace("−", "-").lstrip("+"))
+    JC = pd.read_csv(ANA / "output/v5_joint_coefs.csv"); JS = pd.read_csv(ANA / "output/v5_joint_summary.csv")
+    assert set(JC.model) == {"break_only", "joint"}
+    assert set(JC[(JC.series == "bls_lp") & (JC.model == "joint")].term) == {"post", "dU4", "CD", "dutil"}
+    assert set(JC[(JC.series == "dtfp") & (JC.model == "joint")].term) == {"post", "dU4", "dutil"}
+    for s, tag in [("bls_lp", "LP"), ("dtfp", "TFP")]:
+        r = JC[(JC.series == s) & (JC.model == "joint") & (JC.term == "post") & (JC.dgp == "fill")].iloc[0]
+        assert num(V[f"J-{tag}-brk"]) == pytest.approx(r.est, abs=0.005)
+        assert num(V[f"J-{tag}-brk-clo"]) == pytest.approx(r.lo90, abs=0.005)
+        z = JS[(JS.series == s) & (JS.dgp == "fill")].iloc[0]
+        assert num(V[f"J-{tag}-wpc"]) == pytest.approx(z.p_wald_cal, abs=0.0005)
+        assert num(V[f"J-{tag}-r2j"]) == pytest.approx(z.adjr2_joint, abs=0.005)
+        # the reduction of the break coefficient equals the sum of the regressor contributions
+        parts = sum(z[c] for c in z.index if c.startswith("contrib_") and not c.startswith("contrib_share")
+                    and not pd.isna(z[c]))
+        assert parts == pytest.approx(z.db, abs=1e-9)
+        # break-only row reproduces Table 7's original model (prod_analysis block E)
+        E = pd.read_csv(ANA / "output/E_exogenous_regressors.csv")
+        e = E[(E.series == s) & (E.spec == "base") & (E.hac == "hac4")].iloc[0]
+        b = JC[(JC.series == s) & (JC.model == "break_only") & (JC.dgp == "fill")].iloc[0]
+        assert b.est == pytest.approx(e.b_est, abs=1e-10) and b.se == pytest.approx(e.b_se, abs=1e-10)
+    txt = (PAPER / "paper.tex").read_text()
+    assert "tab_joint.tex" in txt and "tab_explain.tex" in txt
+    assert "E-LP-du" not in txt and "J1-" not in txt  # no one-at-a-time numbers
+    assert "+ change in unemployment" not in files["tab_explain.tex"]

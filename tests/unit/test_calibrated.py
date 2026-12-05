@@ -43,3 +43,21 @@ def test_location_shift_identity():
     Y = rng.standard_normal((4, n))
     b0, s0 = pc.hac_t(Y, X, 1); b1, s1 = pc.hac_t(Y + 0.7 * X[:, 1], X, 1)
     assert np.allclose(b1 - b0, 0.7) and np.allclose(s1, s0)
+
+
+def test_v5_joint_hac_cov_and_wald_match_statsmodels():
+    import statsmodels.api as sm
+    import prod_v5_joint as pj
+    rng = np.random.default_rng(3)
+    n = 86
+    X = np.column_stack([np.ones(n), (np.arange(n) > 70).astype(float), rng.standard_normal((n, 3))])
+    Y = rng.standard_normal((4, n))
+    J = [2, 3, 4]
+    B, V = pj.hac_cov(Y, X, J)
+    W = pj.wald(B, V)
+    for i in range(4):
+        r = sm.OLS(Y[i], X).fit(cov_type="HAC", cov_kwds={"maxlags": 4})
+        np.testing.assert_allclose(B[i], r.params[J], atol=1e-12)
+        np.testing.assert_allclose(V[i], r.cov_params()[np.ix_(J, J)], atol=1e-12)
+        R = np.zeros((3, X.shape[1])); R[[0, 1, 2], J] = 1
+        np.testing.assert_allclose(W[i], float(np.squeeze(r.wald_test(R, use_f=False, scalar=True).statistic)), rtol=1e-10)

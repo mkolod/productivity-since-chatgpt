@@ -50,7 +50,7 @@ def fpk(p):
 
 
 def pct(x, d=0):
-    return f"{100 * x:.{d}f}"
+    return f"{100 * x:.{d}f}".replace("-", MINUS)
 
 
 def ordinal(s: str) -> str:
@@ -80,7 +80,9 @@ def load():
         WB3=pd.read_csv(OUT / "v3_wild_weighted.csv"), ST3=pd.read_csv(OUT / "v3_survey_timing.csv"),
         K3=json.load(open(OUT / "v3_checks.json")),
         DR=pd.read_csv(OUT / "C_robust_dropped.csv"), UR=pd.read_csv(OUT / "unit_roots.csv", dtype={"sample": str}),
-        FS=json.load(open(OUT / "filters_summary.json")))
+        FS=json.load(open(OUT / "filters_summary.json")),
+        # v5 (post-hoc, author request): cyclical regressors entered jointly, prod_v5_joint.py
+        JC=pd.read_csv(OUT / "v5_joint_coefs.csv"), JS=pd.read_csv(OUT / "v5_joint_summary.csv"))
 
 
 def cal(C, s, stat, dgp="fill"):
@@ -267,6 +269,7 @@ def values(D) -> dict[str, str]:
     V["mde-LP-extra"] = f(p.mde80_cal * (int(D["META"]["post_quarters_fernald"]) - 1) / 4, 1)
     V["T"] = D["META"]["T_fernald"]; V["npost"] = str(D["META"]["post_quarters_fernald"])
     V.update(values_v3(D))
+    V.update(values_v5(D))
     return V
 
 
@@ -347,6 +350,37 @@ def values_v3(D) -> dict[str, str]:
         # N17: bridge column totals (rows sum exactly to capital deepening)
     br = D["BR"].set_index("part"); parts = br.drop(index="total_CD")
     V["br-pre-total"] = f(parts.pre_mean.sum()); V["br-post-total"] = f(parts.post_mean.sum())
+    return V
+
+
+JTAG = {"bls_lp": "LP", "dtfp": "TFP"}
+JTERMS = {"post": "brk", "dU4": "du", "CD": "cd", "dutil": "u"}
+
+
+def values_v5(D) -> dict[str, str]:
+    """Numbers added for draft v5 (post-hoc, author request 2026-12-05): joint cyclical regressors."""
+    V: dict[str, str] = {}
+    JC, JS = D["JC"], D["JS"]
+    for s_, tag in JTAG.items():
+        c = JC[(JC.series == s_) & (JC.dgp == "fill")]
+        for r in c.itertuples():
+            b = f"J-{tag}-{'base' if r.model == 'break_only' else JTERMS[r.term]}"
+            V[b] = f(r.est); V[b + "-s"] = f(r.est, sign=True)
+            V[b + "-alo"] = f(r.est - 1.6448536 * r.se); V[b + "-ahi"] = f(r.est + 1.6448536 * r.se)
+            V[b + "-clo"] = f(r.lo90); V[b + "-chi"] = f(r.hi90); V[b + "-pc"] = fp(r.p_cal); V[b + "-pa"] = fp(r.p_asy)
+        z = JS[(JS.series == s_) & (JS.dgp == "fill")].iloc[0]
+        zz = JS[JS.series == s_]
+        V[f"J-{tag}-n"] = str(int(z.n)); V[f"J-{tag}-q"] = str(int(z.q))
+        V[f"J-{tag}-wald"] = f(z.wald, 1); V[f"J-{tag}-wpa"] = fp(z.p_wald_asy); V[f"J-{tag}-wpc"] = fp(z.p_wald_cal)
+        V[f"J-{tag}-wpcmin"] = fp(zz.p_wald_cal.min()); V[f"J-{tag}-wpcmax"] = fp(zz.p_wald_cal.max())
+        V[f"J-{tag}-r2b"] = f(z.adjr2_base); V[f"J-{tag}-r2j"] = f(z.adjr2_joint)
+        V[f"J-{tag}-r2nb"] = f(z.adjr2_np_base); V[f"J-{tag}-r2nj"] = f(z.adjr2_np_joint)
+        V[f"J-{tag}-db"] = f(z.db); V[f"J-{tag}-dbsh"] = pct(z.db_share)
+        for x in ["dU4", "CD", "dutil"]:
+            if not pd.isna(z.get(f"contrib_{x}", float("nan"))):
+                V[f"J-{tag}-ct-{JTERMS[x]}"] = f(z[f"contrib_{x}"], sign=True)
+                V[f"J-{tag}-cs-{JTERMS[x]}"] = pct(z[f"contrib_share_{x}"])
+                V[f"J-{tag}-dl-{JTERMS[x]}"] = f(z[f"delta_{x}"])
     return V
 
 
@@ -463,17 +497,57 @@ def tab_ind(D):
 
 
 def tab_explain(D):
-    """Section 7: shift with cyclical regressors added (asymptotic HAC(4) intervals)."""
-    E = D["E"]; rows = []
-    specs = [("base", "No regressors"), ("+dU4", "+ change in unemployment (4 quarters)"),
-             ("+CD", "+ capital deepening"), ("+dutil", "+ utilization"),
-             ("+dutil+dU4", "+ utilization and unemployment change")]
-    for spec, lab in specs:
-        cells = []
-        for s_ in ["bls_lp", "dtfp"]:
-            z = E[(E.series == s_) & (E.spec == spec) & (E.hac == "hac4")]
-            cells.append(f"{f(z.b_est.iloc[0])} [{f(z.b_lo90.iloc[0])}, {f(z.b_hi90.iloc[0])}]" if len(z) else "--")
-        rows.append(lab + " & " + " & ".join(cells) + " \\\\")
+    """Section 7 (v5, author specification): original break model vs the full model with all cyclical
+    regressors together. Calibrated 90% intervals (fill null); full coefficients in tab_joint."""
+    JC, JS = D["JC"], D["JS"]
+    S = {s_: JS[(JS.series == s_) & (JS.dgp == "fill")].iloc[0] for s_ in JTAG}
+
+    def brk(s_, model):
+        r = JC[(JC.series == s_) & (JC.dgp == "fill") & (JC.term == "post") & (JC.model == model)].iloc[0]
+        return f"{f(r.est)} [{f(r.lo90)}, {f(r.hi90)}]"
+    rows = ["Break coefficient [calibrated 90\\%] & " + " & ".join(
+        f"{brk(s_, 'break_only')} & {brk(s_, 'joint')}" for s_ in JTAG) + " \\\\"]
+    rows.append("Adjusted $R^2$ & " + " & ".join(f"{f(S[s_].adjr2_base)} & {f(S[s_].adjr2_joint)}" for s_ in JTAG) + " \\\\")
+    rows.append("\\quad outside the pandemic quarters & " + " & ".join(
+        f"{f(S[s_].adjr2_np_base)} & {f(S[s_].adjr2_np_joint)}" for s_ in JTAG) + " \\\\")
+    rows.append("Joint test of the regressors, calibrated $p$ & " + " & ".join(
+        f"-- & {fp(S[s_].p_wald_cal)}" for s_ in JTAG) + " \\\\")
+    return "\n".join(rows)
+
+
+def tab_joint(D):
+    """Appendix (v5, post-hoc): cyclical regressors entered together; asymptotic and calibrated 90%."""
+    JC, JS = D["JC"], D["JS"]; rows = []
+    lab = {"post": "Break dummy (post-2022Q4)", "dU4": "Change in unemployment (4 quarters)",
+           "CD": "Capital deepening", "dutil": "Utilization"}
+
+    def cell(s_, term, model="joint"):
+        z = JC[(JC.series == s_) & (JC.dgp == "fill") & (JC.term == term) & (JC.model == model)]
+        if not len(z):
+            return "-- & & "
+        r = z.iloc[0]
+        return (f"{f(r.est)} & [{f(r.est - 1.6448536 * r.se)}, {f(r.est + 1.6448536 * r.se)}] & "
+                f"[{f(r.lo90)}, {f(r.hi90)}]")
+    rows.append("\\multicolumn{7}{l}{\\emph{Joint model}} \\\\")
+    for t in ["post", "dU4", "CD", "dutil"]:
+        rows.append(lab[t] + " & " + cell("bls_lp", t) + " & " + cell("dtfp", t) + " \\\\")
+    rows.append("\\midrule")
+    rows.append("Break dummy, break-only model & " + cell("bls_lp", "post", "break_only") + " & "
+                + cell("dtfp", "post", "break_only") + " \\\\")
+    S = {s_: JS[(JS.series == s_) & (JS.dgp == "fill")].iloc[0] for s_ in JTAG}
+
+    def two(fn):
+        return " & ".join(f"\\multicolumn{{3}}{{c}}{{{fn(S[s_])}}}" for s_ in JTAG)
+    rows.append("Reduction of the break coefficient (share) & "
+                + two(lambda z: f"{f(z.db, sign=True)} ({pct(z.db_share)}\\%)") + " \\\\")
+    rows.append("Adjusted $R^2$, break-only $\\to$ joint & "
+                + two(lambda z: f"{f(z.adjr2_base)} $\\to$ {f(z.adjr2_joint)}") + " \\\\")
+    rows.append("\\quad outside the pandemic quarters & "
+                + two(lambda z: f"{f(z.adjr2_np_base)} $\\to$ {f(z.adjr2_np_joint)}") + " \\\\")
+    rows.append("Joint Wald test of the added regressors & "
+                + two(lambda z: f"$W={f(z.wald, 1)}$ ($q={int(z.q)}$)") + " \\\\")
+    rows.append("\\quad $p$, asymptotic / calibrated & "
+                + two(lambda z: f"{fp(z.p_wald_asy)} / {fp(z.p_wald_cal)}") + " \\\\")
     return "\n".join(rows)
 
 
@@ -498,7 +572,7 @@ def tab_survey_timing(D):
 TABLES = {"tab_breaks": tab_breaks, "tab_timing": tab_timing, "tab_slope": tab_slope, "tab_regimes": tab_regimes,
           "tab_dgp": tab_dgp, "tab_bridge": tab_bridge,
           "tab_ind": tab_ind, "tab_survey_timing": tab_survey_timing,
-          "tab_unit_roots": tab_unit_roots, "tab_explain": tab_explain}
+          "tab_unit_roots": tab_unit_roots, "tab_explain": tab_explain, "tab_joint": tab_joint}
 
 
 def render(D) -> dict[str, str]:
