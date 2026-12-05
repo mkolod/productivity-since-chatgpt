@@ -458,8 +458,12 @@ and the same model with all the cyclical indicators added together, without inte
 the break. For output per hour these are the four-quarter change in unemployment, capital
 deepening and utilization; for TFP, of which capital deepening is not a part, the unemployment
 change and utilization. Both models use \V{J-LP-n} quarters, 2005Q1--2026Q3 without 2025Q4, when the
-October 2025 household survey wasn't collected. We don't drop regressors or report subsets, which
-would amount to choosing a specification by its results. The indicators matter statistically as a
+October 2025 household survey wasn't collected. The specification was fixed before estimation, and we
+don't drop regressors whose coefficients turn out insignificant: that would be a selection step
+(backward elimination or stepwise regression) that biases the remaining coefficients and makes the
+refitted model's intervals too narrow. With endogenous, correlated indicators the individual
+coefficients are noisy anyway; what matters is the set's joint contribution, through the adjusted
+$R^2$, the joint test and how far the break coefficient moves. The indicators matter statistically as a
 set (joint test, calibrated $p$ = \V{J-LP-wpc} for output per hour and \V{J-TFP-wpc} for TFP), and
 they fit the quarters outside the pandemic far better: adjusted $R^2$ rises from \V{J-LP-r2nb} to
 \V{J-LP-r2nj} for output per hour and from \V{J-TFP-r2nb} to \V{J-TFP-r2nj} for TFP. Substantively,
@@ -484,7 +488,9 @@ coefficients are in the appendix (Table~\ref{tab:joint}).
 \par\smallskip\parbox{0.95\linewidth}{\footnotesize \V{J-LP-n} quarters (2005Q1--2026Q3 without
 2025Q4); pandemic dummies; Newey--West(4). Indicators: four-quarter change in unemployment, capital
 deepening and utilization for output per hour; the unemployment change and utilization for TFP.
-Calibrated intervals and $p$ under the fill null model (Section~\ref{sec:methods}). Adjusted $R^2$
+Calibrated intervals and the joint test's calibrated $p$ come from the simulated null models
+(fill null, Section~\ref{sec:methods}); asymptotic standard errors are Newey--West HAC with 4 lags.
+The specification was fixed before estimation and no regressor is dropped. Adjusted $R^2$
 outside the pandemic quarters leaves out the seven quarters the dummies fit exactly. Full
 coefficients: Table~\ref{tab:joint}. Co-movement, not attribution. Post-hoc.}
 \end{table}
@@ -756,8 +762,12 @@ Term & Coef. & [asy.] & [calibrated] & Coef. & [asy.] & [calibrated] \\\midrule
 \tabin{tab_joint.tex}\bottomrule
 \end{tabular}}
 \par\smallskip\parbox{0.97\linewidth}{\footnotesize Same model and \V{J-LP-n} quarters as
-Table~\ref{tab:explain} (2005Q1--2026Q3 without 2025Q4; pandemic dummies; Newey--West(4)). Only these
-two models are reported; no regressor is dropped. Capital
+Table~\ref{tab:explain} (2005Q1--2026Q3 without 2025Q4; pandemic dummies; Newey--West(4)). Asymptotic intervals use
+Newey--West HAC standard errors with 4 lags (Bartlett kernel); calibrated intervals are the estimate
+$\pm$ the simulated null critical value times that standard error, from the null models of
+Section~\ref{sec:methods}. Only these two models are reported, as fixed before estimation; no
+regressor is dropped after seeing its significance, since such a selection step would bias the
+remaining coefficients and make the refit's intervals too narrow. Capital
 deepening is not part of TFP and is left out of the TFP model. Calibrated intervals and $p$ use the
 fill null model and the same \V{reps} draws as Table~\ref{tab:dgp}; across the four null models the
 calibrated $p$ of the joint test runs from \V{J-LP-wpcmin} to \V{J-LP-wpcmax} (output per hour) and
