@@ -109,3 +109,14 @@ def test_illustrative_example_is_product_of_two_quoted_numbers(files):
     RO = pd.read_csv(ANA / "output/rps_occupation.csv").set_index("occupation")
     assert num(V["rps-cm-ill"]) == pytest.approx(RO.loc["Computer & Math", "adoption"] * mm.BBD_PER_USER_1124 / 100, abs=0.05)
     assert "most affected" not in (PAPER / "paper.tex").read_text()
+
+
+def test_unit_roots_and_no_tracker_series_table(files):
+    V = macros(files["numbers.tex"])
+    num = lambda s: float(s.replace("−", "-").lstrip("+"))
+    U = pd.read_csv(ANA / "output/unit_roots.csv", dtype={"sample": str})
+    r = U[(U.series == "bls_lp") & (U["sample"] == "2005") & (U.form == "growth")].iloc[0]
+    assert num(V["ur-LP-2005-g-adf"]) == pytest.approx(r.adf_stat, abs=0.005)
+    assert V["ur-LP-2005-g-lags"] == str(r.adf_lags)
+    txt = (PAPER / "paper.tex").read_text()
+    assert "tab_rps_agg" not in txt and "tab_rps_agg.tex" not in files

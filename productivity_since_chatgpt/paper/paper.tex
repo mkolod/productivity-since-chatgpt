@@ -19,7 +19,7 @@
 \setlist{itemsep=2pt,topsep=3pt}
 \usepackage{xurl}
 \usepackage{placeins}
-\setlength{\bibsep}{1pt plus 1pt}
+\setlength{\bibsep}{0pt plus 1pt}
 \renewcommand{\bibfont}{\small}
 \renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.8}
 \input{numbers.tex}
@@ -143,6 +143,33 @@ shift $b$ is the post-2022Q4 mean minus the 2005Q1--2022Q3 mean outside the pand
 Standard errors follow \citet{newey1987}, with four lags. As checks we use 2005Q1--2019Q4 as the benchmark,
 which removes the 2022Q1--Q3 trough (mean \V{mean22Q13}\%), and start the post window in 2023Q1,
 after the launch.
+
+\paragraph{Why growth rates.} All break and regime tests use quarterly growth rates, because the
+log levels behave like unit-root series and the growth rates like stationary ones
+(Table~\ref{tab:unitroots}). We use the augmented Dickey--Fuller test \citep{dickey1979, said1984}, with
+a constant for growth and a constant and trend for log levels and the lag order chosen by AIC up to
+$\lceil 12(n/100)^{1/4}\rceil$ (\V{ur-LP-2005-g-max} lags since 2005, \V{ur-LP-1947-g-max} since 1947),
+and the KPSS test of stationarity \citep{kwiatkowski1992} with the same deterministic terms. For output
+per hour since 2005, the ADF statistic is \V{ur-LP-2005-l-adf} for the log level ($p = \V{ur-LP-2005-l-adfp}$)
+and \V{ur-LP-2005-g-adf} for growth ($p = \V{ur-LP-2005-g-adfp}$), and the KPSS statistic for growth is
+\V{ur-LP-2005-g-kpss} ($p$ \V{ur-LP-2005-g-kpssp}). On the full sample since 1947, growth has an ADF
+statistic of \V{ur-LP-1947-g-adf} ($p$ \V{ur-LP-1947-g-adfp}), but its KPSS statistic is
+\V{ur-LP-1947-g-kpss} ($p = \V{ur-LP-1947-g-kpssp}$; TFP \V{ur-TFP-1947-g-kpss}). That is evidence
+against a single constant mean over 1947--2026, consistent with the regime shifts tested here, not
+with a unit root in growth. The pandemic quarters are bridged by linear interpolation for these
+pretests only.
+
+\begin{table}[tbp]\centering\scriptsize
+\caption{Stationarity pretests}\label{tab:unitroots}
+\begin{tabular}{lllccccc}\toprule
+Series & Form & Sample & ADF stat. & ADF $p$ & Lags & KPSS stat. & KPSS $p$ \\\midrule
+\tabin{tab_unit_roots.tex}\bottomrule
+\end{tabular}
+\par\smallskip\parbox{0.92\linewidth}{\footnotesize ADF null: unit root; KPSS null: (level or trend)
+stationarity. Growth: constant; log levels: constant and trend. ADF lags by AIC; KPSS bandwidth by the
+data-dependent rule; KPSS $p$-values are interpolated from the published table and bounded to
+[0.01, 0.10]. Log levels are cumulated log differences. Code: \texttt{analysis/prod\_unit\_roots.py}.}
+\end{table}
 
 \paragraph{Which normal?} We compare the post-2022Q4 mean with the means of 1947--73
 (1947Q2--1972Q4), 1947--2004, 1973--95 (1973Q1--1994Q4), 1995--2004 and 2005--22 (outside the
@@ -425,27 +452,11 @@ with the 2024 waves reweighted, puts the gain since ChatGPT's release at up to 1
 using AI to produce goods or services was \V{btos-first}\% in September 2023 and \V{btos-last}\% in
 September 2025.
 
-Table~\ref{tab:rpsagg} gives the tracker's aggregate series \citep{rpstracker, fredblog2026}.
-Last-week use for work rose from \V{rps-lw0824}\% (August 2024) to \V{rps-lw0526}\% (May 2026) and
-was \V{rps-lw0826}\% in August 2026. Hours saved, averaged over all workers so that non-users count
-as zero, rose from \V{rps-s1124}\% of work hours (November 2024) to \V{rps-s0526}\% (May 2026), with
-dips in August 2025 (\V{rps-s0825}\%, after \V{rps-s0525}\% in May) and August 2026 (\V{rps-s0826}\%).
-The August 2026 wave is less precise: its standard error is \V{rps-s0826-se}, against
-\V{rps-se-early-lo}--\V{rps-se-early-hi} in the earlier waves.\footnote{The FRED blog post of 27 August 2026 gives the
-savings as rising ``from 1.6\% to 2.2\%''; the tracker has no August 2024 value and reads
-\V{rps-s1124}\% for November 2024 and \V{rps-s0225}\% for February 2025. We use the tracker.}
-
-\begin{table}[tbp]\centering\small
-\caption{Generative AI at work, all employed adults (RPS tracker)}\label{tab:rpsagg}
-\begin{tabular}{lccccc}\toprule
-Wave & Used for work & Used for work & Share of work & Hours saved, all & Implied level \\
-& last week (\%) & at all (\%) & hours with AI (\%) & workers (\%) (SE) & gain (\%) \\\midrule
-\tabin{tab_rps_agg.tex}\bottomrule
-\end{tabular}
-\par\smallskip\parbox{0.92\linewidth}{\footnotesize Selected waves of nine. Implied level gain: hours
-saved times \V{rps-conv}, the conversion of \citet{bick2025impact} (1.1\% from 1.4\%). Descriptive,
-post-hoc. Time use and savings were first asked in November 2024.}
-\end{table}
+In the tracker \citep{rpstracker}, hours saved with generative AI, averaged over all employed adults
+so that non-users count as zero, were \V{rps-s1124}\% of work hours in November 2024, the first wave
+that asked, and \V{rps-s0826}\% in August 2026, the latest. Savings did not rise in every wave in
+between, and the August 2026 wave is less precise than the earlier ones (its standard error is about
+\V{rps-se-ratio} times theirs).
 
 Applying the authors' conversion to the savings gives a cumulative labor-productivity level gain of
 \V{rps-lvl0826}\% by August 2026 (\V{rps-lvl0526}\% in May). The conversion, \V{rps-conv}, is the
@@ -470,16 +481,14 @@ employed adults, including government, not just the nonfarm business sector.
 An illustrative example shows the arithmetic for computer and mathematical occupations, a focus of
 current discussion and among the groups where generative AI is used most. In the tracker's August 2026
 wave, \V{rps-cm-ad}\% of workers in this group used generative AI for work at some frequency
-\citep{rpstracker}. In the November 2024 wave, users of all occupations said it saved them
-\V{bbd-peruser}\% of their work hours \citep{bick2025impact}. If users in this group save that average
-share, the product is about \V{rps-cm-ill}\% of all the group's work hours, or, with the authors'
+\citep{rpstracker}; users of all occupations saved \V{bbd-peruser}\% of their work hours in November
+2024 \citep{bick2025impact}. If users in this group save that average share, the product is about \V{rps-cm-ill}\% of all the group's work hours, or, with the authors'
 conversion applied at its aggregate rate, a level gain of about \V{rps-cm-ill-lvl}\% in the group's
 output per hour. The example combines two waves and an all-occupation average, so it illustrates the
 arithmetic and doesn't feed any conclusion. The quantitative cross-check is the all-worker aggregate:
-\V{rps-all-ad}\% adoption at any frequency (\V{rps-lw0826}\% last week) and \V{rps-s0826}\% of all
-work hours saved in August 2026, a level gain of \V{rps-lvl0826}\% or \V{rps-yr0826} points a year since
-launch, against the measured \V{shift-LP}-point shift. Dividing aggregate savings by adoption gives
-\V{rps-all-pu}\% per adopter (\V{rps-lwratio}\% per last-week user); this ratio is our construction
+\V{rps-s0826}\% of all work hours saved in August 2026, a level gain of \V{rps-lvl0826}\% or \V{rps-yr0826} points a year since
+launch, against the measured \V{shift-LP}-point shift. Dividing aggregate savings by the tracker's
+any-frequency adoption gives \V{rps-all-pu}\% per adopter (\V{rps-lwratio}\% dividing by last-week use); this ratio is our construction
 and isn't the share of users' hours saved, because the savings question is asked of last-week users and
 the ratio isn't hours-weighted. Across the tracker's 22 occupation groups, adoption and savings correlate
 \V{rps-corr}, so differences in savings across occupations go together with differences in adoption.
@@ -495,9 +504,9 @@ about co-movement.
 
 \begin{table}[tbp]\centering\small
 \caption{Survey-implied and measured four-quarter growth}\label{tab:survtiming}
-\begin{tabular}{lcccc}\toprule
-Quarter (wave) & Hours saved (\%) & Four quarters & Implied four-quarter & BLS four-quarter \\
-& & earlier (\%) & gain (points) & growth (\%) \\\midrule
+\begin{tabular}{lcc}\toprule
+Quarter (wave) & Implied four-quarter & BLS four-quarter \\
+& gain (points) & growth (\%) \\\midrule
 \tabin{tab_survey_timing.tex}\bottomrule
 \end{tabular}
 \par\smallskip\parbox{0.9\linewidth}{\footnotesize Waves mapped to quarters: November to Q4, February
@@ -667,11 +676,9 @@ with \V{ind-G} NAICS sectors and a wild cluster bootstrap (Rademacher, null impo
 file; \V{ind-ndrop} without 2025 data are dropped: \V{ind-dropped-names}. Post-hoc except the first and fourth rows.}
 \end{table}
 
-\paragraph{Trend filters and unit roots.} Before the plan we computed two-sided Hodrick--Prescott \citep{hodrick1997}
-and boosted HP \citep{phillips2021} trends and the \citet{hamilton2018} regression filter. The
-two-sided filters missed the post-2022 shift because the last quarters lack future data, a known
-end-point problem. Growth rates since 2005 are stationary by ADF and KPSS; on the full sample since
-1947 KPSS rejects a constant mean, consistent with the regime shifts tested here.
+\paragraph{Trend filters.} Before the plan we computed two-sided Hodrick--Prescott \citep{hodrick1997}
+and boosted HP \citep{phillips2021} trends and the \citet{hamilton2018} regression filter; the
+two-sided filters missed the post-2022 shift, a known end-point problem. Unit-root pretests: Table~\ref{tab:unitroots}.
 
 \FloatBarrier
 \bibliographystyle{plainnat}

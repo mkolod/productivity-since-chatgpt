@@ -40,6 +40,15 @@ def fp(p):
     return f"{p:.3f}" if p < 0.1 else f"{p:.2f}"
 
 
+def fpk(p):
+    """KPSS p-values are interpolated from a table and bounded to [0.01, 0.10]."""
+    if p <= 0.01:
+        return "$\\le$0.01"
+    if p >= 0.10:
+        return "$\\ge$0.10"
+    return f"{p:.3f}"
+
+
 def pct(x, d=0):
     return f"{100 * x:.{d}f}"
 
@@ -70,7 +79,7 @@ def load():
         L3=pd.read_csv(OUT / "v3_leverage.csv"), LP3=pd.read_csv(OUT / "v3_leverage_power.csv"),
         WB3=pd.read_csv(OUT / "v3_wild_weighted.csv"), ST3=pd.read_csv(OUT / "v3_survey_timing.csv"),
         K3=json.load(open(OUT / "v3_checks.json")),
-        DR=pd.read_csv(OUT / "C_robust_dropped.csv"))
+        DR=pd.read_csv(OUT / "C_robust_dropped.csv"), UR=pd.read_csv(OUT / "unit_roots.csv", dtype={"sample": str}))
 
 
 def cal(C, s, stat, dgp="fill"):
@@ -318,8 +327,16 @@ def values_v3(D) -> dict[str, str]:
     V["tim-b-first"] = f(K3["timing_first_bls"]); V["tim-b-last"] = f(K3["timing_last_bls"])
     V["tim-b-max"] = f(K3["timing_max_bls"])
     V["rps-s0825"] = f(K3["saved_0825"]); V["rps-s0525"] = f(K3["saved_0525"]); V["rps-s1125"] = f(K3["saved_1125"])
+    RA = D["RA"].set_index("wave")
+    V["rps-se-ratio"] = f(D["RS"]["saved_0826_se"] / RA.loc[["11/24", "02/25", "05/25", "08/25", "11/25", "02/26", "05/26"], "saved_se"].mean(), 1)
     V["rps-se-early-lo"] = f(K3["se_earlier_min"]); V["rps-se-early-hi"] = f(K3["se_earlier_max"])
-    # N17: bridge column totals (rows sum exactly to capital deepening)
+    # stationarity pretests (prod_unit_roots.py)
+    UR = D["UR"]
+    for r in UR.itertuples():
+        b = f"ur-{'LP' if r.series == 'bls_lp' else 'TFP'}-{r.sample}-{'g' if r.form == 'growth' else 'l'}"
+        V[b + "-adf"] = f(r.adf_stat); V[b + "-adfp"] = fp(r.adf_p); V[b + "-lags"] = str(r.adf_lags)
+        V[b + "-kpss"] = f(r.kpss_stat, 3); V[b + "-kpssp"] = fpk(r.kpss_p); V[b + "-max"] = str(r.adf_maxlag)
+        # N17: bridge column totals (rows sum exactly to capital deepening)
     br = D["BR"].set_index("part"); parts = br.drop(index="total_CD")
     V["br-pre-total"] = f(parts.pre_mean.sum()); V["br-post-total"] = f(parts.post_mean.sum())
     return V
@@ -408,17 +425,6 @@ def tab_bridge(D):
     return "\n".join(rows)
 
 
-def tab_rps_agg(D):
-    RA = D["RA"].set_index("wave"); rows = []
-    for w in ["08/24", "11/24", "05/25", "11/25", "05/26", "08/26"]:
-        r = RA.loc[w]
-        sv = "--" if pd.isna(r.saved) else f"{f(r.saved)} ({f(r.saved_se)})"
-        hs = "--" if pd.isna(r.hours_share) else f(r.hours_share, 1)
-        lv = "--" if pd.isna(r.implied_level_gain) else f(r.implied_level_gain, 1)
-        rows.append(f"{r.date} & {f(r.work_lastweek, 1)} & {f(r.work_any, 1)} & {hs} & {sv} & {lv} \\\\")
-    return "\n".join(rows)
-
-
 def tab_ind(D):
     CR = D["CR"]; rows = []
     order = ["C1", "C1 + baseline only", "C1 + hours shock only", "C2", "post-period growth, no controls",
@@ -448,16 +454,28 @@ def tab_ind(D):
     return "\n".join(rows)
 
 
+def tab_unit_roots(D):
+    UR = D["UR"]; rows = []
+    nm = {"bls_lp": "Output per hour", "dtfp": "TFP"}
+    for r in UR.itertuples():
+        form = "growth" if r.form == "growth" else "log level"
+        samp = "1947Q2--2026Q3" if r.sample == "1947" else "2005Q1--2026Q3"
+        rows.append(f"{nm[r.series]} & {form} & {samp} & {f(r.adf_stat)} & {fp(r.adf_p)} & {r.adf_lags} & "
+                    f"{f(r.kpss_stat, 3)} & {fpk(r.kpss_p)} \\\\")
+    return "\n".join(rows)
+
+
 def tab_survey_timing(D):
     T = D["ST3"]; rows = []
     for r in T.itertuples():
-        rows.append(f"{r.quarter} & {f(r.saved)} & {f(r.saved_4q_earlier)} & {f(r.implied_4q_gain)} & {f(r.bls_4q_growth)} \\\\")
+        rows.append(f"{r.quarter} & {f(r.implied_4q_gain)} & {f(r.bls_4q_growth)} \\\\")
     return "\n".join(rows)
 
 
 TABLES = {"tab_breaks": tab_breaks, "tab_timing": tab_timing, "tab_slope": tab_slope, "tab_regimes": tab_regimes,
-          "tab_dgp": tab_dgp, "tab_bridge": tab_bridge, "tab_rps_agg": tab_rps_agg,
-          "tab_ind": tab_ind, "tab_survey_timing": tab_survey_timing}
+          "tab_dgp": tab_dgp, "tab_bridge": tab_bridge,
+          "tab_ind": tab_ind, "tab_survey_timing": tab_survey_timing,
+          "tab_unit_roots": tab_unit_roots}
 
 
 def render(D) -> dict[str, str]:
