@@ -154,9 +154,37 @@ f7 <- function(mode) {
 
 # F8 (occupation scatter) removed in draft v3: the paper no longer reproduces per-occupation survey values.
 
+# F9. Quarterly growth, two-sided HP and boosted HP trends, and the break model's regime means (v3.1)
+FQ <- read.csv(file.path(inp, "filters_quarterly.csv"))
+FQ$date <- as.Date(paste0(substr(FQ$quarter, 1, 4), "-", (as.integer(substr(FQ$quarter, 6, 6)) - 1) * 3 + 2, "-15"))
+FQ$panel <- factor(ifelse(FQ$series == "bls_lp", "Output per hour (BLS)", "TFP (Fernald)"),
+                   levels = c("Output per hour (BLS)", "TFP (Fernald)"))
+f9 <- function(mode) {
+  m <- ail_mode(mode); g <- ail_mix(m$ink, m$paper, 0.55)
+  L <- rbind(data.frame(FQ[, c("date", "panel")], v = FQ$hp, k = "Two-sided HP trend (λ = 1600)"),
+             data.frame(FQ[, c("date", "panel")], v = FQ$bhp, k = "Boosted HP trend (Phillips–Shi, BIC stop)"),
+             data.frame(FQ[, c("date", "panel")], v = FQ$step, k = "Break model: regime means"))
+  L$k <- factor(L$k, levels = unique(L$k))
+  ggplot() +
+    annotate("rect", xmin = as.Date("2020-04-01"), xmax = as.Date("2021-12-31"), ymin = -Inf, ymax = Inf,
+             fill = ail_mix(m$ink, m$paper, 0.1)) +
+    geom_hline(yintercept = 0, colour = ail_mix(m$ink, m$paper, 0.6), linewidth = ail_lw(0.4)) +
+    geom_line(data = FQ, aes(date, g), colour = g, linewidth = ail_lw(0.4)) +
+    geom_line(data = L, aes(date, v, colour = k, linetype = k), linewidth = ail_lw(1.0), na.rm = TRUE) +
+    scale_colour_manual(values = setNames(c(ail_col(blue, mode), ail_col(verm, mode), m$ink), levels(L$k)), name = NULL) +
+    scale_linetype_manual(values = setNames(c("solid", "solid", "22"), levels(L$k)), name = NULL) +
+    facet_wrap(~panel, ncol = 1) + coord_cartesian(ylim = c(-6, 10)) +
+    labs(title = "Quarterly productivity growth, trend filters and the break model",
+         x = NULL, y = "% per year (annualized quarterly log change)",
+         caption = paste0("Grey line: data. Shaded: pandemic quarters 2020Q2–2021Q4 (some values off scale). Filters on log levels from 1947;\n",
+                          "trend growth is the annualized quarterly change of each trend. Steps: means for 1995–2004, 2005Q1–2022Q3 (outside the pandemic)\n",
+                          "and 2022Q4–2026Q3.")) +
+    theme_ailabor(mode) + theme(legend.position = "bottom", panel.spacing = unit(8, "pt"))
+}
+
 figs <- list(prod_f1_growth_accounting = list(f1, 4), prod_f2_which_normal = list(f2, 4.6),
              prod_f3_acceleration = list(f3, 3.6), prod_f4_industry = list(f4, 4.8),
              prod_f5_forecasts = list(f5, 4.6), prod_f6_capital_assets = list(f6, 3.4),
-             prod_f7_btos = list(f7, 3.4))
+             prod_f7_btos = list(f7, 3.4), prod_f9_filters = list(f9, 5.2))
 for (nmf in names(figs)) ail_save(figs[[nmf]][[1]], nmf, out, height = figs[[nmf]][[2]])
 cat("ok\n")

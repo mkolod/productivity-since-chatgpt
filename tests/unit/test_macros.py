@@ -120,3 +120,16 @@ def test_unit_roots_and_no_tracker_series_table(files):
     assert V["ur-LP-2005-g-lags"] == str(r.adf_lags)
     txt = (PAPER / "paper.tex").read_text()
     assert "tab_rps_agg" not in txt and "tab_rps_agg.tex" not in files
+
+
+def test_v4_filters_and_explain_table(files):
+    V = macros(files["numbers.tex"])
+    num = lambda s: float(s.replace("−", "-").lstrip("+"))
+    FS = json.loads((ANA / "output/filters_summary.json").read_text())
+    assert num(V["flt-LP-hp"]) == pytest.approx(FS["bls_lp"]["hp_last"], abs=0.005)
+    assert num(V["flt-LP-post"]) == pytest.approx(FS["bls_lp"]["mean_post"], abs=0.005)
+    E = pd.read_csv(ANA / "output/E_exogenous_regressors.csv")
+    z = E[(E.series == "dtfp") & (E.spec == "+dutil+dU4") & (E.hac == "hac4")].iloc[0]
+    assert f"{z.b_est:.2f}" in files["tab_explain.tex"]
+    txt = (PAPER / "paper.tex").read_text()
+    assert "prod_f9_filters" in txt and "tab_explain.tex" in txt

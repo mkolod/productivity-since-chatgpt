@@ -1,4 +1,4 @@
-% Paper 18 (P18), US productivity since ChatGPT, draft v3 (2026-12-05).
+% Paper 18 (P18), US productivity since ChatGPT, draft v4 (2026-12-05).
 % Render (from this directory): ~/.local/bin/tectonic -k paper.tex
 % Every number comes from ../analysis/output via ../analysis/make_macros.py (numbers.tex, tab_*.tex);
 % tests/unit/test_p18_macros.py checks them. Figures: ../analysis/figures/ (../analysis/figures.R).
@@ -30,7 +30,7 @@
 \graphicspath{{../analysis/figures/}}
 
 \title{US Productivity since ChatGPT: Back to the Postwar Pace, Too Early to See AI\\[4pt]
-\large Draft v3, not for circulation}
+\large Draft v4, not for circulation}
 \author{Marek Kolodziej\thanks{Repository: github.com/mkolod/ai-labor-program,
 \texttt{papers/p18\_productivity\_since\_chatgpt/}. This is an exploratory analysis. The 2022Q4
 break test and the comparisons with 1947--2004 and 1995--2004 were seen before the analysis plan
@@ -103,8 +103,9 @@ the time.
 Our contributions are formal comparisons of the post-2022 mean with each earlier postwar regime,
 for output per hour, TFP, utilization-adjusted TFP and each growth-accounting component, with
 inference calibrated for the short sample; break-date-corrected tests; an explicit power
-calculation for acceleration; a placement of the measured shifts beside published forecasts; and a
-bottom-up cross-check from the Real-Time Population Survey (RPS).
+calculation for acceleration; a comparison with smooth trend filters; a table of how the shift co-moves
+with cyclical indicators (Table~\ref{tab:explain}); a placement of the measured shifts beside published
+forecasts; and a bottom-up cross-check from the Real-Time Population Survey (RPS).
 
 \section{Data}\label{sec:data}
 
@@ -268,6 +269,27 @@ The shift doesn't hinge on the 2022 reopening trough or on the launch quarter
 is \V{shift19-LP} points \ci{\V{shift19-LP-lo}}{\V{shift19-LP-hi}}; with the post window starting in
 2023Q1 (\V{post23}\% over \V{post23-n} quarters), it is \V{shift23-LP}.
 
+Smooth trend filters show why we rely on the break model (Figure~\ref{fig:filters}). The two-sided
+Hodrick--Prescott filter \citep{hodrick1997} spreads the post-2022 rise backward in time and flattens it
+at the end of the sample: its trend growth for output per hour is already \V{flt-LP-hp22}\% in 2022Q4,
+against a pre-break mean of \V{flt-LP-pre}\%, and only \V{flt-LP-hp}\% in 2026Q3, against a post-break
+mean of \V{flt-LP-post}\%. Near the end the filter has no future data, so it leans on the past. The
+boosted HP filter \citep{phillips2021} follows the data more closely (\V{flt-LP-bhp}\% in 2026Q3) but
+moves with the noise. The break model fits one mean before and one after a date set in advance, so its
+estimate uses all post-break quarters equally and comes with a test. \citet{hamilton2018}'s regression
+filter keeps most of the raw noise (its quarterly trend growth is \V{flt-LP-hamsd} times as volatile as
+the data since 2005), so we report it only in the appendix.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.88\linewidth]{\fig{prod_f9_filters}}
+\caption{Quarterly growth (grey), two-sided HP and boosted HP trends, and the break model's regime
+means (dashed). The filters run on log levels from 1947; the shaded quarters are the pandemic quarters,
+which the break model dummies out. At the end of the sample a two-sided filter has no future data, so
+it understates a recent shift and spreads it into earlier quarters (the end-point problem). The break
+model, with a pre-set date, is the primary specification. Presentation only.}
+\label{fig:filters}
+\end{figure}
+
 \begin{table}[tbp]\centering\small
 \caption{Benchmark and timing checks: shift in mean growth, points a year [calibrated 90\%]}\label{tab:timing}
 \begin{tabular}{lccc}\toprule
@@ -425,16 +447,27 @@ not calibrated) and likely too narrow: capital-input growth is smooth and highly
 Post-hoc.}
 \end{table}
 
-The shift moves with cyclical indicators. These regressions use \V{E-LP-n} quarters,
-2005Q1--2026Q3 without 2025Q4, when the October 2025 household survey wasn't collected; on that
-sample the shifts without regressors are \V{E-LP-base} points for output per hour and
-\V{E-TFP-base} for TFP. Adding the four-quarter change in unemployment lowers the output-per-hour
-shift to \V{E-LP-du} \ci{\V{E-LP-du-lo}}{\V{E-LP-du-hi}}, and adding capital deepening lowers it to
-\V{E-LP-cd}. Utilization lowers the TFP shift to \V{E-TFP-u}; utilization and unemployment together
-lower it to \V{E-TFP-udu} \ci{\V{E-TFP-udu-lo}}{\V{E-TFP-udu-hi}}. These intervals are asymptotic,
-not calibrated, and likely too narrow. Part of
-the shift co-moves with the labor-market cycle, but because these regressors are endogenous and
-partly identity components, the attenuation doesn't attribute the shift to the cycle.
+The shift moves with cyclical indicators (Table~\ref{tab:explain}). These regressions add each
+indicator to the break model over the whole sample, without interacting it with the break. They use
+\V{E-LP-n} quarters, 2005Q1--2026Q3 without 2025Q4, when the October 2025 household survey wasn't
+collected, so the shifts without regressors are \V{E-LP-base} points for output per hour and
+\V{E-TFP-base} for TFP. Adding the four-quarter change in unemployment lowers the output-per-hour shift
+to \V{E-LP-du}, and capital deepening lowers it to \V{E-LP-cd}; utilization and unemployment together
+lower the TFP shift to \V{E-TFP-udu}. Part of the shift co-moves with the labor-market cycle. These
+regressors are endogenous, and some are parts of the accounting identities, so the attenuation describes
+co-movement and doesn't attribute the shift to the cycle.
+
+\begin{table}[tbp]\centering\small
+\caption{Shift at 2022Q4 with cyclical indicators added, points a year [asymptotic 90\%]}\label{tab:explain}
+\begin{tabular}{lcc}\toprule
+Regressors added to the break model & Output per hour & TFP \\\midrule
+\tabin{tab_explain.tex}\bottomrule
+\end{tabular}
+\par\smallskip\parbox{0.9\linewidth}{\footnotesize \V{E-LP-n} quarters (2005Q1--2026Q3 without
+2025Q4); pandemic dummies; Newey--West(4). Intervals are asymptotic, not calibrated, and likely too
+narrow. Capital deepening is not part of TFP, so that row is left empty for TFP. Co-movement, not
+attribution.}
+\end{table}
 
 \section{A bottom-up cross-check from worker surveys}\label{sec:rps}
 
@@ -625,7 +658,9 @@ the capital bridge; the industry robustness checks; and the RPS cross-check. Eve
 additions is reported here or in the results note, whichever way it came out. After the second round
 of reviews (draft v2) we added, also post-hoc: the slope without 2023 with 2022Q4 also dummied, the
 hours-weighted wild cluster bootstrap, the matched-unit survey comparison, the survey's sampling
-interval and the mean-shift power at survey sizes.
+interval and the mean-shift power at survey sizes. Draft v4 adds, at the author's request, the
+stationarity pretests in Section~\ref{sec:methods}, the trend-filter figure and the table of cyclical
+regressions, all presenting results computed before or under the plan.
 
 The main limits follow from the data. Sixteen post-break quarters give little power for
 acceleration and for differences of half a point. All series are single vintages; a revision check
@@ -676,9 +711,12 @@ with \V{ind-G} NAICS sectors and a wild cluster bootstrap (Rademacher, null impo
 file; \V{ind-ndrop} without 2025 data are dropped: \V{ind-dropped-names}. Post-hoc except the first and fourth rows.}
 \end{table}
 
-\paragraph{Trend filters.} Before the plan we computed two-sided Hodrick--Prescott \citep{hodrick1997}
-and boosted HP \citep{phillips2021} trends and the \citet{hamilton2018} regression filter; the
-two-sided filters missed the post-2022 shift, a known end-point problem. Unit-root pretests: Table~\ref{tab:unitroots}.
+\paragraph{Trend filters.} Before the plan we computed the trends in Figure~\ref{fig:filters} and the
+\citet{hamilton2018} regression filter ($h = 8$, $p = 4$, on log levels). Hamilton's trend is a
+two-year-ahead forecast from past data, so it has no end-point revision, but its quarterly trend growth
+is \V{flt-LP-hamsd} times as volatile as the data for output per hour and \V{flt-TFP-hamsd} times for TFP
+(since 2005, outside the pandemic), so it adds little beside the break model. The boosted HP filter
+stops after \V{flt-LP-iter} iterations for output per hour and \V{flt-TFP-iter} for TFP. Unit-root pretests: Table~\ref{tab:unitroots}.
 
 \FloatBarrier
 \bibliographystyle{plainnat}

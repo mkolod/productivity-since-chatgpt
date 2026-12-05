@@ -79,7 +79,8 @@ def load():
         L3=pd.read_csv(OUT / "v3_leverage.csv"), LP3=pd.read_csv(OUT / "v3_leverage_power.csv"),
         WB3=pd.read_csv(OUT / "v3_wild_weighted.csv"), ST3=pd.read_csv(OUT / "v3_survey_timing.csv"),
         K3=json.load(open(OUT / "v3_checks.json")),
-        DR=pd.read_csv(OUT / "C_robust_dropped.csv"), UR=pd.read_csv(OUT / "unit_roots.csv", dtype={"sample": str}))
+        DR=pd.read_csv(OUT / "C_robust_dropped.csv"), UR=pd.read_csv(OUT / "unit_roots.csv", dtype={"sample": str}),
+        FS=json.load(open(OUT / "filters_summary.json")))
 
 
 def cal(C, s, stat, dgp="fill"):
@@ -330,6 +331,13 @@ def values_v3(D) -> dict[str, str]:
     RA = D["RA"].set_index("wave")
     V["rps-se-ratio"] = f(D["RS"]["saved_0826_se"] / RA.loc[["11/24", "02/25", "05/25", "08/25", "11/25", "02/26", "05/26"], "saved_se"].mean(), 1)
     V["rps-se-early-lo"] = f(K3["se_earlier_min"]); V["rps-se-early-hi"] = f(K3["se_earlier_max"])
+    # trend filters (prod_filters.py), v4 figure
+    for tag, k in [("LP", "bls_lp"), ("TFP", "dtfp")]:
+        z = D["FS"][k]
+        V[f"flt-{tag}-hp"] = f(z["hp_last"]); V[f"flt-{tag}-bhp"] = f(z["bhp_last"])
+        V[f"flt-{tag}-hp22"] = f(z["hp_2022Q4"]); V[f"flt-{tag}-iter"] = str(z["boost_iter"])
+        V[f"flt-{tag}-hamsd"] = f(z["ham_sd_ratio"], 1); V[f"flt-{tag}-pre"] = f(z["mean_pre"])
+        V[f"flt-{tag}-post"] = f(z["mean_post"])
     # stationarity pretests (prod_unit_roots.py)
     UR = D["UR"]
     for r in UR.itertuples():
@@ -454,6 +462,21 @@ def tab_ind(D):
     return "\n".join(rows)
 
 
+def tab_explain(D):
+    """Section 7: shift with cyclical regressors added (asymptotic HAC(4) intervals)."""
+    E = D["E"]; rows = []
+    specs = [("base", "No regressors"), ("+dU4", "+ change in unemployment (4 quarters)"),
+             ("+CD", "+ capital deepening"), ("+dutil", "+ utilization"),
+             ("+dutil+dU4", "+ utilization and unemployment change")]
+    for spec, lab in specs:
+        cells = []
+        for s_ in ["bls_lp", "dtfp"]:
+            z = E[(E.series == s_) & (E.spec == spec) & (E.hac == "hac4")]
+            cells.append(f"{f(z.b_est.iloc[0])} [{f(z.b_lo90.iloc[0])}, {f(z.b_hi90.iloc[0])}]" if len(z) else "--")
+        rows.append(lab + " & " + " & ".join(cells) + " \\\\")
+    return "\n".join(rows)
+
+
 def tab_unit_roots(D):
     UR = D["UR"]; rows = []
     nm = {"bls_lp": "Output per hour", "dtfp": "TFP"}
@@ -475,7 +498,7 @@ def tab_survey_timing(D):
 TABLES = {"tab_breaks": tab_breaks, "tab_timing": tab_timing, "tab_slope": tab_slope, "tab_regimes": tab_regimes,
           "tab_dgp": tab_dgp, "tab_bridge": tab_bridge,
           "tab_ind": tab_ind, "tab_survey_timing": tab_survey_timing,
-          "tab_unit_roots": tab_unit_roots}
+          "tab_unit_roots": tab_unit_roots, "tab_explain": tab_explain}
 
 
 def render(D) -> dict[str, str]:
