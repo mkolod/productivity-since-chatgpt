@@ -149,7 +149,7 @@ margin of $\pm 0.5$ points a year, fixed before the results.
 \paragraph{Calibrated inference.} A simulation planned as a power study showed that the
 asymptotic tests over-reject in our sample. We therefore calibrate every headline statistic by
 simulation, a step added after seeing that result and extended after the external reviews. For
-each series we fit an autoregression to the 2005--22 pre-period (order by AIC, up to four),
+each series we fit an autoregression to the 2005--22 pre-period (order chosen by the Akaike information criterion, AIC, of \citet{akaike1974}, up to four lags),
 simulate \V{reps} series of the actual length with no break, and compute each statistic on every
 simulated series exactly as on the data. The calibrated critical value is the 90\% quantile of
 $|t|$ under this null; calibrated intervals are the estimate $\pm$ that value times the standard
