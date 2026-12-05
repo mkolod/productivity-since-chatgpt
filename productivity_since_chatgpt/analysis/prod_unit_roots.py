@@ -11,6 +11,8 @@ ADF lags chosen by AIC up to statsmodels' default maximum, 12 (n/100)^(1/4); KPS
 data-dependent rule (nlags="auto"). KPSS p-values are interpolated from the KPSS (1992) table and
 bounded to [0.01, 0.10].
 Run: cd papers/p18_productivity_since_chatgpt/analysis && PYTHONPATH=../../../src:. taskset -c 0 python prod_unit_roots.py
+v6 (2026-12-05, review A of draft v5): also ADF/KPSS on observed growth (no interpolation), form
+"growth_obs". Note that the bridge interpolates growth rates, not log levels.
 Writes output/unit_roots.csv.
 """
 from __future__ import annotations
@@ -43,6 +45,8 @@ def main():
         lvl = (g / 400).cumsum()
         for start, lab in [(g.index[0], "1947"), (pa.START, "2005")]:
             rows.append({"series": k, "sample": lab, "form": "growth", "det": "c", **tests(gx.loc[start:], "c")})
+            # v6 (third-round review A): growth as observed, pandemic quarters not interpolated
+            rows.append({"series": k, "sample": lab, "form": "growth_obs", "det": "c", **tests(g.loc[start:], "c")})
             rows.append({"series": k, "sample": lab, "form": "loglevel", "det": "ct", **tests(lvl.loc[start:], "ct")})
     R = pd.DataFrame(rows)
     R.to_csv(pa.OUT / "unit_roots.csv", index=False)

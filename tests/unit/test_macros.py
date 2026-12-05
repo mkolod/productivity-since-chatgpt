@@ -103,12 +103,39 @@ def test_no_occupation_table_reproduced():
     assert "tab_rps_occ" not in txt and "prod_f8_rps_occupations" not in txt
 
 
-def test_illustrative_example_is_product_of_two_quoted_numbers(files):
+def test_illustrative_example_uses_one_wave(files):
+    """v6 (author decision D3): the tracker's own computer & math savings and adoption, same wave; no
+    cross-wave product and no conversion to output."""
     V = macros(files["numbers.tex"])
     num = lambda s: float(s.replace("−", "-").lstrip("+"))
     RO = pd.read_csv(ANA / "output/rps_occupation.csv").set_index("occupation")
-    assert num(V["rps-cm-ill"]) == pytest.approx(RO.loc["Computer & Math", "adoption"] * mm.BBD_PER_USER_1124 / 100, abs=0.05)
-    assert "most affected" not in (PAPER / "paper.tex").read_text()
+    r = RO.loc["Computer & Math"]
+    assert num(V["rps-cm-s2"]) == pytest.approx(r.saved, abs=0.005)
+    assert num(V["rps-cm-se"]) == pytest.approx(r.saved_se, abs=0.005)
+    assert V["rps-cm-wave"] == r.wave == "08/26"
+    txt = (PAPER / "paper.tex").read_text()
+    assert "rps-cm-ill" not in txt and "bbd-peruser" not in txt
+    assert "most affected" not in txt
+
+
+def test_v6_filter_same_quarter_averages(files):
+    """v6 (review A of v5, author decision D4): boosted-HP averages over the break model's quarters."""
+    V = macros(files["numbers.tex"])
+    num = lambda s: float(s.replace("−", "-").lstrip("+"))
+    Q = pd.read_csv(ANA / "output/filters_quarterly.csv")
+    q = Q[Q.series == "bls_lp"].set_index("quarter")
+    per = pd.PeriodIndex(q.index, freq="Q")
+    pre = q.bhp[(per >= pd.Period("2005Q1", "Q")) & (per <= pd.Period("2022Q3", "Q")) & ~q.pandemic.values]
+    post = q.bhp[per >= pd.Period("2022Q4", "Q")]
+    assert num(V["flt-LP-bdiff"]) == pytest.approx(post.mean() - pre.mean(), abs=0.005)
+    txt = (PAPER / "paper.tex").read_text()
+    assert "shows the same shift" not in txt and "also shows a rise" in txt
+
+
+def test_v6_section7_wording():
+    """v6 (review A of v5, M2): no historical rank used as a bound on a component; no 'normal pace'."""
+    txt = (PAPER / "paper.tex").read_text()
+    assert "upper range" not in txt and "normal pace" not in txt and "chips are imported" not in txt
 
 
 def test_unit_roots_and_no_tracker_series_table(files):

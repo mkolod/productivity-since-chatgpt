@@ -62,7 +62,15 @@ def load_unemp_d4() -> pd.Series:
     u = 100 * (1 - ce / lf)
     uq = u.groupby(u.index.to_period("Q")).agg(["mean", "count"])
     uq = uq[uq["count"] == 3]["mean"]
-    return (uq - uq.shift(4)).rename("dU4")
+    return calendar_d4(uq).rename("dU4")
+
+
+def calendar_d4(s: pd.Series) -> pd.Series:
+    """Four-quarter change on calendar dates. Missing quarters (2025Q4: only two months published)
+    stay missing; the series is reindexed to the full quarterly range BEFORE the shift, so a gap never
+    turns a four-quarter change into a five-quarter one (bug in v1-v5, fixed in v6)."""
+    full = s.reindex(pd.period_range(s.index.min(), s.index.max(), freq="Q"))
+    return (full - full.shift(4)).dropna()
 
 
 # ------------------------------------------------------------------ regression helpers
@@ -99,6 +107,30 @@ def bh(p: np.ndarray) -> np.ndarray:
     for rank, i in reversed(list(enumerate(o, start=1))):
         prev = min(prev, p[i] * m / rank); q[i] = prev
     return q
+
+
+def block_e(f: pd.DataFrame, lp: pd.Series) -> None:
+    """E: full-sample exogenous regressors, no break interactions (Table 7)."""
+    dU4 = load_unemp_d4()
+    Xall = pd.DataFrame({"dutil": f.dutil, "dU4": dU4, "CD": f.CD})
+    specs = {"base": [], "+dutil": ["dutil"], "+dU4": ["dU4"], "+CD": ["CD"], "+dutil+dU4": ["dutil", "dU4"]}
+    rowsE = []
+    for k, g in {"bls_lp": lp, "dtfp": f.dtfp.dropna()}.items():
+        gs = g.loc[START:]
+        common = gs.index[Xall.reindex(gs.index)[["dutil", "dU4", "CD"]].notna().all(axis=1)]
+        for sp, xs in specs.items():
+            if sp == "+CD" and k != "bls_lp":
+                continue
+            ys = gs.loc[common]
+            X = design_X(ys.index, extra=Xall.reindex(ys.index)[xs] if xs else None)
+            for lab, L in [("hac4", 4), ("hacS", slag(len(ys)))]:
+                r = fit(ys, X, L)
+                row = {"series": k, "spec": sp, "hac": lab, "lags": L, "n": int(r.nobs),
+                       "last": str(ys.index[-1]), **{f"b_{kk}": v for kk, v in coef(r, "post").items()}}
+                for x in xs:
+                    row.update({f"{x}_{kk}": v for kk, v in coef(r, x).items()})
+                rowsE.append(row)
+    pd.DataFrame(rowsE).to_csv(OUT / "E_exogenous_regressors.csv", index=False)
 
 
 def main():
@@ -255,27 +287,7 @@ def main():
                 OUT / f"supW_path_{k}_{lab.strip('-')}.csv", index=False)
     pd.DataFrame(rowsSW).to_csv(OUT / "supWald.csv", index=False)
 
-    # ---------------- E: full-sample exogenous regressors, no break interactions
-    dU4 = load_unemp_d4()
-    Xall = pd.DataFrame({"dutil": f.dutil, "dU4": dU4, "CD": f.CD})
-    specs = {"base": [], "+dutil": ["dutil"], "+dU4": ["dU4"], "+CD": ["CD"], "+dutil+dU4": ["dutil", "dU4"]}
-    rowsE = []
-    for k, g in {"bls_lp": lp, "dtfp": f.dtfp.dropna()}.items():
-        gs = g.loc[START:]
-        common = gs.index[Xall.reindex(gs.index)[["dutil", "dU4", "CD"]].notna().all(axis=1)]
-        for sp, xs in specs.items():
-            if sp == "+CD" and k != "bls_lp":
-                continue
-            ys = gs.loc[common]
-            X = design_X(ys.index, extra=Xall.reindex(ys.index)[xs] if xs else None)
-            for lab, L in [("hac4", 4), ("hacS", slag(len(ys)))]:
-                r = fit(ys, X, L)
-                row = {"series": k, "spec": sp, "hac": lab, "lags": L, "n": int(r.nobs),
-                       "last": str(ys.index[-1]), **{f"b_{kk}": v for kk, v in coef(r, "post").items()}}
-                for x in xs:
-                    row.update({f"{x}_{kk}": v for kk, v in coef(r, x).items()})
-                rowsE.append(row)
-    pd.DataFrame(rowsE).to_csv(OUT / "E_exogenous_regressors.csv", index=False)
+    block_e(f, lp)
 
     # ---------------- power simulation (B1 slope test and mean-shift test)
     rowsP = []
@@ -354,4 +366,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if sys.argv[1:] == ["E"]:  # rerun Table 7 only (v6 dU4 fix)
+        block_e(load_fernald(), load_bls_lp())
+    else:
+        main()

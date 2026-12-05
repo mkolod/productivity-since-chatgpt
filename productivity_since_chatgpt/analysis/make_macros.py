@@ -21,6 +21,10 @@ MINUS = "−"
 SER = {"LP": "bls_lp", "TFP": "dtfp", "UTFP": "dtfp_util", "FLP": "fernald_dLP", "CD": "CD", "LC": "LC",
        "UTIL": "dutil"}
 BBD_PER_USER_1124 = 5.4  # Bick, Blandin & Deming (2025, On the Economy, 27 Feb): users saved 5.4% of work hours
+# Filippucci, Gal & Schief (2024, OECD AI Papers No. 29), abstract: "annual aggregate total-factor
+# productivity growth due to AI range between 0.25-0.6 percentage points (0.4-0.9 pp. for labour
+# productivity)" (checked read-only 2026-12-05, IDEAS/RePEc abstract page)
+OECD_LP = (0.4, 0.9)
 REG = {"4773": "1947-73", "4704": "1947-2004", "7395": "1973-95", "9504": "1995-2004", "0522": "2005-22"}
 
 
@@ -82,7 +86,9 @@ def load():
         DR=pd.read_csv(OUT / "C_robust_dropped.csv"), UR=pd.read_csv(OUT / "unit_roots.csv", dtype={"sample": str}),
         FS=json.load(open(OUT / "filters_summary.json")),
         # v5 (post-hoc, author request): cyclical regressors entered jointly, prod_v5_joint.py
-        JC=pd.read_csv(OUT / "v5_joint_coefs.csv"), JS=pd.read_csv(OUT / "v5_joint_summary.csv"))
+        JC=pd.read_csv(OUT / "v5_joint_coefs.csv"), JS=pd.read_csv(OUT / "v5_joint_summary.csv"),
+        # v6: dU4 lag-bug disclosure, prod_v6_du4_fix.py
+        FX=json.load(open(OUT / "v6_du4_fix.json")))
 
 
 def cal(C, s, stat, dgp="fill"):
@@ -249,13 +255,13 @@ def values(D) -> dict[str, str]:
     RO = D["RO"].set_index("occupation")
     # v3: one worked example only (author decision, 2026-12-05: no occupation table or figure)
     V["rps-cm-ad"] = f(RO.loc["Computer & Math", "adoption"], 1); V["rps-cm-s"] = f(RO.loc["Computer & Math", "saved"], 1)
-    # Illustrative example (author, 2026-12-05): one number from each BBD source. Share using GenAI for
-    # work in computer & math occupations: tracker, August 2026 (above). Hours saved among users: 5.4%
-    # of users' work hours, all users, November 2024 (Bick, Blandin & Deming, St. Louis Fed On the
-    # Economy, 27 Feb 2025; quoted in the text). No occupation-specific per-user figure is used.
-    V["bbd-peruser"] = f(BBD_PER_USER_1124, 1)
-    prod = RO.loc["Computer & Math", "adoption"] * BBD_PER_USER_1124 / 100
-    V["rps-cm-ill"] = f(prod, 1); V["rps-cm-ill-lvl"] = f(R["conversion"] * prod, 1)
+    # Illustrative example, v6 (author decision D3, 2026-12-05): the tracker's directly measured hours
+    # saved in computer & math occupations (non-users count as zero) and the adoption share, both from
+    # the August 2026 wave, so waves and definitions are not mixed. No conversion to output.
+    V["rps-cm-wave"] = str(RO.loc["Computer & Math", "wave"])
+    V["rps-cm-se"] = f(RO.loc["Computer & Math", "saved_se"], 2)
+    V["rps-cm-s2"] = f(RO.loc["Computer & Math", "saved"], 2)
+    V["oecd-lp-lo"] = f(OECD_LP[0], 1); V["oecd-lp-hi"] = f(OECD_LP[1], 1)
     # ---- forecasts and BTOS
     FC = D["FC"].set_index("forecast")
     V["fc-acem"] = f(FC.iloc[0].lo, 3); V["fc-oecd-lo"] = f(FC.iloc[1].lo); V["fc-oecd-hi"] = f(FC.iloc[1].hi, 1)
@@ -341,10 +347,15 @@ def values_v3(D) -> dict[str, str]:
         V[f"flt-{tag}-bhp22"] = f(z["bhp_2022Q4"]); V[f"flt-{tag}-hp22"] = f(z["hp_2022Q4"]); V[f"flt-{tag}-iter"] = str(z["boost_iter"])
         V[f"flt-{tag}-hamsd"] = f(z["ham_sd_ratio"], 1); V[f"flt-{tag}-pre"] = f(z["mean_pre"])
         V[f"flt-{tag}-post"] = f(z["mean_post"])
+        # v6: same-quarter boosted-HP averages, the 2022 trough and the end-point check
+        V[f"flt-{tag}-bpre"] = f(z["bhp_mean_pre"]); V[f"flt-{tag}-bpost"] = f(z["bhp_mean_post"])
+        V[f"flt-{tag}-bdiff"] = f(z["bhp_mean_diff"], sign=True); V[f"flt-{tag}-sdiff"] = f(z["step_diff"], sign=True)
+        V[f"flt-{tag}-b22q2"] = f(z["bhp_2022Q2"]); V[f"flt-{tag}-b22q3"] = f(z["bhp_2022Q3"])
+        V[f"flt-{tag}-bmin1019"] = f(z["bhp_min_2010_19"]); V[f"flt-{tag}-btrunc"] = f(z["bhp_2022Q4_trunc"])
     # stationarity pretests (prod_unit_roots.py)
     UR = D["UR"]
     for r in UR.itertuples():
-        b = f"ur-{'LP' if r.series == 'bls_lp' else 'TFP'}-{r.sample}-{'g' if r.form == 'growth' else 'l'}"
+        b = f"ur-{'LP' if r.series == 'bls_lp' else 'TFP'}-{r.sample}-{UR_FORM[r.form]}"
         V[b + "-adf"] = f(r.adf_stat); V[b + "-adfp"] = fp(r.adf_p); V[b + "-lags"] = str(r.adf_lags)
         V[b + "-kpss"] = f(r.kpss_stat, 3); V[b + "-kpssp"] = fpk(r.kpss_p); V[b + "-max"] = str(r.adf_maxlag)
         # N17: bridge column totals (rows sum exactly to capital deepening)
@@ -354,6 +365,8 @@ def values_v3(D) -> dict[str, str]:
 
 
 JTAG = {"bls_lp": "LP", "dtfp": "TFP"}
+WORDS = {12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen", 17: "seventeen",
+         18: "eighteen", 19: "nineteen", 20: "twenty"}
 JTERMS = {"post": "brk", "dU4": "du", "CD": "cd", "dutil": "u"}
 
 
@@ -376,11 +389,20 @@ def values_v5(D) -> dict[str, str]:
         V[f"J-{tag}-r2b"] = f(z.adjr2_base); V[f"J-{tag}-r2j"] = f(z.adjr2_joint)
         V[f"J-{tag}-r2nb"] = f(z.adjr2_np_base); V[f"J-{tag}-r2nj"] = f(z.adjr2_np_joint)
         V[f"J-{tag}-db"] = f(z.db); V[f"J-{tag}-dbsh"] = pct(z.db_share)
+        # v6: post-break quarters in the cyclical-model sample (the full post window less dropped quarters)
+        T = pd.Period(D["META"]["T_bls_lp"], "Q"); n_full = (T - pd.Period("2005Q1", "Q")).n + 1
+        V[f"J-{tag}-npost-w"] = WORDS[int(D["META"]["post_quarters_bls"]) - (n_full - int(z.n))]
         for x in ["dU4", "CD", "dutil"]:
             if not pd.isna(z.get(f"contrib_{x}", float("nan"))):
                 V[f"J-{tag}-ct-{JTERMS[x]}"] = f(z[f"contrib_{x}"], sign=True)
                 V[f"J-{tag}-cs-{JTERMS[x]}"] = pct(z[f"contrib_share_{x}"])
                 V[f"J-{tag}-dl-{JTERMS[x]}"] = f(z[f"delta_{x}"])
+    # v6: dU4 lag-bug disclosure (prod_v6_du4_fix.py)
+    FX = D["FX"]
+    for q in ["2026Q1", "2026Q2", "2026Q3"]:
+        V[f"fix-old-{q}"] = f(FX[f"old_{q}"]); V[f"fix-new-{q}"] = f(FX[f"new_{q}"])
+    for s_, tag in JTAG.items():
+        V[f"fix-brk-old-{tag}"] = f(FX[f"brk_old_{s_}"]); V[f"fix-brk-new-{tag}"] = f(FX[f"brk_new_{s_}"])
     return V
 
 
@@ -551,11 +573,14 @@ def tab_joint(D):
     return "\n".join(rows)
 
 
+UR_FORM = {"growth": "g", "growth_obs": "go", "loglevel": "l"}
+
+
 def tab_unit_roots(D):
     UR = D["UR"]; rows = []
     nm = {"bls_lp": "Output per hour", "dtfp": "TFP"}
     for r in UR.itertuples():
-        form = "growth" if r.form == "growth" else "log level"
+        form = {"growth": "growth, interp.", "growth_obs": "growth, observed", "loglevel": "log level"}[r.form]
         samp = "1947Q2--2026Q3" if r.sample == "1947" else "2005Q1--2026Q3"
         rows.append(f"{nm[r.series]} & {form} & {samp} & {f(r.adf_stat)} & {fp(r.adf_p)} & {r.adf_lags} & "
                     f"{f(r.kpss_stat, 3)} & {fpk(r.kpss_p)} \\\\")

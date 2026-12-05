@@ -41,6 +41,12 @@ def boosted_hp(y, lam=LAM, mmax=200):
     return best[2], best[1]
 
 
+def boosted_hp_fixed(y, m, lam=LAM):
+    """Boosted HP trend with a fixed number of iterations m (for the end-point check)."""
+    n = len(y); IS = np.eye(n) - hp_S(n, lam); P = np.linalg.matrix_power(IS, m)
+    return y - P @ y
+
+
 def hamilton(y: pd.Series, h=8, p=4):
     X = sm.add_constant(pd.concat({f"l{k}": y.shift(k) for k in range(h, h + p)}, axis=1)).dropna()
     return pd.Series(sm.OLS(y.loc[X.index], X).fit().fittedvalues, X.index)
@@ -68,6 +74,19 @@ def main():
                    "hp_2022Q4": float(d.hp.loc["2022Q4"]), "bhp_2022Q4": float(d.bhp.loc["2022Q4"]),
                    "sd_raw_05": float(s05.g.std()), "sd_ham_05": float(s05.ham.std()),
                    "sd_hp_05": float(s05.hp.std()), "ham_sd_ratio": float(s05.ham.std() / s05.g.std())}
+        # v6 (review A of draft v5): boosted-HP trend growth averaged over the break model's own
+        # quarters (pre: 2005Q1-2022Q3 outside the pandemic; post: 2022Q4-end), the 2022 trough, and
+        # the end-point check (same iteration count, sample truncated at 2022Q4)
+        bp = d.bhp.loc[pa.START:"2022Q3"]; bp = bp[~bp.index.isin(pa.PAND)]
+        bq = d.bhp.loc[str(pa.BREAK):]
+        yt = y.loc[:str(pa.BREAK)]
+        bt_tr = pd.Series(boosted_hp_fixed(yt.values, m), yt.index)
+        summ[k].update({"bhp_mean_pre": float(bp.mean()), "bhp_mean_post": float(bq.mean()),
+                        "bhp_mean_diff": float(bq.mean() - bp.mean()),
+                        "step_diff": float(post - pre),
+                        "bhp_2022Q2": float(d.bhp.loc["2022Q2"]), "bhp_2022Q3": float(d.bhp.loc["2022Q3"]),
+                        "bhp_min_2010_19": float(d.bhp.loc["2010Q1":"2019Q4"].min()),
+                        "bhp_2022Q4_trunc": float(4 * bt_tr.diff().iloc[-1])})
     out = pd.concat(rows); out["quarter"] = out.quarter.astype(str)
     out.to_csv(pa.OUT / "filters_quarterly.csv", index=False)
     json.dump(summ, open(pa.OUT / "filters_summary.json", "w"), indent=1)
