@@ -5,7 +5,7 @@ Run 2026-12-05 on spark-5856 (core 0; figures also cores 2–4, 10) following
 both before any result below). **Everything here is exploratory**: the headline 2022Q4 shift was seen
 before the plan. Every planned result is reported; post-hoc additions are labeled.
 
-Code: `papers/pprod_since_chatgpt/analysis/prod_analysis.py` (W, A, B, sup-Wald, E, F, power, D1),
+Code: `papers/p18_productivity_since_chatgpt/analysis/prod_analysis.py` (W, A, B, sup-Wald, E, F, power, D1),
 `prod_industry.py` (C), `prod_context.py` (D2), `prod_size_check.py` (post-hoc, D2 below),
 `figures.R` (house style). Tidy outputs: `.../analysis/output/*.csv`; figures `.../analysis/figures/`.
 

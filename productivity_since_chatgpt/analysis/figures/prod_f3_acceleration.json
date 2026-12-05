@@ -1,0 +1,50 @@
+{
+  "figure": "prod_f3_acceleration",
+  "path": "vector",
+  "reasons": [],
+  "marks_per_layer": {
+    "layer1": 150,
+    "layer2": 3,
+    "layer3": 3,
+    "layer4": 1
+  },
+  "rasterised_layers": [],
+  "raster_dpi": null,
+  "vector_pdf_bytes": 21329,
+  "vector_render_s": 0.101,
+  "final_pdf_bytes": 21329,
+  "final_render_s": 0.101,
+  "thresholds": {
+    "max_marks": 30000,
+    "max_pdf_bytes": 1000000,
+    "max_render_s": 0.5
+  },
+  "width_in": 6.5,
+  "height_in": 3.6,
+  "png_px": 1600,
+  "min_text_pt": 8,
+  "font": "Source Sans 3",
+  "files": {
+    "pdf": "prod_f3_acceleration.pdf",
+    "png_light": "prod_f3_acceleration-light.png",
+    "png_dark": "prod_f3_acceleration-dark.png"
+  },
+  "versions": {
+    "R": "4.6.2",
+    "ggplot2": "4.0.3",
+    "ggdist": "3.3.3",
+    "ggrastr": "1.0.2"
+  },
+  "png_quantized": {
+    "prod_f3_acceleration-dark.png": {
+      "colors": 256,
+      "bytes_before": 123070,
+      "bytes_after": 53873
+    },
+    "prod_f3_acceleration-light.png": {
+      "colors": 256,
+      "bytes_before": 120541,
+      "bytes_after": 53976
+    }
+  }
+}

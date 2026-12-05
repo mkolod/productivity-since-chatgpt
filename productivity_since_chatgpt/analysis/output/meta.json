@@ -1,0 +1,14 @@
+{
+ "T_fernald": "2026Q3",
+ "T_bls_lp": "2026Q3",
+ "post_quarters_fernald": 16,
+ "post_quarters_bls": 16,
+ "identity_max_abs_residual": {
+  "dLP=dY-dhours": 5.773159728050814e-15,
+  "dLP=CD+LC+dtfp": 1.0658141036401503e-14,
+  "dtfp=dutil+dtfp_util": 4.440892098500626e-15
+ },
+ "identity_resid_mean_2005_22": -2.329416002811673e-16,
+ "A_sum_of_component_shifts": 1.4349786070207518,
+ "A_dLP_shift": 1.4349786070207515
+}

@@ -1,0 +1,6 @@
+,E1_eloundou_human,E2_aei_observed,E3_felten_aioe,E4_webb_ai,E5_eloundou_gpt4
+E1_eloundou_human,1.0,0.949,0.92,-0.33,0.937
+E2_aei_observed,0.949,1.0,0.866,-0.366,0.886
+E3_felten_aioe,0.92,0.866,1.0,-0.06,0.946
+E4_webb_ai,-0.33,-0.366,-0.06,1.0,-0.05
+E5_eloundou_gpt4,0.937,0.886,0.946,-0.05,1.0

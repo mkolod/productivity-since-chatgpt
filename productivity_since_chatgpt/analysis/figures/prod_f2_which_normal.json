@@ -1,0 +1,52 @@
+{
+  "figure": "prod_f2_which_normal",
+  "path": "vector",
+  "reasons": [],
+  "marks_per_layer": {
+    "layer1": 4,
+    "layer2": 4,
+    "layer3": 20,
+    "layer4": 20,
+    "layer5": 20,
+    "layer6": 20
+  },
+  "rasterised_layers": [],
+  "raster_dpi": null,
+  "vector_pdf_bytes": 24483,
+  "vector_render_s": 0.107,
+  "final_pdf_bytes": 24483,
+  "final_render_s": 0.107,
+  "thresholds": {
+    "max_marks": 30000,
+    "max_pdf_bytes": 1000000,
+    "max_render_s": 0.5
+  },
+  "width_in": 6.5,
+  "height_in": 4.6,
+  "png_px": 1600,
+  "min_text_pt": 8,
+  "font": "Source Sans 3",
+  "files": {
+    "pdf": "prod_f2_which_normal.pdf",
+    "png_light": "prod_f2_which_normal-light.png",
+    "png_dark": "prod_f2_which_normal-dark.png"
+  },
+  "versions": {
+    "R": "4.6.2",
+    "ggplot2": "4.0.3",
+    "ggdist": "3.3.3",
+    "ggrastr": "1.0.2"
+  },
+  "png_quantized": {
+    "prod_f2_which_normal-dark.png": {
+      "colors": 256,
+      "bytes_before": 93097,
+      "bytes_after": 41032
+    },
+    "prod_f2_which_normal-light.png": {
+      "colors": 256,
+      "bytes_before": 90496,
+      "bytes_after": 40923
+    }
+  }
+}

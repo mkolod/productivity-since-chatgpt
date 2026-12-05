@@ -33,3 +33,8 @@ papers/*/paper/*.pdf
 
 # Program-local tool builds (llama.cpp for the Paper 2 rater; docs/uninstall.md)
 .local/
+
+# LaTeX build artifacts of the papers
+papers/*/paper/*.bbl
+papers/*/paper/*.out
+papers/*/paper/*.log

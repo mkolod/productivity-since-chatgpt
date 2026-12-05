@@ -1,0 +1,444 @@
+% Productivity short paper, draft v1 (2026-12-05).
+% Render (from this directory): ~/.local/bin/tectonic -k paper.tex
+% Numbers: copied from ../analysis/output/*.csv (summarized in docs/notes/productivity_paper_results.md);
+% figures: ../analysis/figures/ (written by ../analysis/figures.R). Map of methods to code: ../METHODS.md.
+\documentclass[11pt]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage[authoryear,round]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt}
+\usepackage{xurl}
+\usepackage[section]{placeins}
+\newcommand{\ci}[2]{[#1,\,#2]}
+\newcommand{\fig}[1]{../analysis/figures/#1.pdf}
+\graphicspath{{../analysis/figures/}}
+
+\title{US Productivity since ChatGPT: A Return to Normal, Not (Yet) an AI Boom?\\[4pt]
+\large Draft v1, not for circulation}
+\author{Marek Kolodziej\thanks{Repository: github.com/mkolod/ai-labor-program,
+\texttt{papers/pprod\_since\_chatgpt/}. This is an exploratory analysis: the main break result was
+seen before the analysis plan for everything else was written (Section~\ref{sec:disclose}). AI
+disclosure: the author used an AI assistant (Claude, Anthropic) for coding and drafting, and
+reviewed all content, for which he is responsible.}}
+\date{5 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Has US productivity growth taken off since ChatGPT? Output per hour in the nonfarm
+business sector has grown 2.7\% a year since late 2022, 1.4 percentage points a year faster than
+in 2005--2022 (90\% confidence interval 0.7 to 2.0), and total factor productivity (TFP) has picked
+up by a similar 1.2 points. But that is simply the pace the US economy kept up, on average, from
+1947 to 2004. Measured against that postwar normal, the gap is 0.4 points for output per hour
+(90\% confidence interval $-0.2$ to $0.9$) and zero for TFP, and growth remains slightly below its
+1995--2004 pace. Nor is growth accelerating: four-quarter growth is a point lower than two years
+ago, and utilization-adjusted TFP has been slowing since 2023. Across 151 detailed industries, the
+more AI-exposed ones show at most a weak, specification-dependent gain relative to their own
+pre-pandemic pace. The recent gains look like a return to normal after two unusually slow decades,
+not yet an AI boom. The data are thin: with 16 quarters since the break, finite-sample corrections
+push the p-values of date-searched break tests to about 0.1, and AI effects of the size most
+forecasters expect, a few tenths of a point a year, are below what these data can detect.
+\end{abstract}
+
+\section{Introduction}
+
+In the four years since ChatGPT was released in November 2022, US labor productivity has grown
+faster than at any time since the early 2000s. Output per hour in the nonfarm business sector rose
+at an average annual rate of 2.7\% from 2022Q4 to 2026Q3, roughly double its 1.3\% pace over
+2005--2022. Policymakers have taken note \citep{daly2026, barlevy2026}, and some observers read the
+numbers as the first harvest of the generative-AI ``J-curve'' \citep{brynjolfsson2021}. Others
+see mostly a cyclical rebound in factor utilization \citep{fernald2026} or capital deepening
+\citep{abdelrahman2026}.
+
+This paper asks a narrower and older question: \emph{compared with which normal?} The answer
+depends almost entirely on the benchmark. Against 2005--2022, a period that includes the
+post-2004 slowdown, the Great Recession and the pandemic, recent growth is clearly faster: the
+shift is 1.37 points a year for output per hour and 1.17 for TFP, with 90\% confidence intervals
+well above zero. Against the whole postwar record before 2005, the difference vanishes. Output per
+hour since 2022Q4 is 0.38 points a year above its 1947--2004 average, with a 90\% confidence
+interval of $-0.17$ to $0.92$; TFP is within 0.01 points. Both are slightly, and imprecisely, below
+their 1995--2004 averages, when the information-technology boom lifted growth. The recent record
+looks like the US economy returning to the growth rate it sustained for half a century, not
+breaking out of it.
+
+Three further pieces of evidence point the same way. First, growth is not accelerating, as one would
+expect while a general-purpose technology diffuses \citep{brynjolfsson2021}. Average growth over
+the last four quarters is about one point lower than two years earlier, at the 34th percentile of
+all such two-year changes since 1950; at the same point of the 1995 episode it was rising and stood
+at the 75th percentile. Utilization-adjusted TFP has slowed outright. Second, the shift is not
+concentrated where AI would act most directly. Over the whole post-2022 window, about a quarter of
+the TFP pickup is utilization and another quarter of output per hour comes from capital deepening,
+mostly software and R\&D; the business share using AI in production was still only 10\% in
+September 2025. Third, across 151 detailed industries, mostly in manufacturing and trade,
+productivity growth rose only weakly more in AI-exposed industries, and only once their earlier
+trends are controlled for.
+
+Our results come with two cautions that we try to keep in view throughout. The data are short:
+16 post-break quarters of noisy growth rates. A Monte Carlo check shows that the textbook HAC tests
+over-reject in samples like this one; corrected, the evidence for a shift at the pre-set date
+survives ($p \approx 0.02$), but once the break date is treated as searched over, the corrected
+$p$-values are about 0.08--0.11. And the study is exploratory: the headline break test was run
+before the analysis plan for the rest was written (Section~\ref{sec:disclose}).
+
+The paper relates to a fast-growing literature, reviewed in Section~\ref{sec:lit}. Our main
+additions are formal tests of the post-2022 mean against each earlier postwar regime, for output
+per hour, TFP, utilization-adjusted TFP and each growth-accounting component; break-date-corrected
+inference with a finite-sample check; tests of acceleration with an explicit power calculation;
+and the placement of these confidence intervals against published forecasts of AI's contribution
+to growth.
+
+\section{Data}\label{sec:data}
+
+We use two quarterly series. Output per hour is the BLS nonfarm business series PRS85006093,
+1947Q1--2026Q3, from the BLS Productivity and Costs database (pulled 29 November 2026). TFP and
+its components come from \citet{fernald2014}'s quarterly series for the US business sector, the
+vintage produced on 6 November 2026, also running to 2026Q3. Fernald's file provides output and
+hours growth, capital input growth (also by asset type), labor composition, the capital share
+$\alpha$, TFP growth, a utilization estimate and utilization-adjusted TFP. Growth rates are
+annualized log changes, $g_t = 400\,\Delta \ln X_t$, in percent per year; differences between
+growth rates are in percentage points per year (``points'').
+
+For the industry analysis we use the BLS annual labor productivity data for detailed industries
+(released 24 September 2026), 160 four-digit NAICS industries with output per hour and hours
+through 2024 or 2025. Occupational AI exposure comes from five measures already assembled in the
+research program: the human-rated $\beta$ of \citet{eloundou2024} (our primary measure), the same
+authors' GPT-4-rated $\beta$, the Anthropic Economic Index's observed exposure \citep{aei2026},
+the AI occupational exposure of \citet{felten2021} and the AI-patent exposure of \citet{webb2019}.
+Each is standardized across occupations with OEWS May 2021 weights and mapped to industries using
+OEWS May 2019 four-digit staffing patterns. For context we use the Census Business Trends and
+Outlook Survey (BTOS) question on AI use in production, and unemployment from the BLS household
+survey (via FRED).
+
+Each source is a single vintage. We could not test sensitivity to data revisions, which matter
+here: the Cleveland Fed's regime-switching result changed with the November 2024 revisions
+\citep{cline2025}.
+
+\section{Methods}\label{sec:methods}
+
+\paragraph{The break design.} Our basic regression is
+\begin{equation}
+g_t = a + b\,\mathrm{post}_t + \sum_{q \in P} d_q\,\mathbb{1}\{t=q\} + e_t,
+\qquad \mathrm{post}_t = \mathbb{1}\{t \ge \text{2022Q4}\},
+\label{eq:break}
+\end{equation}
+estimated on 2005Q1--2026Q3, where $P$ holds the seven pandemic quarters 2020Q2--2021Q4, which
+receive their own dummies. The shift $b$ is the post-2022Q4 mean minus the 2005Q1--2022Q3 mean
+excluding the pandemic quarters. Standard errors are Newey--West with four lags; we also report
+the bandwidth $\lceil 1.3\sqrt{T}\rceil$ recommended by \citet{lazarus2018}.
+
+\paragraph{Which normal?} To compare the post-2022Q4 mean with an earlier regime, we pool the
+regime's quarters with the post-2022Q4 quarters and estimate \eqref{eq:break} on that sample. The
+regimes are 1947--73 (1947Q2--1972Q4), 1947--2004, 1973--95 (1973Q1--1994Q4), 1995--2004 and
+2005--22. We report the difference, its 90\% confidence interval and $p$-value, and
+Benjamini--Hochberg $q$-values across the five regimes for each series. As a reading aid, we mark
+a margin of $\pm 0.5$ points a year, about a third of 2005--2019 growth in output per hour, fixed
+before these results were computed.
+
+\paragraph{Uncertain break dates.} The 2022Q4 date was set by ChatGPT's release, but the effects of
+a technology need not start on launch day. We therefore also test for a shift at each of the eight
+quarters 2022Q4--2024Q3 (a Bonferroni family) and run \citeauthor{andrews1993}'s
+\citeyearpar{andrews1993} sup-Wald test for a mean shift at an unknown date, with 15\% trimming
+and asymptotic $p$-values from a simulated Brownian bridge.
+
+\paragraph{Finite-sample size.} A simulation study, planned as a power calculation, showed that
+these asymptotic tests over-reject in our sample: under the null of no shift, the 10\%-level test of
+$b$ rejects 18--21\% of the time, and the slope test below 33--35\%. We therefore added, after
+seeing that result, Monte Carlo $p$-values for every headline statistic. We fit an autoregression
+(order chosen by AIC, up to four) to 2005Q1--2022Q3 growth with the pandemic quarters set to the
+pre-period mean, simulate 2,000 series of the actual length with no break, and compute each
+statistic on every simulated series exactly as on the data.
+
+\paragraph{Acceleration.} We test for acceleration in three ways. First, we add a post-break
+trend, $c\,\mathrm{post}_t\,\tau_t/4$ with $\tau_t$ the number of quarters since 2022Q4, to
+\eqref{eq:break}; $c$ is the change in growth per year after the break. Second, we compute
+$S_t = \bar g_t - \bar g_{t-8}$, where $\bar g_t$ is the four-quarter average growth ending in $t$,
+and compare its latest value with its distribution since 1950 (excluding windows that touch the
+pandemic quarters) and with its value at the same distance from the start of the 1995 episode.
+Third, we repeat the slope test at each of the eight candidate dates. The power of the slope test
+comes from the same simulation as above, adding a post-2022Q4 ramp of known slope.
+
+\paragraph{Growth accounting.} Fernald's data satisfy, every quarter,
+$\Delta\ln(Y/H) = \alpha(\Delta\ln K - \Delta\ln H) + (1-\alpha)\Delta \ln LQ + \Delta \ln \mathrm{TFP}$
+and $\Delta \ln \mathrm{TFP} = \Delta \ln U + \Delta\ln \mathrm{TFP}^{\mathrm{util}}$; we checked
+both identities (largest residual $10^{-14}$). Estimating \eqref{eq:break} for each component
+splits the output-per-hour shift exactly, because OLS is linear.
+
+\paragraph{Explanatory regressors.} To ask whether cyclical forces explain the shift, we add
+regressors $X_t$ to \eqref{eq:break} over the whole sample, with no interaction with the break
+dummy, and compare $b$ with and without them. Interactions with a dummy that covers 16 quarters
+would leave too few observations. The regressors are Fernald's utilization, the four-quarter
+change in the unemployment rate \citep{fernaldli2022} and capital deepening.
+
+\paragraph{Industries.} For industry $i$ we compute annual output-per-hour growth from 2022 to
+2025 minus its 2014--2019 average ($Y_i$), and regress $Y_i$ on exposure, standardized to one
+hours-weighted standard deviation across industries, by weighted least squares with 2019 hours as
+weights and HC3 standard errors. Specifications add 2014--2019 growth and the 2019--2020 change in
+hours (the pandemic shock) as controls, or use 2004--2019 as the baseline; a placebo regresses
+2014--2019 growth minus 2004--2014 growth on exposure. Exposure is a shift-share built from 2019
+staffing; it is not randomly assigned, and the regressions describe associations.
+
+\section{Has growth shifted?}\label{sec:shift}
+
+Yes, relative to 2005--2022. Output per hour grew 2.67\% a year from 2022Q4 to 2026Q3, against
+1.29\% in 2005Q1--2022Q3 outside the pandemic quarters, a shift of 1.37 points
+\ci{0.70}{2.04}, asymptotic $p = 0.0007$. Fernald's TFP shifted by 1.17 points \ci{0.50}{1.83},
+$p = 0.004$. The wider Lazarus et al.\ bandwidth gives slightly narrower intervals.
+
+The date was not cherry-picked, but it may have been lucky. Across the eight quarters from 2022Q4
+to 2024Q3, the smallest $p$-value for output per hour is at 2022Q4 itself; the Bonferroni-adjusted
+$p$-value is 0.006 for output per hour and 0.015 for TFP. The sup-Wald test over all dates from
+2008Q3 to 2023Q2 also picks 2022Q4 for output per hour (statistic 11.4, asymptotic $p = 0.013$) and
+2023Q2 for TFP (9.7, $p = 0.031$). Utilization-adjusted TFP shows no comparable break: its largest
+sup-Wald statistic, 5.1, is at 2008Q3.
+
+These asymptotic $p$-values are too small for a sample of this size (Table~\ref{tab:mc}). With
+Monte Carlo critical values, the shift at the pre-set date keeps $p \approx 0.02$ for both series,
+but the date-searched tests weaken to $p = 0.08$--$0.11$. On the full postwar sample, the largest
+break in all three series is in 1973, not 2022: the recent shift is not exceptional by the standard
+of the postwar record.
+
+\begin{table}[t]\centering\small
+\caption{Break tests: asymptotic and Monte Carlo $p$-values}\label{tab:mc}
+\begin{tabular}{lcccccccc}\toprule
+& \multicolumn{3}{c}{Shift at 2022Q4} & \multicolumn{2}{c}{Eight dates} & \multicolumn{3}{c}{sup-Wald, 2005--} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}
+Series & $|t|$ & $p$ asy. & $p$ MC & Bonf.\ $p$ & $p$ MC & stat.\ (date) & $p$ asy. & $p$ MC \\\midrule
+Output per hour & 3.38 & 0.0007 & 0.019 & 0.006 & 0.091 & 11.4 (2022Q4) & 0.013 & 0.10 \\
+TFP & 2.88 & 0.004 & 0.024 & 0.015 & 0.084 & 9.7 (2023Q2) & 0.031 & 0.11 \\
+Util.-adj.\ TFP & 1.21 & 0.23 & 0.32 & 1.00 & 0.62 & 5.1 (2008Q3) & 0.24 & 0.38 \\\bottomrule
+\end{tabular}
+\par\smallskip\parbox{0.95\linewidth}{\footnotesize Sample 2005Q1--2026Q3; HAC(4); pandemic
+dummies. MC: 2,000 simulations of an AR model fitted to 2005Q1--2022Q3 with no break (added after
+the power study revealed size distortion). ``Eight dates'': 2022Q4--2024Q3; MC $p$ is the share
+of simulations whose smallest $p$-value is below the observed one.}
+\end{table}
+
+\section{Which normal?}\label{sec:normal}
+
+The verdict on ``boom'' depends on the benchmark, and Figure~\ref{fig:normal} shows how much.
+Output per hour since 2022Q4 is 1.37 points above 2005--22 and 1.19 points above 1973--95, both with
+90\% confidence intervals far from zero. Against the longer and faster regimes, the picture turns.
+It is 0.09 points \emph{below} 1947--73 \ci{-0.78}{0.61}, 0.38 points above the 1947--2004 average
+\ci{-0.17}{0.92}, and 0.21 points below 1995--2004 \ci{-0.86}{0.45}. TFP tells the same story with
+even smaller gaps: $-0.65$ against 1947--73, $+0.01$ against 1947--2004 and $-0.19$ against
+1995--2004.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{\fig{prod_f2_which_normal}}
+\caption{Post-2022Q4 mean growth minus the mean of each earlier regime. Points are estimates;
+bars are 50\%, 90\% and 95\% confidence intervals (HAC, four lags). Grey: $\pm0.5$ points a year.}
+\label{fig:normal}
+\end{figure}
+
+None of the long-regime intervals is inside the $\pm 0.5$ margin; the data cannot rule out that
+growth is, say, 0.9 points above its postwar average, or 0.9 points below its IT-boom pace. What
+they do say is that the recent rate is an ordinary one in the long view. By the conventional
+measure, the extraordinary period was 2005--2022, not the years since ChatGPT, echoing
+\citet{fernald2015}'s reading of the mid-2000s slowdown as a return to pre-1995 rates and the IT
+decade as the anomaly.
+
+\section{Is growth accelerating?}\label{sec:accel}
+
+A technology that is still spreading should push growth up over time, not just shift it once. We
+find no sign of that. The post-break trend in output-per-hour growth is $-0.13$ points per year
+\ci{-0.40}{0.13}, and $+0.12$ \ci{-0.27}{0.51} for TFP. Utilization-adjusted TFP has a clearly
+negative trend, $-0.72$ \ci{-1.14}{-0.31}: it grew fast in 2023 and has since slowed, to $-0.2\%$
+over the four quarters to 2026Q3.
+
+The simplest descriptive statistic says the same (Figure~\ref{fig:accel}). Four-quarter average
+growth in output per hour was 3.1\% in 2024Q3 and 2.0\% in 2026Q3, a change of $-1.0$ points,
+which sits at the 34th percentile of all such two-year changes since 1950. At the same distance
+into the 1995 episode, in 1998Q4, the change was $+1.5$ points, at the 75th percentile. Across the
+eight candidate dates, six of the slope estimates for output per hour are negative.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{\fig{prod_f3_acceleration}}
+\caption{Two-year change in four-quarter-average growth. Dots: 50 quantiles of the statistic over
+1950Q1--2026Q3. Diamond: 2026Q3. Triangle: 1998Q4, the same distance into the 1995 episode.}
+\label{fig:accel}
+\end{figure}
+
+These are weak tests. With 16 post-break quarters, the slope that the test detects with 80\%
+probability is about 0.4 points a year per year for output per hour and 0.6 for TFP, the
+equivalent of 1.5--2.2 points of extra growth by 2026Q3. In the simulation, the test's rejection
+rate at a true slope of 0.25 is 0.39, barely above its 0.35 rate when there is no slope at all.
+A gradual AI acceleration of a few tenths of a point a year would be invisible here; a boom-sized
+one would probably not.
+
+\section{Where did the shift come from?}\label{sec:accounting}
+
+Figure~\ref{fig:accounting} splits the 1.43-point shift in Fernald's output per hour. TFP accounts
+for 1.17 points (81\%), capital deepening for 0.37 points (26\%), and labor composition subtracts
+0.10. Within TFP, the utilization component contributes 0.36 points and utilization-adjusted TFP
+0.80 points, but both are imprecise: the 90\% confidence interval for the utilization-adjusted
+shift runs from $-0.29$ to $1.90$. Over the whole post-2022 window, then, utilization explains a
+quarter of the TFP shift rather than all of it; \citet{fernald2026}'s fuller attribution to utilization
+may reflect the most recent quarters, when utilization-adjusted TFP had already slowed.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{\fig{prod_f1_growth_accounting}}
+\caption{Growth accounting of the 2022Q4 shift (post-2022Q4 minus 2005Q1--2022Q3 means). Fernald's
+components sum to his output-per-hour shift. Bars: 50\%, 90\% and 95\% confidence intervals.}
+\label{fig:accounting}
+\end{figure}
+
+The capital deepening is in intellectual property, not computers. Relative to 2005--22, the
+contribution of software capital rose by 0.13 points \ci{0.09}{0.16} and R\&D by 0.13
+\ci{0.11}{0.15}; information-processing equipment contributed slightly less than before
+($-0.05$, \ci{-0.14}{0.03}; Appendix Figure~\ref{fig:assets}). This matches the
+software-and-R\&D account of \citet{bontadini2026}, and both trends predate generative AI.
+
+Cyclical regressors entered over the whole sample absorb part of the shift. Adding the
+four-quarter change in unemployment lowers the output-per-hour shift from 1.47 to 1.10 points
+\ci{0.52}{1.67}, a quarter less; adding capital deepening lowers it to 1.26. Utilization alone
+leaves output per hour unchanged but trims the TFP shift from 1.20 to 1.07; with utilization and
+unemployment together, the TFP shift falls to 0.87 \ci{0.09}{1.65}. None of these removes the
+shift, so the recovery is not purely cyclical by these measures, but a substantial part moves with
+the labor-market cycle.
+
+\section{How does the shift compare with AI forecasts?}\label{sec:forecasts}
+
+Published forecasts of AI's contribution to annual TFP growth over roughly a decade range from
+about 0.07 points \citep{acemoglu2025} through 0.25--0.6 \citep{filippucci2024} to 0.68
+\citep{aghion2024}; \citet{briggs2023} project 1.5 points a year for labor productivity.
+Figure~\ref{fig:forecasts} places our intervals beside them.\footnote{These figures follow our
+reading of the sources and are to be rechecked before submission. They are 10-year averages, not
+paths for 2023--2026; Goldman Sachs assumed no boost before 2027. The comparison is descriptive.}
+Against 2005--22, the TFP shift is larger than every TFP forecast. Against 1947--2004 it is zero,
+and its interval contains all of them. Utilization-adjusted TFP, the closest available measure of
+technology, has intervals that contain every forecast, including zero, against either benchmark.
+In other words, the data cannot yet distinguish an AI contribution of the size forecasters expect
+from none at all; what is clear is that the observed pickup does not need AI to explain it.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{\fig{prod_f5_forecasts}}
+\caption{Measured shifts (blue; 50/90/95\% confidence intervals) against published forecasts of
+AI's annual contribution over about ten years (red).}
+\label{fig:forecasts}
+\end{figure}
+
+\section{Do AI-exposed industries show larger gains?}\label{sec:industry}
+
+The industries with BLS output-per-hour data are not where the aggregate pickup happened. In our
+151 industries (80 in manufacturing, 27 in retail, 19 in wholesale), hours-weighted productivity
+growth was $-0.4\%$ a year in 2022--2025 against $+0.7\%$ in 2014--2019. This sample is light on
+the professional and information services where both AI exposure and, per \citet{cakirmelek2026},
+much of the recent growth are concentrated, so the cross-section speaks to a narrow slice of the
+economy.
+
+Within it, the association with AI exposure is weak and depends on the specification
+(Figure~\ref{fig:industry}). Without controls, one standard deviation more exposure on the
+primary measure goes with 0.62 points a year faster growth relative to 2014--2019
+\ci{-0.49}{1.73}. Adding baseline growth and the pandemic hours shock raises this to 1.16
+\ci{0.44}{1.87}; most of that change reflects mean reversion, since industries that grew fast
+before 2019 slowed afterward. The usage-based AEI measure gives similar numbers (0.75 and 1.42),
+as do Felten et al.'s and the GPT-4-rated measures, which correlate 0.89--0.95 with the primary
+one across industries. The placebo, which regresses pre-period changes on exposure, gives 0.36
+\ci{-0.56}{1.27} weighted but 0.64 \ci{0.11}{1.17} unweighted, so exposed industries were already
+on somewhat different paths. The Webb AI-patent measure, which captures pre-generative AI, has a
+strongly negative placebo ($-1.12$) and is clearly confounded with earlier trends. The smallest
+effect the main specification detects with 80\% probability is 1.7 points per standard deviation,
+far above the $0.5$-point margin. We read this as no reliable industry evidence either way,
+consistent with \citet{cakirmelek2026}, who find that AI adoption explains little of the shift in
+industry contributions.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{\fig{prod_f4_industry}}
+\caption{Industry labor-productivity growth and AI exposure: coefficients per one industry-level
+standard deviation of exposure, five measures, three specifications and a placebo. Weighted by
+2019 hours; HC3 standard errors; 50/90/95\% confidence intervals.}
+\label{fig:industry}
+\end{figure}
+
+\section{Related work}\label{sec:lit}
+
+Several Federal Reserve studies estimate the probability that the economy has entered a
+high-growth regime. \citet{cline2025} put it at about 40\% in late 2024; \citet{abdelrahman2026}
+find about 57\% for labor productivity but only 21\% for utilization-adjusted TFP in 2025Q4, and
+note that probabilities rose similarly in 1996--97. \citet{titcomb2026} find trend labor
+productivity edging up since 2015 while trend TFP plateaus. These models report regime
+probabilities; we instead test the post-2022 mean against each earlier regime with corrected
+inference. A paper in the Generative Economic Review, a venue whose papers state that they are
+written and reviewed by AI agents, runs a single-date test similar to ours against 2010--2019
+\citep{nakamura2026}; we know of no human-authored study that corrects for the choice of break
+date in this episode. The break literature for US productivity goes back to \citet{hansen2001};
+\citet{fernald2015} and \citet{mccririck2016} discuss the 1973 and 2004 breaks.
+
+On the sources of growth, \citet{fernald2026} attributes the recent measured-TFP pickup to rising
+utilization; \citet{cakirmelek2024} found the pickup TFP-led but modest by historical standards;
+\citet{bontadini2026} emphasize software and R\&D; and \citet{carollo2026} conclude that AI's
+measured effect is small so far and that the pickup predates its diffusion. Industry studies
+\citep{hobijn2025, leukhina2025, dao2024, cakirmelek2026} find growth within industries rather
+than from reallocation, and weak links to AI use. Adoption data \citep{bick2024} and Danish
+evidence of near-zero labor-market effects \citep{humlum2025} also suggest a slow start. Our
+growth-accounting and industry results replicate or extend this work; the ``which normal?'' tests,
+the acceleration tests and the forecast comparison are, as far as we know, new. On the end-point
+problems of trend filters, see \citet{hamilton2018} and \citet{phillips2021}.
+
+\section{Limits and disclosure}\label{sec:disclose}
+
+This is an exploratory study, and the order of work matters for how to read it. Before any plan was
+written, we computed trend filters, unit-root tests and the mean-shift test at 2022Q4 against
+2005--2022, then added the Bonferroni family over eight dates and the comparisons with 1947--2004
+and 1995--2004 after seeing the first result. Only then did we commit an analysis plan
+(\texttt{docs/notes/productivity\_paper\_analysis\_plan.md}, with an amendment committed before
+any new result) fixing the growth accounting, the acceleration tests, the regime comparisons, the
+sup-Wald test, the explanatory regressors, the industry regressions and the forecast comparison.
+All of these are reported here. Two departures from that plan are labeled where they appear: the
+Monte Carlo $p$-values, added when the power study revealed size distortion, and the industry data
+source, since the scripted download of the BLS industry database was refused and we used the same
+BLS data already held as a manual download. Smaller clarifications are listed in the results note.
+
+The main limits follow from the data. Sixteen post-break quarters give low power for acceleration
+and for differences of half a point or less. All series are single vintages and may be revised.
+Fernald's output measure averages the product and income sides, so his output per hour differs
+slightly from the BLS series. The industry sample covers mostly goods and trade industries, and
+exposure is not randomly assigned.
+
+\section{Conclusion}\label{sec:conclusion}
+
+US productivity growth since late 2022 has been fast by the standard of the last two decades and
+ordinary by the standard of the postwar era. It has not accelerated, its technology-like
+component is slowing, and its industry pattern says little about AI. The most natural reading is
+that the economy has returned to its long-run growth rate after an unusually slow period, in
+step with the labor-market cycle and with software and R\&D investment that predate generative
+AI, rather than that an AI boom has begun. That reading is provisional. If AI
+raises growth by the few tenths of a point a year that most forecasts expect, it will take many
+more years of data, or better microdata, to see it.
+
+\appendix
+\section{Additional results}\label{app:extra}
+
+\paragraph{Trend filters and unit roots.} Before the plan, we computed two-sided Hodrick--Prescott
+and boosted HP \citep{phillips2021} trends and the \citet{hamilton2018} regression filter. The
+two-sided filters missed the post-2022 shift because the last eight quarters lack future data, a
+known end-point problem; a Kalman-filter trend ramp from 2022Q4 was uninformative (+2.9 points,
+90\% confidence interval $-14.6$ to $20.5$). Growth rates since 2005 are stationary by ADF and
+KPSS (output per hour: ADF $p = 0.03$, KPSS $p > 0.10$; TFP: ADF $p < 0.001$, KPSS $p > 0.10$); on
+the full sample since 1947 KPSS rejects a constant mean ($p = 0.01$--$0.03$), consistent with the
+regime shifts tested here. Log levels have unit roots.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\linewidth]{\fig{prod_f6_capital_assets}}
+\caption{Change in capital-input contributions by asset type, post-2022Q4 minus 2005--22.}
+\label{fig:assets}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\linewidth]{\fig{prod_f7_btos}}
+\caption{Share of US businesses using AI to produce goods or services (Census BTOS).}
+\label{fig:btos}
+\end{figure}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
