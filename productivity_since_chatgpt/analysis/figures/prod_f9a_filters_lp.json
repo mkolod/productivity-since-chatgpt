@@ -1,0 +1,38 @@
+{
+  "figure": "prod_f9a_filters_lp",
+  "path": "vector",
+  "reasons": [],
+  "marks_per_layer": {
+    "layer1": 1,
+    "layer2": 1,
+    "layer3": 127,
+    "layer4": 254
+  },
+  "rasterised_layers": [],
+  "raster_dpi": null,
+  "vector_pdf_bytes": 24361,
+  "vector_render_s": 0.117,
+  "final_pdf_bytes": 24361,
+  "final_render_s": 0.117,
+  "thresholds": {
+    "max_marks": 30000,
+    "max_pdf_bytes": 1000000,
+    "max_render_s": 0.5
+  },
+  "width_in": 6.5,
+  "height_in": 3.6,
+  "png_px": 1600,
+  "min_text_pt": 8,
+  "font": "Source Sans 3",
+  "files": {
+    "pdf": "prod_f9a_filters_lp.pdf",
+    "png_light": "prod_f9a_filters_lp-light.png",
+    "png_dark": "prod_f9a_filters_lp-dark.png"
+  },
+  "versions": {
+    "R": "4.6.2",
+    "ggplot2": "4.0.3",
+    "ggdist": "3.3.3",
+    "ggrastr": "1.0.2"
+  }
+}

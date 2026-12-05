@@ -132,4 +132,4 @@ def test_v4_filters_and_explain_table(files):
     z = E[(E.series == "dtfp") & (E.spec == "+dutil+dU4") & (E.hac == "hac4")].iloc[0]
     assert f"{z.b_est:.2f}" in files["tab_explain.tex"]
     txt = (PAPER / "paper.tex").read_text()
-    assert "prod_f9_filters" in txt and "tab_explain.tex" in txt
+    assert "prod_f9a_filters_lp" in txt and "prod_f9b_filters_tfp" in txt and "tab_explain.tex" in txt

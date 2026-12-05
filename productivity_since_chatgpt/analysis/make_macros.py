@@ -335,7 +335,7 @@ def values_v3(D) -> dict[str, str]:
     for tag, k in [("LP", "bls_lp"), ("TFP", "dtfp")]:
         z = D["FS"][k]
         V[f"flt-{tag}-hp"] = f(z["hp_last"]); V[f"flt-{tag}-bhp"] = f(z["bhp_last"])
-        V[f"flt-{tag}-hp22"] = f(z["hp_2022Q4"]); V[f"flt-{tag}-iter"] = str(z["boost_iter"])
+        V[f"flt-{tag}-bhp22"] = f(z["bhp_2022Q4"]); V[f"flt-{tag}-hp22"] = f(z["hp_2022Q4"]); V[f"flt-{tag}-iter"] = str(z["boost_iter"])
         V[f"flt-{tag}-hamsd"] = f(z["ham_sd_ratio"], 1); V[f"flt-{tag}-pre"] = f(z["mean_pre"])
         V[f"flt-{tag}-post"] = f(z["mean_post"])
     # stationarity pretests (prod_unit_roots.py)

@@ -1,4 +1,4 @@
-% Paper 18 (P18), US productivity since ChatGPT, draft v4 (2026-12-05).
+% Paper 18 (P18), US productivity since ChatGPT, draft v4.1 (2026-12-05).
 % Render (from this directory): ~/.local/bin/tectonic -k paper.tex
 % Every number comes from ../analysis/output via ../analysis/make_macros.py (numbers.tex, tab_*.tex);
 % tests/unit/test_p18_macros.py checks them. Figures: ../analysis/figures/ (../analysis/figures.R).
@@ -30,7 +30,7 @@
 \graphicspath{{../analysis/figures/}}
 
 \title{US Productivity since ChatGPT: Back to the Postwar Pace, Too Early to See AI\\[4pt]
-\large Draft v4, not for circulation}
+\large Draft v4.1, not for circulation}
 \author{Marek Kolodziej\thanks{Repository: github.com/mkolod/ai-labor-program,
 \texttt{papers/p18\_productivity\_since\_chatgpt/}. This is an exploratory analysis. The 2022Q4
 break test and the comparisons with 1947--2004 and 1995--2004 were seen before the analysis plan
@@ -269,25 +269,32 @@ The shift doesn't hinge on the 2022 reopening trough or on the launch quarter
 is \V{shift19-LP} points \ci{\V{shift19-LP-lo}}{\V{shift19-LP-hi}}; with the post window starting in
 2023Q1 (\V{post23}\% over \V{post23-n} quarters), it is \V{shift23-LP}.
 
-Smooth trend filters show why we rely on the break model (Figure~\ref{fig:filters}). The two-sided
-Hodrick--Prescott filter \citep{hodrick1997} spreads the post-2022 rise backward in time and flattens it
-at the end of the sample: its trend growth for output per hour is already \V{flt-LP-hp22}\% in 2022Q4,
-against a pre-break mean of \V{flt-LP-pre}\%, and only \V{flt-LP-hp}\% in 2026Q3, against a post-break
-mean of \V{flt-LP-post}\%. Near the end the filter has no future data, so it leans on the past. The
-boosted HP filter \citep{phillips2021} follows the data more closely (\V{flt-LP-bhp}\% in 2026Q3) but
-moves with the noise. The break model fits one mean before and one after a date set in advance, so its
-estimate uses all post-break quarters equally and comes with a test. \citet{hamilton2018}'s regression
-filter keeps most of the raw noise (its quarterly trend growth is \V{flt-LP-hamsd} times as volatile as
-the data since 2005), so we report it only in the appendix.
+A smooth trend filter shows the same shift and why we rely on the break model
+(Figures~\ref{fig:filters} and~\ref{fig:filterstfp}). We use the boosted Hodrick--Prescott filter of
+\citet{phillips2021}, their revision of the HP filter after \citeauthor{hamilton2018}'s
+\citeyearpar{hamilton2018} critique, with its BIC stopping rule. For output per hour its trend growth
+rises from \V{flt-LP-bhp22}\% in 2022Q4 to \V{flt-LP-bhp}\% in 2026Q3, close to the break model's means
+of \V{flt-LP-pre}\% and \V{flt-LP-post}\%; for TFP it ends at \V{flt-TFP-bhp}\% against a post-break mean of
+\V{flt-TFP-post}\%. But the filter's last values have no future data to lean on and will be revised as
+new quarters arrive, and the filter comes with no test. The break model fits one mean before and one
+after a date set in advance, uses all post-break quarters equally and gives the calibrated inference
+above. The original two-sided HP filter and \citeauthor{hamilton2018}'s regression filter are described in
+the appendix.
 
 \begin{figure}[tbp]\centering
-\includegraphics[width=0.88\linewidth]{\fig{prod_f9_filters}}
-\caption{Quarterly growth (grey), two-sided HP and boosted HP trends, and the break model's regime
-means (dashed). The filters run on log levels from 1947; the shaded quarters are the pandemic quarters,
-which the break model dummies out. At the end of the sample a two-sided filter has no future data, so
-it understates a recent shift and spreads it into earlier quarters (the end-point problem). The break
-model, with a pre-set date, is the primary specification. Presentation only.}
+\includegraphics[width=0.86\linewidth]{\fig{prod_f9a_filters_lp}}
+\caption{Output per hour: quarterly growth (light), the boosted HP trend (dark) and the break model's
+regime means (dashed). Shaded: pandemic quarters, which the break model dummies out. Near the end of the
+sample the trend has no future data and will be revised (the end-point problem); the break model, with
+a pre-set date, is the primary specification. Presentation only.}
 \label{fig:filters}
+\end{figure}
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.86\linewidth]{\fig{prod_f9b_filters_tfp}}
+\caption{TFP: quarterly growth (light), the boosted HP trend (dark) and the break model's regime means
+(dashed). As in Figure~\ref{fig:filters}.}
+\label{fig:filterstfp}
 \end{figure}
 
 \begin{table}[tbp]\centering\small
@@ -659,7 +666,7 @@ additions is reported here or in the results note, whichever way it came out. Af
 of reviews (draft v2) we added, also post-hoc: the slope without 2023 with 2022Q4 also dummied, the
 hours-weighted wild cluster bootstrap, the matched-unit survey comparison, the survey's sampling
 interval and the mean-shift power at survey sizes. Draft v4 adds, at the author's request, the
-stationarity pretests in Section~\ref{sec:methods}, the trend-filter figure and the table of cyclical
+stationarity pretests in Section~\ref{sec:methods}, the trend-filter figures and the table of cyclical
 regressions, all presenting results computed before or under the plan.
 
 The main limits follow from the data. Sixteen post-break quarters give little power for
@@ -711,8 +718,11 @@ with \V{ind-G} NAICS sectors and a wild cluster bootstrap (Rademacher, null impo
 file; \V{ind-ndrop} without 2025 data are dropped: \V{ind-dropped-names}. Post-hoc except the first and fourth rows.}
 \end{table}
 
-\paragraph{Trend filters.} Before the plan we computed the trends in Figure~\ref{fig:filters} and the
-\citet{hamilton2018} regression filter ($h = 8$, $p = 4$, on log levels). Hamilton's trend is a
+\paragraph{Trend filters.} Before the plan we computed the boosted HP trends in
+Figures~\ref{fig:filters}--\ref{fig:filterstfp}, the original two-sided HP filter \citep[$\lambda = 1600$;][]{hodrick1997}
+and the \citet{hamilton2018} regression filter ($h = 8$, $p = 4$, on log levels). The two-sided HP trend
+smears the shift backward and flattens it at the end: for output per hour it is already
+\V{flt-LP-hp22}\% in 2022Q4 and only \V{flt-LP-hp}\% in 2026Q3. Hamilton's trend is a
 two-year-ahead forecast from past data, so it has no end-point revision, but its quarterly trend growth
 is \V{flt-LP-hamsd} times as volatile as the data for output per hour and \V{flt-TFP-hamsd} times for TFP
 (since 2005, outside the pandemic), so it adds little beside the break model. The boosted HP filter
