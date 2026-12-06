@@ -38,3 +38,10 @@ papers/*/paper/*.pdf
 papers/*/paper/*.bbl
 papers/*/paper/*.out
 papers/*/paper/*.log
+
+# P18 submission builds: sources committed, PDFs go to ~/ai-labor-papers
+papers/*/submissions/*/*.pdf
+papers/*/submissions/*/*.bbl
+papers/*/submissions/*/*.out
+papers/*/submissions/*/*.log
+papers/*/submissions/*/*.blg
