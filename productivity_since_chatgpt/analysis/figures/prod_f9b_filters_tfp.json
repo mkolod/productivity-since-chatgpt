@@ -3,17 +3,19 @@
   "path": "vector",
   "reasons": [],
   "marks_per_layer": {
-    "layer1": 1,
+    "layer1": 3,
     "layer2": 1,
-    "layer3": 127,
-    "layer4": 254
+    "layer3": 1,
+    "layer4": 1,
+    "layer5": 127,
+    "layer6": 254
   },
   "rasterised_layers": [],
   "raster_dpi": null,
-  "vector_pdf_bytes": 24269,
-  "vector_render_s": 0.118,
-  "final_pdf_bytes": 24269,
-  "final_render_s": 0.118,
+  "vector_pdf_bytes": 18312,
+  "vector_render_s": 0.074,
+  "final_pdf_bytes": 18312,
+  "final_render_s": 0.074,
   "thresholds": {
     "max_marks": 30000,
     "max_pdf_bytes": 1000000,

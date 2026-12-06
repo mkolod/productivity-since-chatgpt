@@ -155,18 +155,23 @@ f7 <- function(mode) {
 # F8 (occupation scatter) removed in draft v3: the paper no longer reproduces per-occupation survey values.
 
 # F9a/F9b (v4.1). Quarterly growth (thin, light) and the boosted HP trend (thick, same hue), with the break
-# model's regime means as a thin dashed dark-grey step; pandemic quarters lightly shaded. One figure per series.
+# model's regime means as a thin dashed dark-grey step; NBER recessions shaded, pandemic dummy quarters as a bar at the top; explanation in the LaTeX caption. One figure per series.
 FQ <- read.csv(file.path(inp, "filters_quarterly.csv"))
 FQ$date <- as.Date(paste0(substr(FQ$quarter, 1, 4), "-", (as.integer(substr(FQ$quarter, 6, 6)) - 1) * 3 + 2, "-15"))
 f9 <- function(series, hue, title) function(mode) {
   m <- ail_mode(mode); d <- FQ[FQ$series == series, ]
   deep <- ail_col(hue, mode); light <- ail_mix(deep, m$paper, 0.45)
-  L <- rbind(data.frame(date = d$date, v = d$bhp, k = "Boosted HP trend (Phillips–Shi, BIC stop)"),
+  L <- rbind(data.frame(date = d$date, v = d$bhp, k = "Boosted HP trend"),
              data.frame(date = d$date, v = d$step, k = "Break model: regime means"))
   L$k <- factor(L$k, levels = unique(L$k))
   ggplot() +
-    annotate("rect", xmin = as.Date("2020-04-01"), xmax = as.Date("2021-12-31"), ymin = -Inf, ymax = Inf,
-             fill = ail_mix(m$ink, m$paper, 0.07)) +
+    annotate("rect", xmin = as.Date(c("2001-03-01", "2007-12-01", "2020-02-01")),
+             xmax = as.Date(c("2001-11-30", "2009-06-30", "2020-04-30")), ymin = -Inf, ymax = Inf,
+             fill = ail_mix(m$ink, m$paper, 0.14)) +  # NBER recessions (peak to trough months)
+    annotate("rect", xmin = as.Date("2020-04-01"), xmax = as.Date("2021-12-31"), ymin = 9.1, ymax = 10,
+             fill = ail_mix(m$ink, m$paper, 0.45)) +  # pandemic dummy quarters 2020Q2-2021Q4
+    annotate("text", x = as.Date("2019-10-01"), y = 9.55, label = "pandemic dummies", hjust = 1,
+             size = 2.9, colour = ail_mix(m$ink, m$paper, 0.75)) +
     geom_hline(yintercept = 0, colour = ail_mix(m$ink, m$paper, 0.5), linewidth = ail_lw(0.4)) +
     geom_line(data = d, aes(date, g), colour = light, linewidth = ail_lw(0.45)) +
     geom_line(data = L, aes(date, v, colour = k, linetype = k, linewidth = k), na.rm = TRUE) +
@@ -174,10 +179,7 @@ f9 <- function(series, hue, title) function(mode) {
     scale_linetype_manual(values = setNames(c("solid", "22"), levels(L$k)), name = NULL) +
     scale_linewidth_manual(values = setNames(c(ail_lw(1.4), ail_lw(0.6)), levels(L$k)), name = NULL) +
     coord_cartesian(ylim = c(-6, 10)) +
-    labs(title = title, x = NULL, y = "% per year (annualized quarterly log change)",
-         caption = paste0("Light line: data. Shaded: pandemic quarters 2020Q2–2021Q4 (some values off scale). Boosted HP on log levels from 1947;\n",
-                          "trend growth is the annualized quarterly change of the trend. Dashed steps: means for 1995–2004, 2005Q1–2022Q3\n",
-                          "(outside the pandemic) and 2022Q4–2026Q3.")) +
+    labs(title = title, x = NULL, y = "% per year (annualized quarterly log change)") +
     theme_ailabor(mode) + theme(legend.position = "bottom")
 }
 f9a <- f9("bls_lp", blue, "Output per hour: quarterly growth, boosted HP trend and the break model")
