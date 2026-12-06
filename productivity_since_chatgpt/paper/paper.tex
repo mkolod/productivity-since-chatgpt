@@ -30,7 +30,7 @@
 \graphicspath{{../analysis/figures/}}
 
 \title{US Productivity since ChatGPT: Back to the Postwar Pace, Too Early to See AI\\[4pt]
-\large Version 7}
+\large Version 8}
 \author{Marek Kolodziej\thanks{Repository: github.com/mkolod/ai-labor-program,
 \texttt{papers/p18\_productivity\_since\_chatgpt/}. This is an exploratory analysis. The 2022Q4
 break test and the comparisons with 1947--2004 and 1995--2004 were seen before the analysis plan
@@ -763,9 +763,9 @@ Tables~\ref{tab:explain} and~\ref{tab:joint} and the decomposition report the co
 Version 7 corrects a second coding error in the same sample, found by a reviewer. With 2025Q4
 missing, the Newey--West sums paired the 86 retained rows by position, so 2025Q3 and 2026Q1 got the
 lag-one weight instead of the lag-two weight, in the observed and the simulated statistics. Pairing by
-calendar distance leaves every point estimate unchanged and moves interval endpoints by at most
-\V{hfix-t7max} points in Table~\ref{tab:explain}'s asymptotic intervals and \V{hfix-t11max} in
-Table~\ref{tab:joint}. The standard error of the output-per-hour break goes from \V{hfix-LP-base-se-old}
+calendar distance leaves every point estimate unchanged and moves the asymptotic and calibrated interval
+endpoints shown in Tables~\ref{tab:explain} and~\ref{tab:joint} by at most \V{hfix-t11max} points
+(computed on unrounded values). The standard error of the output-per-hour break goes from \V{hfix-LP-base-se-old}
 to \V{hfix-LP-base-se-new} without the indicators (calibrated interval
 \ci{\V{hfix-LP-base-clo-old}}{\V{hfix-LP-base-chi-old}} to
 \ci{\V{hfix-LP-base-clo-new}}{\V{hfix-LP-base-chi-new}}) and from \V{hfix-LP-brk-se-old} to
@@ -825,41 +825,8 @@ with \V{ind-G} NAICS sectors and a wild cluster bootstrap (Rademacher, null impo
 file; \V{ind-ndrop} without 2025 data are dropped: \V{ind-dropped-names}. Post-hoc except the first and fourth rows.}
 \end{table}
 
-\begin{table}[h]\centering\scriptsize
-\caption{Cyclical regressors entered together: coefficients, points a year per unit [90\% intervals]}\label{tab:joint}
-\setlength{\tabcolsep}{3pt}
-\resizebox{\linewidth}{!}{\begin{tabular}{lcccccc}\toprule
-& \multicolumn{3}{c}{Output per hour} & \multicolumn{3}{c}{TFP} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Term & Coef. & [asy.] & [calibrated] & Coef. & [asy.] & [calibrated] \\\midrule
-\tabin{tab_joint.tex}\bottomrule
-\end{tabular}}
-\par\smallskip\parbox{0.97\linewidth}{\footnotesize Same model and \V{J-LP-n} quarters as
-Table~\ref{tab:explain}, equations \eqref{eq:cyclp} and \eqref{eq:cyctfp} (2005Q1--2026Q3 without 2025Q4;
-pandemic dummies; Newey--West(4)). Asymptotic intervals use Newey--West HAC standard errors with 4 lags
-(Bartlett kernel, lag products on calendar distances); calibrated intervals are the estimate
-$\pm$ the simulated null critical value times that standard error, from the null models of
-Section~\ref{sec:methods}. Only these two models are reported, as fixed before estimation; no
-regressor is dropped after seeing its significance, since such a selection step would bias the
-remaining coefficients and make the refit's intervals too narrow. Capital
-deepening is not part of TFP and is left out of the TFP model. Calibration: the observed regressors are
-held fixed; growth is simulated from the unconditional autoregressive null (no break, every regressor
-coefficient zero) on the full 2005Q1--2026Q3 path, and 2025Q4 is dropped afterwards, as in the data;
-the observed and simulated Newey--West sums both pair observations by calendar distance. The restricted
-model for the joint test is the break model (indicator coefficients zero). The simulated coefficients are
-all zero, so each simulated $t$ is centered on its own generating value, and the estimate $\pm$ the
-critical value times the standard error inverts that test. The joint test of the indicator coefficients
-is unchanged by adding the intercept, break or pandemic columns to growth, so the null's mean and break
-don't matter. The four null models vary only
-the process for growth; the joint behavior of the indicators and the growth innovations is not modeled,
-so the calibrated $p$-values are conditional on the indicator paths. Calibrated intervals and $p$ use the
-fill null model and the same \V{reps} draws as Table~\ref{tab:dgp}; across the four null models the
-calibrated $p$ of the joint test runs from \V{J-LP-wpcmin} to \V{J-LP-wpcmax} (output per hour) and
-\V{J-TFP-wpcmin} to \V{J-TFP-wpcmax} (TFP). The reduction is the break-only coefficient minus the joint
-one. Adjusted $R^2$ outside the pandemic quarters leaves out the seven quarters the dummies fit
-exactly. Post-hoc.}
-\end{table}
 
+\FloatBarrier
 \paragraph{The cyclical-regression model, in full.} Tables~\ref{tab:explain} and~\ref{tab:joint}
 estimate three equations by ordinary least squares. The break model is
 \begin{equation}
@@ -890,8 +857,9 @@ monthly unemployment rate $100\,(1 - \text{employment}/\text{labor force})$ from
 for quarters with all three months. The difference is taken on calendar quarters. $u_{\text{2025Q4}}$
 is missing (no October 2025 survey), so $\Delta U4_{\text{2025Q4}}$ is missing, and from 2026Q4 on
 $\Delta U4_{\text{2026Q4}}$ would be too. $\beta_1$ is in points a year per percentage point.
-\item $\mathrm{CD}_t = \alpha^K_t(\Delta\ln K_t - \Delta\ln H_t)$, Fernald's capital share times the
-annualized growth of capital input less that of hours, in points a year, same quarter as $g_t$.
+\item $\mathrm{CD}_t = \alpha^K_t\,(g^K_t - g^H_t)$, in points a year, same quarter as $g_t$, where
+$\alpha^K_t$ is Fernald's capital share and $g^K_t$ and $g^H_t$ are Fernald's annualized growth rates of
+capital input and hours, in percent a year.
 \item $\mathrm{UTIL}_t$ is Fernald's annualized growth of factor utilization, percent a year, same
 quarter as $g_t$.
 \end{itemize}
@@ -915,6 +883,42 @@ $|\hat\beta^*_j/\hat s^*_j|$, and the interval is $\hat\beta_j \pm c_j\,\hat s_j
 $W = \hat\beta_J'\hat V_{JJ}^{-1}\hat\beta_J$ for the indicator coefficients $J$, with its calibrated $p$
 the share of simulated $W^*$ at or above the observed value. Reported results use the fill null; the
 other three nulls are summarized in the note to Table~\ref{tab:joint}.
+
+\begin{table}[h]\centering\scriptsize
+\caption{Cyclical regressors entered together: coefficients, points a year per unit [90\% intervals]}\label{tab:joint}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccccc}\toprule
+& \multicolumn{3}{c}{Output per hour} & \multicolumn{3}{c}{TFP} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Term & Coef. & [asy.] & [calibrated] & Coef. & [asy.] & [calibrated] \\\midrule
+\tabin{tab_joint.tex}\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{0.97\linewidth}{\footnotesize Same model and \V{J-LP-n} quarters as
+Table~\ref{tab:explain}, equations \eqref{eq:cyclp} and \eqref{eq:cyctfp} (2005Q1--2026Q3 without 2025Q4;
+pandemic dummies; Newey--West(4)). Asymptotic intervals use Newey--West HAC standard errors with 4 lags
+(Bartlett kernel, lag products on calendar distances); calibrated intervals are the estimate
+$\pm$ the simulated null critical value times that standard error, from the null models of
+Section~\ref{sec:methods}. Only these two models are reported, as fixed before estimation; no
+regressor is dropped after seeing its significance, since such a selection step would bias the
+remaining coefficients and make the refit's intervals too narrow. Capital
+deepening is not part of TFP and is left out of the TFP model. Calibration: the observed regressors are
+held fixed; growth is simulated from the unconditional autoregressive null (no break, every regressor
+coefficient zero) on the full 2005Q1--2026Q3 path, and 2025Q4 is dropped afterwards, as in the data;
+the observed and simulated Newey--West sums both pair observations by calendar distance. The restricted
+model for the joint test is the break model (indicator coefficients zero). The true indicator coefficients
+are set to zero in the simulation (the simulated estimates vary across draws), so each simulated $t$ is
+centered on its own zero generating value, and the estimate $\pm$ the
+critical value times the standard error inverts that test. The joint test of the indicator coefficients
+is unchanged by adding the intercept, break or pandemic columns to growth, so the null's mean and break
+don't matter. The four null models vary only
+the process for growth; the joint behavior of the indicators and the growth innovations is not modeled,
+so the calibrated $p$-values are conditional on the indicator paths. Calibrated intervals and $p$ use the
+fill null model and the same \V{reps} draws as Table~\ref{tab:dgp}; across the four null models the
+calibrated $p$ of the joint test runs from \V{J-LP-wpcmin} to \V{J-LP-wpcmax} (output per hour) and
+\V{J-TFP-wpcmin} to \V{J-TFP-wpcmax} (TFP). The reduction is the break-only coefficient minus the joint
+one. Adjusted $R^2$ outside the pandemic quarters leaves out the seven quarters the dummies fit
+exactly. Post-hoc.}
+\end{table}
 
 \paragraph{Cyclical regressors together.} Table~\ref{tab:joint} enters the cyclical regressors
 jointly. Statistically, they matter as a set: the joint Wald test has a calibrated $p$ of
