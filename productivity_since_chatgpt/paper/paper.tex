@@ -1,4 +1,5 @@
-% Paper 18 (P18), US productivity since ChatGPT, version 8.3 (2026-12-05).
+% Paper 18 (P18), US productivity since ChatGPT, version 8.4 (2026-12-07).
+% v8.4: the stationarity pretests (ADF/KPSS text and table) moved from Methods to an appendix subsection; no numbers changed.
 % Render (from this directory): ~/.local/bin/tectonic -k paper.tex
 % Every number comes from ../analysis/output via ../analysis/make_macros.py (numbers.tex, tab_*.tex);
 % tests/unit/test_p18_macros.py checks them. Figures: ../analysis/figures/ (../analysis/figures.R).
@@ -30,7 +31,7 @@
 \graphicspath{{../analysis/figures/}}
 
 \title{US Productivity since ChatGPT: Back to the Postwar Pace, Too Early to See AI\\[4pt]
-\large Version 8.3}
+\large Version 8.4}
 \author{Marek Kolodziej\thanks{Repository: github.com/mkolod/ai-labor-program,
 \texttt{papers/p18\_productivity\_since\_chatgpt/}. This is an exploratory analysis. The 2022Q4
 break test and the comparisons with 1947--2004 and 1995--2004 were seen before the analysis plan
@@ -145,40 +146,9 @@ Standard errors follow \citet{newey1987}, with four lags. As checks we use 2005Q
 which removes the 2022Q1--Q3 trough (mean \V{mean22Q13}\%), and start the post window in 2023Q1,
 after the launch.
 
-\paragraph{Why growth rates.} All break and regime tests use quarterly growth rates, because the
-log levels behave like unit-root series and the growth rates like stationary ones
-(Table~\ref{tab:unitroots}). We use the augmented Dickey--Fuller test \citep{dickey1979, said1984}, with
-a constant for growth and a constant and trend for log levels and the lag order chosen by AIC up to
-$\lceil 12(n/100)^{1/4}\rceil$ (\V{ur-LP-2005-g-max} lags since 2005, \V{ur-LP-1947-g-max} since 1947),
-and the KPSS test of stationarity \citep{kwiatkowski1992} with the same deterministic terms. For output
-per hour since 2005, the ADF statistic is \V{ur-LP-2005-l-adf} for the log level ($p = \V{ur-LP-2005-l-adfp}$)
-and \V{ur-LP-2005-g-adf} for growth ($p = \V{ur-LP-2005-g-adfp}$), and the KPSS statistic for growth is
-\V{ur-LP-2005-g-kpss} ($p$ \V{ur-LP-2005-g-kpssp}). On the full sample since 1947, growth has an ADF
-statistic of \V{ur-LP-1947-g-adf} ($p$ \V{ur-LP-1947-g-adfp}), but its KPSS statistic is
-\V{ur-LP-1947-g-kpss} ($p = \V{ur-LP-1947-g-kpssp}$; TFP \V{ur-TFP-1947-g-kpss}). For these pretests
-only, the seven pandemic growth rates are replaced by a linear interpolation of the growth rates
-(not of log levels). With interpolated growth, the KPSS rejection is evidence against a single
-constant mean over 1947--2026. With the observed growth rates, the ADF statistic is
-\V{ur-LP-1947-go-adf} since 1947 and \V{ur-LP-2005-go-adf} since 2005 ($p = \V{ur-LP-2005-go-adfp}$),
-so the rejection of a unit root survives, but the full-sample KPSS statistic falls to
-\V{ur-LP-1947-go-kpss} ($p$ \V{ur-LP-1947-go-kpssp}; TFP \V{ur-TFP-1947-go-kpss}, $p = \V{ur-TFP-1947-go-kpssp}$),
-because the pandemic swings inflate the long-run variance; the statistics depend on the treatment of
-those quarters. We read the pretests as diagnostics. They support working in growth rates, the
-quantity the question is about, but ADF and KPSS rejections are both compatible with a mean that
-changes over time; they don't date breaks or identify a unique process.
-
-\begin{table}[tbp]\centering\scriptsize
-\caption{Stationarity pretests}\label{tab:unitroots}
-\begin{tabular}{lllccccc}\toprule
-Series & Form & Sample & ADF stat. & ADF $p$ & Lags & KPSS stat. & KPSS $p$ \\\midrule
-\tabin{tab_unit_roots.tex}\bottomrule
-\end{tabular}
-\par\smallskip\parbox{0.92\linewidth}{\footnotesize ADF null: unit root; KPSS null: (level or trend)
-stationarity. Growth: constant; log levels: constant and trend. ``Interp.'': the seven pandemic growth
-rates replaced by linear interpolation of growth; ``observed'': no interpolation (added in draft v6). ADF lags by AIC; KPSS bandwidth by the
-data-dependent rule; KPSS $p$-values are interpolated from the published table and bounded to
-[0.01, 0.10]. Log levels are cumulated log differences. Code: \texttt{analysis/prod\_unit\_roots.py}.}
-\end{table}
+\paragraph{Why growth rates.} All break and regime tests use quarterly growth rates, the quantity the
+question is about: growth rates behave like stationary series and log levels like unit-root series.
+The stationarity pretests are in Appendix~\ref{app:unitroots}.
 
 \paragraph{Which normal?} We compare the post-2022Q4 mean with the means of 1947--73
 (1947Q2--1972Q4), 1947--2004, 1973--95 (1973Q1--1994Q4), 1995--2004 and 2005--22 (outside the
@@ -731,7 +701,7 @@ additions is reported here or in the results note, whichever way it came out. Af
 of reviews (draft v2) we added, also post-hoc: the slope without 2023 with 2022Q4 also dummied, the
 hours-weighted wild cluster bootstrap, the matched-unit survey comparison, the survey's sampling
 error and the mean-shift power at survey sizes. Draft v4 adds, at the author's request, the
-stationarity pretests in Section~\ref{sec:methods} and the trend-filter figures, presenting results
+stationarity pretests in Appendix~\ref{app:unitroots} and the trend-filter figures, presenting results
 computed before or under the plan. Draft v5 replaces v4's table of cyclical regressors added one at a
 time with a post-hoc comparison, specified by the author with no selection among regressors, of the break
 model and the model with all the regressors together, with calibrated intervals and a joint test
@@ -932,7 +902,43 @@ future observations (re-estimating the coefficients or revised data can still ch
 values), but its quarterly trend growth
 is \V{flt-LP-hamsd} times as volatile as the data for output per hour and \V{flt-TFP-hamsd} times for TFP
 (since 2005, outside the pandemic), so it adds little beside the break model. The boosted HP filter
-stops after \V{flt-LP-iter} iterations for output per hour and \V{flt-TFP-iter} for TFP. Unit-root pretests: Table~\ref{tab:unitroots}.
+stops after \V{flt-LP-iter} iterations for output per hour and \V{flt-TFP-iter} for TFP.
+
+\subsection{Stationarity pretests}\label{app:unitroots}
+All break and regime tests use quarterly growth rates, because the
+log levels behave like unit-root series and the growth rates like stationary ones
+(Table~\ref{tab:unitroots}). We use the augmented Dickey--Fuller test \citep{dickey1979, said1984}, with
+a constant for growth and a constant and trend for log levels and the lag order chosen by AIC up to
+$\lceil 12(n/100)^{1/4}\rceil$ (\V{ur-LP-2005-g-max} lags since 2005, \V{ur-LP-1947-g-max} since 1947),
+and the KPSS test of stationarity \citep{kwiatkowski1992} with the same deterministic terms. For output
+per hour since 2005, the ADF statistic is \V{ur-LP-2005-l-adf} for the log level ($p = \V{ur-LP-2005-l-adfp}$)
+and \V{ur-LP-2005-g-adf} for growth ($p = \V{ur-LP-2005-g-adfp}$), and the KPSS statistic for growth is
+\V{ur-LP-2005-g-kpss} ($p$ \V{ur-LP-2005-g-kpssp}). On the full sample since 1947, growth has an ADF
+statistic of \V{ur-LP-1947-g-adf} ($p$ \V{ur-LP-1947-g-adfp}), but its KPSS statistic is
+\V{ur-LP-1947-g-kpss} ($p = \V{ur-LP-1947-g-kpssp}$; TFP \V{ur-TFP-1947-g-kpss}). For these pretests
+only, the seven pandemic growth rates are replaced by a linear interpolation of the growth rates
+(not of log levels). With interpolated growth, the KPSS rejection is evidence against a single
+constant mean over 1947--2026. With the observed growth rates, the ADF statistic is
+\V{ur-LP-1947-go-adf} since 1947 and \V{ur-LP-2005-go-adf} since 2005 ($p = \V{ur-LP-2005-go-adfp}$),
+so the rejection of a unit root survives, but the full-sample KPSS statistic falls to
+\V{ur-LP-1947-go-kpss} ($p$ \V{ur-LP-1947-go-kpssp}; TFP \V{ur-TFP-1947-go-kpss}, $p = \V{ur-TFP-1947-go-kpssp}$),
+because the pandemic swings inflate the long-run variance; the statistics depend on the treatment of
+those quarters. We read the pretests as diagnostics. They support working in growth rates, the
+quantity the question is about, but ADF and KPSS rejections are both compatible with a mean that
+changes over time; they don't date breaks or identify a unique process.
+
+\begin{table}[tbp]\centering\scriptsize
+\caption{Stationarity pretests}\label{tab:unitroots}
+\begin{tabular}{lllccccc}\toprule
+Series & Form & Sample & ADF stat. & ADF $p$ & Lags & KPSS stat. & KPSS $p$ \\\midrule
+\tabin{tab_unit_roots.tex}\bottomrule
+\end{tabular}
+\par\smallskip\parbox{0.92\linewidth}{\footnotesize ADF null: unit root; KPSS null: (level or trend)
+stationarity. Growth: constant; log levels: constant and trend. ``Interp.'': the seven pandemic growth
+rates replaced by linear interpolation of growth; ``observed'': no interpolation (added in draft v6). ADF lags by AIC; KPSS bandwidth by the
+data-dependent rule; KPSS $p$-values are interpolated from the published table and bounded to
+[0.01, 0.10]. Log levels are cumulated log differences. Code: \texttt{analysis/prod\_unit\_roots.py}.}
+\end{table}
 
 \FloatBarrier
 \bibliographystyle{plainnat}

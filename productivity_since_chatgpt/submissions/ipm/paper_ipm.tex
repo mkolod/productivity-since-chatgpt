@@ -1,8 +1,9 @@
 % P18, International Productivity Monitor version (base for the author's own rewrite).
-% Built from v8.3 (../../paper/paper.tex): policy-reader framing, IPM conventions (numbered sections,
+% Built from v8.4 (../../paper/paper.tex): policy-reader framing, IPM conventions (numbered sections,
 % author-year references with the year in parentheses, author note at the end), technical history cut.
 % All numbers come from ../../paper/numbers.tex and ../../paper/tab_*.tex (shared; nothing duplicated).
 % Render: ~/.local/bin/tectonic -k paper_ipm.tex ; blinded copy: paper_ipm_blind.tex
+% v8.4: the stationarity pretests (ADF/KPSS paragraph) moved from Methods to an appendix subsection; no numbers changed.
 \documentclass[11pt]{article}
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{fontspec}
@@ -146,14 +147,9 @@ Standard errors follow \citet{newey1987}, with four lags. As checks we use 2005Q
 which removes the 2022Q1--Q3 trough (mean \V{mean22Q13}\%), and start the post window in 2023Q1,
 after the launch.
 
-\paragraph{Why growth rates.} All break and regime tests use quarterly growth rates. Standard
-pretests (augmented Dickey--Fuller, \citealp{dickey1979, said1984}; KPSS, \citealp{kwiatkowski1992})
-indicate that log productivity levels behave like unit-root series and growth rates like stationary
-ones: for output per hour since 2005, the ADF test rejects a unit root in growth ($p = \V{ur-LP-2005-g-adfp}$)
-but not in the log level ($p = \V{ur-LP-2005-l-adfp}$). Over the full sample since 1947, the KPSS test
-also rejects a single constant mean for growth when the pandemic quarters are interpolated, which is
-consistent with the shifts between eras that the paper studies. We read these tests as diagnostics,
-not as evidence on break dates.
+\paragraph{Why growth rates.} All break and regime tests use quarterly growth rates, the quantity the
+question is about: growth rates behave like stationary series and log levels like unit-root series.
+The stationarity pretests are in Appendix~\ref{app:unitroots}.
 
 \paragraph{Which normal?} We compare the post-2022Q4 mean with the means of 1947--73
 (1947Q2--1972Q4), 1947--2004, 1973--95 (1973Q1--1994Q4), 1995--2004 and 2005--22 (outside the
@@ -890,6 +886,16 @@ values), but its quarterly trend growth
 is \V{flt-LP-hamsd} times as volatile as the data for output per hour and \V{flt-TFP-hamsd} times for TFP
 (since 2005, outside the pandemic), so it adds little beside the break model. The boosted HP filter
 stops after \V{flt-LP-iter} iterations for output per hour and \V{flt-TFP-iter} for TFP.
+
+\subsection{Stationarity pretests}\label{app:unitroots}
+All break and regime tests use quarterly growth rates. Standard
+pretests (augmented Dickey--Fuller, \citealp{dickey1979, said1984}; KPSS, \citealp{kwiatkowski1992})
+indicate that log productivity levels behave like unit-root series and growth rates like stationary
+ones: for output per hour since 2005, the ADF test rejects a unit root in growth ($p = \V{ur-LP-2005-g-adfp}$)
+but not in the log level ($p = \V{ur-LP-2005-l-adfp}$). Over the full sample since 1947, the KPSS test
+also rejects a single constant mean for growth when the pandemic quarters are interpolated, which is
+consistent with the shifts between eras that the paper studies. We read these tests as diagnostics,
+not as evidence on break dates.
 
 \FloatBarrier
 \section*{Data and code availability}
