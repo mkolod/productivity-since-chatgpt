@@ -12,7 +12,7 @@ tenths of a point a year) from none. This is an exploratory analysis.
 
 - Paper (SSRN): https://ssrn.com/abstract=7802720 (DOI 10.2139/ssrn.7802720)
 - Archive (Zenodo): https://doi.org/10.5281/zenodo.24992793 (version 8.4; all versions: https://doi.org/10.5281/zenodo.24992792)
-- Companion paper: *Does AI Use Explain the US Productivity Pickup?*, code at https://github.com/mkolod/ai-use-and-productivity
+- Companion paper: *Does AI Use Explain the US Productivity Pickup?* (SSRN 7802820), code at https://github.com/mkolod/ai-use-and-productivity
 
 ## How to cite
 
