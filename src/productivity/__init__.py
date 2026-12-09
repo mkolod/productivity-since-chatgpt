@@ -1,1 +1,1 @@
-"""Keeping Pace with AI: research program package."""
+"""US productivity since ChatGPT: analysis package."""

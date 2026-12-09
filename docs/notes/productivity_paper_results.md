@@ -1,11 +1,11 @@
 # Results: US productivity since ChatGPT (exploratory)
 
-Run 2026-12-05 on spark-5856 (core 0; figures also cores 2–4, 10) following
-`docs/notes/productivity_paper_analysis_plan.md` (plan commit 521848d4, amendment 1 commit d5f1dd76,
+Run 2026-12-05 on one core following
+`docs/notes/productivity_paper_analysis_plan.md` (plan commit 36d724f2, amendment 1 commit 6eb126ac,
 both before any result below). **Everything here is exploratory**: the headline 2022Q4 shift was seen
 before the plan. Every planned result is reported; post-hoc additions are labeled.
 
-Code: `papers/p18_productivity_since_chatgpt/analysis/prod_analysis.py` (W, A, B, sup-Wald, E, F, power, D1),
+Code: `productivity_since_chatgpt/analysis/prod_analysis.py` (W, A, B, sup-Wald, E, F, power, D1),
 `prod_industry.py` (C), `prod_context.py` (D2), `prod_size_check.py` (post-hoc, D2 below),
 `figures.R` (house style). Tidy outputs: `.../analysis/output/*.csv`; figures `.../analysis/figures/`.
 
@@ -19,7 +19,7 @@ to 2026Q3; 16 post-2022Q4 quarters. Units: pp per year (annualized 400·Δln). I
 | D1 | Industry data from the repo's manual BLS file (detailed industries, released 2026-09-24), not the ip database | Scripted ip pull returned 403 (index and ip.txt; contact-email UA). Stopped, no other route. Logged in amendment 1a before computing | planned (amendment) |
 | D2 | Monte Carlo p-values for the shift, slope, Bonferroni family and sup-Wald | The planned power simulation showed the HAC(4) tests over-reject under the null (size 0.18–0.21 for the shift, 0.33–0.35 for the slope at nominal 10%) | **post-hoc** |
 | D3 | 9 of 160 industries without 2025 data dropped from C (E = 2025: 94% coverage) | Plan fixed E but not the treatment of industries missing E | clarification |
-| D4 | AEI exposure: occupations without an AEI score enter at the standardized mean (0), P4's convention for alternative measures; industry coverage of AEI-scored employment ≥ 74% | Inherited from P4's `oews_staffing` | disclosed |
+| D4 | AEI exposure: occupations without an AEI score enter at the standardized mean (0), the earlier study's convention for alternative measures; industry coverage of AEI-scored employment ≥ 74% | Inherited from the earlier study's `oews_staffing` | disclosed |
 | D5 | Section E sample 2005Q1–2026Q3 minus 2025Q4 (n = 86): no October 2025 CPS, so the quarterly unemployment mean is missing | Data gap (shutdown) | disclosed |
 
 ## Identity checks (A)
@@ -144,7 +144,7 @@ ALFRED vintages of OPHNFB and older Fernald vintages (vintage sensitivity not po
 
 ## Draft v2 additions (2026-12-05, all post-hoc, after reviews A and B; every result reported)
 
-Code: `prod_calibrated.py`, `prod_v2_checks.py`, `prod_industry_robust.py`, `prod_rps.py` (Paper 18
+Code: `prod_calibrated.py`, `prod_v2_checks.py`, `prod_industry_robust.py`, `prod_rps.py` (the paper
 directory). Paper numbers come from `make_macros.py`; the full tables are in `output/cal_*.csv`,
 `v2_*.{csv,json}`, `C_robust_*.csv`, `rps_*.{csv,json}`.
 

@@ -11,11 +11,11 @@ Derived columns:
   (DWOCC uses the survey year's Census scheme, like OCC); in the 2018 wave a DWOCC code not seen
   as a current OCC is kept if it is itself a valid OCC2010 code. 9990 (unknown) stays missing.
 - IPUMS special codes -> missing, and *_topcoded flags, per config/dws_coding.yaml.
-- exp_*: exposure of the lost occupation from data/interim/p3/exposure_occ2010.parquet.
+- exp_*: exposure of the lost occupation from data/interim/derived/exposure_occ2010.parquet.
 - DWWEEKL for the 2024 wave, which IPUMS lacks, from the Census public-use file (PRSLWKLY), linked on
   HRHHID, HRHHID2 and line number; DWWEEKL_source says which file each value came from.
 
-Run: python -m ailabor.build.panels --target dws
+Run: python -m productivity.build.panels --target dws
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ import warnings
 import pandas as pd
 import yaml
 
-from ailabor.utils import io
+from productivity.utils import io
 
 DWS_SOURCE = "ipums_cps_dws"
 
@@ -133,16 +133,16 @@ def build_dws() -> None:
           f"DWWEEKC {(abs(w.DWWEEKC - w.census_PRSCWKLY / 100) < 0.005)[ok_c].sum()}/{ok_c.sum()}, "
           f"DWWKSUN {(w.DWWKSUN == w.census_PTSD25)[ok_w].sum()}/{ok_w.sum()}; "
           f"DWWEEKL recovered for {(w.DWWEEKL_source == 'census_pub').sum()}")
-    occ_map = pd.read_parquet(io.paths()["interim"] / "p3" / "cps_occ_to_occ2010.parquet")
+    occ_map = pd.read_parquet(io.paths()["interim"] / "derived" / "cps_occ_to_occ2010.parquet")
     df = lost_occ2010(df, occ_map)
-    exp_path = io.paths()["interim"] / "p3" / "exposure_occ2010.parquet"
+    exp_path = io.paths()["interim"] / "derived" / "exposure_occ2010.parquet"
     exp = pd.read_parquet(exp_path)
     exp = exp.rename(columns={c: f"exp_{c}" for c in exp.columns if c != "occ2010"})
     df = df.merge(exp, left_on="lost_occ2010", right_on="occ2010", how="left").drop(
         columns="occ2010")
-    out = io.paths()["processed"] / "p3" / "dws_person.parquet"
+    out = io.paths()["processed"] / "derived" / "dws_person.parquet"
     io.write_parquet(df, out, inputs + [exp_path,
-                                        io.paths()["interim"] / "p3" / "cps_occ_to_occ2010.parquet"])
+                                        io.paths()["interim"] / "derived" / "cps_occ_to_occ2010.parquet"])
     # Counts and coverage only.
     cov = df.groupby("YEAR").agg(rows=("DWREAS", "size"), displaced=("DWSTAT", lambda s: (s == 1).sum()),
                                  loss_year_known=("loss_year", "count"),

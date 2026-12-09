@@ -1,5 +1,5 @@
 """POST-HOC (draft v2, after the two external reviews of 2026-12-05; triage items 1-6 in
-docs/notes/productivity_v1_critique_triage.md). Calibrated (size-corrected) inference for the
+an internal review note (not shipped)). Calibrated (size-corrected) inference for the
 break design, the slope test and the which-normal comparisons. Nothing here was in the analysis
 plan; every result is written out and reported, whichever way it comes out.
 
@@ -23,9 +23,9 @@ What it does
   (they are decades apart); for 2005-22 one continuous fill path. Sensitivity: the regime's own
   AR for both segments. BH q over the five regimes within each series.
 
-Run (spark-5856, author-approved cores only):
-  cd papers/p18_productivity_since_chatgpt/analysis && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
-    PYTHONPATH=../../../src:. taskset -c 0,2,3,4,10 ~/ai-labor-program/.venv/bin/python prod_calibrated.py
+Run (single-threaded):
+  cd productivity_since_chatgpt/analysis && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+    PYTHONPATH=../../src:. <repo>/.venv/bin/python prod_calibrated.py
 Writes output/cal_*.csv.
 """
 from __future__ import annotations

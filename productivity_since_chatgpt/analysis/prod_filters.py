@@ -1,6 +1,6 @@
 """Trend filters beside the break model, for the main-text figure (draft v3.1, author request
 2026-12-05). Presentation and description only; no test. Reuses the pre-plan filter code in
-tools/figures/us_productivity_tfp_three_filters.py (hp_S, boosted_hp, hamilton are copied from it
+tools/figures/us_productivity_tfp_three_filters.py (an exploratory script, not shipped; hp_S, boosted_hp, hamilton are copied from it
 unchanged in substance):
 - two-sided Hodrick-Prescott, lambda = 1600 (Hodrick and Prescott 1997);
 - boosted HP with the Phillips-Shi (2021) BIC stopping rule;
@@ -9,7 +9,7 @@ Filters run on 100 x log level over the full history (1947Q1-2026Q3; log levels 
 differences); trend growth is 400 x the quarterly log change of each trend, the same units as the
 data. The break model's regime means (2005Q1-2022Q3 outside the pandemic, 2022Q4-2026Q3) and the
 1995-2004 mean are added as step functions.
-Run: cd papers/p18_productivity_since_chatgpt/analysis && PYTHONPATH=../../../src:. taskset -c 0 python prod_filters.py
+Run: cd productivity_since_chatgpt/analysis && PYTHONPATH=../../src:. python prod_filters.py
 Writes output/filters_quarterly.csv, output/filters_summary.json.
 """
 from __future__ import annotations

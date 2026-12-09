@@ -26,9 +26,9 @@ For each series:
   with delta_j the post-dummy coefficient of regressor j on the break-only design (omitted-variable
   identity; co-movement, not attribution).
 
-Run (spark-5856, author-approved cores only):
-  cd papers/p18_productivity_since_chatgpt/analysis && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
-    PYTHONPATH=../../../src:. taskset -c 0,2,3,4,10 ~/ai-labor-program/.venv/bin/python prod_v5_joint.py
+Run (single-threaded):
+  cd productivity_since_chatgpt/analysis && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+    PYTHONPATH=../../src:. <repo>/.venv/bin/python prod_v5_joint.py
 Writes output/v5_joint_coefs.csv, output/v5_joint_summary.csv.
 """
 from __future__ import annotations

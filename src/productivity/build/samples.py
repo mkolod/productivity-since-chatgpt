@@ -1,4 +1,4 @@
-"""Paper 4 sample and cell definitions (preregistration/p4_missing_juniors.md, sections 1.4, 3.2, 4).
+"""Sample and cell definitions (earlier preregistered study, sections 1.4, 3.2, 4).
 
 Pure functions on DataFrames that carry the public files' column names (QWI: geography, industry,
 agegrp, year, quarter, indicator and status-flag columns; ACS PUMS: AGEP, ESR, WKHP, WKW / WKWN,
@@ -42,7 +42,7 @@ def qwi_cells(df: pd.DataFrame, value: str = "HirN", flag: str | None = "sHirN",
 def naics_bridge(cells: pd.DataFrame, bridge: dict[str, str], value: str = "HirN",
                  industry: str = "industry") -> pd.DataFrame:
     """Aggregate industries changed between NAICS vintages to the finest consistent set
-    (p2_new_work.md Q12): `bridge` maps a code to its bridged code (e.g. '5112' and '5132' to
+    (earlier-study code (not shipped) Q12): `bridge` maps a code to its bridged code (e.g. '5112' and '5132' to
     '5112_5132'); codes not in the map keep their own code. A bridged cell is missing if any
     component is missing."""
     d = cells.copy()
@@ -118,7 +118,7 @@ def potential_experience(age: pd.Series, years_school: pd.Series) -> pd.Series:
 
 
 def map_occ2010(df: pd.DataFrame, xwalk: pd.DataFrame, weight: str = "PWGTP") -> pd.DataFrame:
-    """OCCP -> OCC2010 with Paper 3's crosswalks (section 3.2). `xwalk` has columns OCCP, occ2010
+    """OCCP -> OCC2010 with an earlier study's crosswalks (section 3.2). `xwalk` has columns OCCP, occ2010
     and share (shares of a split code sum to 1, from 2019 employment). Split codes duplicate the
     person with weight x share; unmapped codes are dropped and counted in attrs['unmapped']."""
     x = xwalk[["OCCP", "occ2010", "share"]]

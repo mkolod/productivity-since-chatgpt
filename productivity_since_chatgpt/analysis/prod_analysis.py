@@ -1,9 +1,9 @@
 """US productivity since ChatGPT: sections W, A, B, sup-Wald, E, F and the power study of
 docs/notes/productivity_paper_analysis_plan.md (plan + amendment 1). Exploratory throughout.
 
-Run (spark-5856, core 0 only):
-  PYTHONPATH=src taskset -c 0 .venv/bin/python papers/p18_productivity_since_chatgpt/analysis/prod_analysis.py
-Writes tidy CSVs to papers/p18_productivity_since_chatgpt/analysis/output/.
+Run (one core):
+  PYTHONPATH=src .venv/bin/python productivity_since_chatgpt/analysis/prod_analysis.py
+Writes tidy CSVs to productivity_since_chatgpt/analysis/output/.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ import statsmodels.api as sm
 from statsmodels.tsa.ar_model import ar_select_order
 
 warnings.filterwarnings("ignore")
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw"
 OUT = Path(__file__).resolve().parent / "output"
 OUT.mkdir(exist_ok=True)
@@ -29,7 +29,7 @@ BREAK = pd.Period("2022Q4", "Q")
 PAND = list(pd.period_range("2020Q2", "2021Q4", freq="Q"))
 START = pd.Period("2005Q1", "Q")
 FERNALD = RAW / "sffed_tfp/2026-11-12/quarterly_tfp.xlsx"
-BLS_PR = RAW / "bls_productivity_p7v8/2026-11-29/pr.data.1.AllData"
+BLS_PR = RAW / "bls_productivity/2026-11-29/pr.data.1.AllData"
 REGIMES = {"1947-73": ("1947Q2", "1972Q4"), "1947-2004": ("1947Q2", "2004Q4"),
            "1973-95": ("1973Q1", "1994Q4"), "1995-2004": ("1995Q1", "2004Q4"),
            "2005-22": ("2005Q1", "2022Q3")}
@@ -57,7 +57,7 @@ def load_bls_lp() -> pd.Series:
 
 
 def load_unemp_d4() -> pd.Series:
-    d = RAW / "fred_p16_us/2026-11-26"
+    d = RAW / "fred_us/2026-11-26"
     ce = pd.read_csv(d / "CE16OV.csv", parse_dates=["observation_date"]).set_index("observation_date").iloc[:, 0]
     lf = pd.read_csv(d / "CLF16OV.csv", parse_dates=["observation_date"]).set_index("observation_date").iloc[:, 0]
     u = 100 * (1 - ce / lf)

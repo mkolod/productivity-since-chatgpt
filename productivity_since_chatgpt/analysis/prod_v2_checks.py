@@ -10,7 +10,7 @@ no estimation beyond the v1 design:
 - the common-sample baselines of the explanatory-regressor section (series, quarters, n), and
   the quarter whose absence moves them (2025Q4).
 Writes output/v2_checks.json and output/v2_capital_bridge.csv.
-Run: cd papers/p18_productivity_since_chatgpt/analysis && PYTHONPATH=../../../src:. taskset -c 0 python prod_v2_checks.py
+Run: cd productivity_since_chatgpt/analysis && PYTHONPATH=../../src:. python prod_v2_checks.py
 """
 from __future__ import annotations
 

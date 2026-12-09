@@ -1,4 +1,4 @@
-"""Paper 18 v6: the four-quarter unemployment change is computed on calendar dates (dU4 lag bug).
+"""v6 the four-quarter unemployment change is computed on calendar dates (dU4 lag bug).
 
 Drafts v1-v5 dropped 2025Q4 (two months published) and then shifted by position, so 2026Q1-Q3 held
 five-quarter changes. These tests fail on that construction."""
@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-ANA = Path(__file__).resolve().parents[2] / "papers/p18_productivity_since_chatgpt/analysis"
+ANA = Path(__file__).resolve().parents[2] / "productivity_since_chatgpt/analysis"
 sys.path.insert(0, str(ANA))
 pa = pytest.importorskip("prod_analysis")
 

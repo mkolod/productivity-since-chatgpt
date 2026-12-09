@@ -8,7 +8,7 @@ Rules (docs/econometrics_standards.md, classification breaks):
   the IPUMS 2018->2010 crosswalk. Both are checked against the OCC -> OCC2010 pairs IPUMS itself
   assigns in the extract (cps_occ_to_occ2010), which are also used directly for the lost job's DWOCC.
 
-Outputs in data/interim/p3/. Run: python -m ailabor.build.crosswalks
+Outputs in data/interim/derived/. Run: python -m productivity.build.crosswalks
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ import re
 
 import pandas as pd
 
-from ailabor.utils import io
+from productivity.utils import io
 
 # --- pure functions (unit-tested) ----------------------------------------------------------------
 
@@ -97,21 +97,21 @@ def cps_occ_to_occ2010(dws: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
-    from ailabor.build.panels import read_dws  # local import: panels imports this module
+    from productivity.build.panels import read_dws  # local import: panels imports this module
 
-    out = io.paths()["interim"] / "p3"
+    out = io.paths()["interim"] / "derived"
     xw = io.latest_pull("occ_crosswalks")
     census_xlsx = xw / "census_2018_occ_codes_and_crosswalk.xlsx"
     dws, dws_inputs = read_dws(["YEAR", "OCC", "OCC2010"])
 
-    p18, p10 = census2018_patterns(census_xlsx), census2010_patterns(census_xlsx)
+    m2018, m2010 = census2018_patterns(census_xlsx), census2010_patterns(census_xlsx)
     collapse = parse_collapse(pd.read_excel(xw / "ipums_2010-collapsed-in-2012.xlsx", header=None,
                                             dtype=str))
     x18 = ipums_2018_to_occ2010(xw / "ipums_cps_2020-on-occ2010-xwalk.xlsx")
     emp = cps_occ_to_occ2010(dws)
 
     # Census 2010 -> OCC2010: collapse where IPUMS combined codes in 2012, identity otherwise.
-    c10 = p10[["census"]].drop_duplicates().rename(columns={"census": "census2010"})
+    c10 = m2010[["census"]].drop_duplicates().rename(columns={"census": "census2010"})
     c10 = c10.merge(collapse, on="census2010", how="left")
     c10["occ2010"] = c10.census2012.fillna(c10.census2010).astype(int)
     # Census 2018 -> OCC2010 from the IPUMS crosswalk.
@@ -129,8 +129,8 @@ def main() -> None:
 
     inputs = [census_xlsx, xw / "ipums_2010-collapsed-in-2012.xlsx",
               xw / "ipums_cps_2020-on-occ2010-xwalk.xlsx"]
-    io.write_parquet(p18, out / "census2018_soc_patterns.parquet", [census_xlsx])
-    io.write_parquet(p10, out / "census2010_soc_patterns.parquet", [census_xlsx])
+    io.write_parquet(m2018, out / "census2018_soc_patterns.parquet", [census_xlsx])
+    io.write_parquet(m2010, out / "census2010_soc_patterns.parquet", [census_xlsx])
     io.write_parquet(c10, out / "census2010_to_occ2010.parquet", inputs)
     io.write_parquet(c18, out / "census2018_to_occ2010.parquet", inputs)
     io.write_parquet(emp, out / "cps_occ_to_occ2010.parquet", dws_inputs)

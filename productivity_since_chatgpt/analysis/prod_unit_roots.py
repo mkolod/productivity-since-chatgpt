@@ -1,5 +1,5 @@
 """Stationarity pretests behind the break design (draft v3, author request 2026-12-05). The same
-pretests were run before the plan with tools/figures/us_productivity_unit_roots.py (printed only);
+pretests were run before the plan with tools/figures/us_productivity_unit_roots.py (exploratory, not shipped; printed only);
 this script reruns them on the paper's data vintages and writes the statistics out.
 
 For output per hour (BLS PRS85006093) and Fernald TFP, on 1947- and 2005Q1-:
@@ -10,7 +10,7 @@ For output per hour (BLS PRS85006093) and Fernald TFP, on 1947- and 2005Q1-:
 ADF lags chosen by AIC up to statsmodels' default maximum, 12 (n/100)^(1/4); KPSS bandwidth by the
 data-dependent rule (nlags="auto"). KPSS p-values are interpolated from the KPSS (1992) table and
 bounded to [0.01, 0.10].
-Run: cd papers/p18_productivity_since_chatgpt/analysis && PYTHONPATH=../../../src:. taskset -c 0 python prod_unit_roots.py
+Run: cd productivity_since_chatgpt/analysis && PYTHONPATH=../../src:. python prod_unit_roots.py
 v6 (2026-12-05, review A of draft v5): also ADF/KPSS on observed growth (no interpolation), form
 "growth_obs". Note that the bridge interpolates growth rates, not log levels.
 Writes output/unit_roots.csv.

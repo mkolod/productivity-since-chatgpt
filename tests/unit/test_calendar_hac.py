@@ -1,4 +1,4 @@
-"""Paper 18 v7: Newey-West lag products use calendar distances when a quarter is missing.
+"""v7 Newey-West lag products use calendar distances when a quarter is missing.
 
 Table 7 and Table 11 drop 2025Q4 (two months of household-survey data published). Drafts v1-v6.1
 summed lagged score products over the retained rows, so 2025Q3 and 2026Q1 were paired at lag one
@@ -14,7 +14,7 @@ import pandas as pd
 import pytest
 import statsmodels.api as sm
 
-ANA = Path(__file__).resolve().parents[2] / "papers/p18_productivity_since_chatgpt/analysis"
+ANA = Path(__file__).resolve().parents[2] / "productivity_since_chatgpt/analysis"
 sys.path.insert(0, str(ANA))
 pc = pytest.importorskip("prod_calibrated")
 pa = pytest.importorskip("prod_analysis")

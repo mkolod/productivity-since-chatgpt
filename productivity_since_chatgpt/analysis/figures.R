@@ -1,9 +1,9 @@
-# Figures for the productivity short paper (presentation only; house style, docs/figure_style.md).
+# Figures for the productivity short paper (presentation only; house style, the house figure style).
 # Usage (from a repo root with the renv library): Rscript <this file> <analysis dir>
-source("R/figures/theme_ailabor.R")
+source("R/figures/theme_paper.R")
 suppressPackageStartupMessages({ library(ggdist) })
 args <- commandArgs(trailingOnly = TRUE)
-base <- if (length(args)) args[1] else "papers/p18_productivity_since_chatgpt/analysis"
+base <- if (length(args)) args[1] else "productivity_since_chatgpt/analysis"
 inp <- file.path(base, "output"); out <- file.path(base, "figures")
 LEVELS <- c(0.5, 0.9, 0.95)
 blue <- AIL_OKABE_ITO[["blue"]]; verm <- AIL_OKABE_ITO[["vermillion"]]
@@ -35,7 +35,7 @@ f1 <- function(mode) {
          x = "Shift in growth from 2022Q4 vs 2005Q1–2022Q3, pp per year", y = NULL,
          caption = paste0("Mean-shift regression, HAC(4), pandemic dummies 2020Q2–2021Q4; data to 2026Q3. Grey: ±Δ = 0.5 pp/yr,\n",
                           "fixed in the plan. Intervals 50/90/95%, Monte Carlo calibrated (post-hoc). Fernald components sum to his total.")) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank())
 }
 
 # F2. Which normal? post-2022Q4 mean minus each regime mean
@@ -50,7 +50,7 @@ f2 <- function(mode) {
          x = "Post-2022Q4 mean minus regime mean, pp per year", y = NULL,
          caption = paste0("Separate Newey–West(4) variances for the post and regime means; grey ±Δ = 0.5 pp/yr.\n",
                           "Intervals 50/90/95%, Monte Carlo calibrated (post-hoc).")) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank(), panel.spacing = unit(10, "pt"))
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank(), panel.spacing = unit(10, "pt"))
 }
 
 # F3. B2: 8-quarter change in 4-quarter-average growth, distribution since 1950
@@ -71,7 +71,7 @@ f3 <- function(mode) {
          x = "Four-quarter-average growth now minus eight quarters earlier, pp per year", y = NULL,
          caption = paste0("Dots: 50 quantiles of the statistic, 1950Q1–2026Q3, windows touching 2020Q2–2021Q4 excluded.\n",
                           "Diamond: 2026Q3. Triangle: same point of the 1995 episode (1998Q4).")) +
-    theme_ailabor(mode)
+    theme_paper(mode)
 }
 
 # F4. Industry coefficients across exposure measures and specifications
@@ -88,7 +88,7 @@ f4 <- function(mode) {
          x = "pp/yr of labor-productivity growth per industry-SD of exposure", y = NULL,
          caption = paste0("151 4-digit industries, mostly manufacturing and trade (BLS detailed industries, 2022→2025), WLS by 2019 hours, HC3.\n",
                           "Grey ±Δ = 0.5 pp/yr per SD, fixed in the plan. Intervals 50/90/95%. Descriptive association only.")) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank(), panel.spacing = unit(10, "pt"))
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank(), panel.spacing = unit(10, "pt"))
 }
 
 # F5. Our calibrated intervals beside published forecasts and the survey-based bottom-up figure
@@ -122,7 +122,7 @@ f5 <- function(mode) {
          caption = paste0("Blue: measured post-2022Q4 differences, calibrated 50/90/95% intervals (four-year realized differences).\n",
                           "Red: forecasts of AI's annual contribution over about ten years, and the survey-based bottom-up range.\n",
                           "Different estimands: the comparison is one of scale, not a test.")) +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank())
 }
 
 # F6. Context: capital contributions by asset type, and BTOS AI use
@@ -136,7 +136,7 @@ f6 <- function(mode) {
     labs(title = "Capital-input contributions by asset: post-2022Q4 minus 2005–22",
          x = "Change in contribution (alpha × asset weight × capital growth), pp per year", y = NULL,
          caption = "Fernald capital-input details; same mean-shift design, descriptive. Intervals 50/90/95%.") +
-    theme_ailabor(mode) + theme(panel.grid.major.y = element_blank())
+    theme_paper(mode) + theme(panel.grid.major.y = element_blank())
 }
 B <- read.csv(file.path(inp, "D2_btos_ai_use.csv")); B$ref_end <- as.Date(B$ref_end)
 B$lab <- ifelse(B$series == "uses_ai_now", "Uses AI now", "Expects to in 6 months")
@@ -149,7 +149,7 @@ f7 <- function(mode) {
     labs(title = "Share of US businesses using AI to produce goods or services",
          x = NULL, y = "% of businesses",
          caption = "Census BTOS, AI Core Questions (original wording), biweekly reference periods, Sep 2023–Sep 2025.") +
-    theme_ailabor(mode)
+    theme_paper(mode)
 }
 
 # F8 (occupation scatter) removed in draft v3: the paper no longer reproduces per-occupation survey values.
@@ -180,7 +180,7 @@ f9 <- function(series, hue, title) function(mode) {
     scale_linewidth_manual(values = setNames(c(ail_lw(1.4), ail_lw(0.6)), levels(L$k)), name = NULL) +
     coord_cartesian(ylim = c(-6, 10)) +
     labs(title = title, x = NULL, y = "% per year (annualized quarterly log change)") +
-    theme_ailabor(mode) + theme(legend.position = "bottom")
+    theme_paper(mode) + theme(legend.position = "bottom")
 }
 f9a <- f9("bls_lp", blue, "Output per hour: quarterly growth, boosted HP trend and the break model")
 f9b <- f9("dtfp", verm, "TFP: quarterly growth, boosted HP trend and the break model")

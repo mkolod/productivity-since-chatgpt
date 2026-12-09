@@ -1,6 +1,6 @@
 """Section C of the plan: industry labor-productivity growth after 2022 vs AI exposure.
 Data: BLS detailed industries (manual download in the repo, amendment 1a); exposure from the
-Paper 3/Paper 4 pipeline (OEWS May 2019 4-digit staffing). Exploratory; descriptive association.
+earlier exposure pipeline (OEWS May 2019 4-digit staffing). Exploratory; descriptive association.
 Webb scores are read from data/raw only; only derived coefficients are written.
 """
 from __future__ import annotations
@@ -11,31 +11,31 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 
-from ailabor.analysis import p4_load as p4
-from ailabor.utils import io
+from productivity.analysis import exposure_load as exl
+from productivity.utils import io
 
 import prod_analysis as pa
 
 warnings.filterwarnings("ignore")
-IND = io.ROOT / "data/raw/manual/p7/labor-productivity-detailed-industries.xlsx"
-AEI = io.ROOT / "data/raw/aei_p7v8/2026-11-28/labor_market_impacts_job_exposure.csv"
+IND = io.ROOT / "data/raw/manual/labor-productivity-detailed-industries.xlsx"
+AEI = io.ROOT / "data/raw/aei/2026-11-28/labor_market_impacts_job_exposure.csv"
 MEASURES = {"E1_eloundou_human": "e", "E2_aei_observed": "e_aei", "E3_felten_aioe": "e_aioe",
             "E4_webb_ai": "e_webb_ai", "E5_eloundou_gpt4": "e_gpt4_beta"}
 
 
 def exposure_units():
-    c = p4.cfg()
-    ex = p4.exposure_occ(c)
+    c = exl.cfg()
+    ex = exl.exposure_occ(c)
     a = pd.read_csv(AEI, dtype={"occ_code": str})
-    m = p4.soc_to_occ2010(a.occ_code)
+    m = exl.soc_to_occ2010(a.occ_code)
     m = m[m.occ2010.notna()].merge(a, left_on="soc", right_on="occ_code")
     aei = m.groupby(m.occ2010.astype(int)).observed_exposure.mean()
-    ex["e_aei"] = p4._std(ex.occ2010.map(aei), ex.w)
-    st = p4.oews_staffing(c, ex)
+    ex["e_aei"] = exl._std(ex.occ2010.map(aei), ex.w)
+    st = exl.oews_staffing(c, ex)
     U = pd.DataFrame({"unit": st["units"], "emp_oews": st["emp"], "e": st["E"]})
     for k, v in st["alt"].items():
         U[k] = v
-    # alt columns fill missing occupation scores with 0 (P4 convention); record coverage of e_aei
+    # alt columns fill missing occupation scores with 0 (an earlier study convention); record coverage of e_aei
     U["aei_coverage"] = st["shares"] @ ex.e_aei.notna().to_numpy().astype(float)
     return U.set_index("unit"), ex
 
@@ -66,7 +66,7 @@ def main():
     U, ex = exposure_units()
     lp, hrs, names = industry_panel()
     # end year E: latest year with LP for >= 80% of matched industries
-    units = {n: p4.unit_of(n, "17") for n in lp.index}
+    units = {n: exl.unit_of(n, "17") for n in lp.index}
     matched = [n for n, u in units.items() if u is not None and u in U.index]
     E = max(y for y in lp.columns if lp.loc[matched, y].notna().mean() >= 0.8)
     df = pd.DataFrame(index=matched)

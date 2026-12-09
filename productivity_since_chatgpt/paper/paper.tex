@@ -1,10 +1,10 @@
-% Paper 18 (P18), US productivity since ChatGPT, version 8.4 (2026-12-07).
+% US productivity since ChatGPT, version 8.4 (2026-12-07).
 % v8.4: the stationarity pretests (ADF/KPSS text and table) moved from Methods to an appendix subsection; no numbers changed.
-% Render (from this directory): ~/.local/bin/tectonic -k paper.tex
+% Render (from this directory): tectonic -k paper.tex
 % Every number comes from ../analysis/output via ../analysis/make_macros.py (numbers.tex, tab_*.tex);
-% tests/unit/test_p18_macros.py checks them. Figures: ../analysis/figures/ (../analysis/figures.R).
-% Map of methods to code: ../METHODS.md. Responses: docs/notes/productivity_v1_response.md (v1),
-% docs/notes/p18_v2_response.md (v2), docs/notes/p18_v5_response.md (v5), docs/notes/p18_v6.1_response.md (v6.1).
+% tests/unit/test_macros.py checks them. Figures: ../analysis/figures/ (../analysis/figures.R).
+% Map of methods to code: ../METHODS.md. Responses to the reviews (v1, v2, v5,
+% v6.1) are internal notes, not shipped.
 \documentclass[11pt]{article}
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{fontspec}
@@ -30,10 +30,10 @@
 \makeatletter\newcommand{\tabin}[1]{\@@input #1 }\makeatother
 \graphicspath{{../analysis/figures/}}
 
-\title{US Productivity since ChatGPT: Back to the Postwar Pace, Too Early to See AI\\[4pt]
+\title{US Productivity since ChatGPT: Back to the Postwar Pace\\[4pt]
 \large Version 8.4}
-\author{Marek Kolodziej\thanks{Repository: github.com/mkolod/ai-labor-program,
-\texttt{papers/p18\_productivity\_since\_chatgpt/}. This is an exploratory analysis. The 2022Q4
+\author{Marek Kolodziej\thanks{Repository: github.com/mkolod/productivity-since-chatgpt,
+\texttt{productivity\_since\_chatgpt/}. This is an exploratory analysis. The 2022Q4
 break test and the comparisons with 1947--2004 and 1995--2004 were seen before the analysis plan
 for everything else was written, and the calibrated inference, the robustness checks and the survey
 cross-check were added after two rounds of external reviews (Section~\ref{sec:disclose}). AI disclosure: the

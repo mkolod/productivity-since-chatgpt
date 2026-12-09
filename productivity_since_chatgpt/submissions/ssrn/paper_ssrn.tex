@@ -1,8 +1,8 @@
-% P18 SSRN preprint: version 8.4 with an SSRN title page (JEL codes, keywords), a Methods paragraph on
+% SSRN preprint: version 8.4 with an SSRN title page (JEL codes, keywords), a Methods paragraph on
 % AI tools and an AI use declaration. Body otherwise identical to ../../paper/paper.tex (v8.4).
 % v8.4: the stationarity pretests (ADF/KPSS text and table) moved from Methods to an appendix subsection; no numbers changed.
 % All numbers come from ../../paper/numbers.tex and ../../paper/tab_*.tex (shared; nothing duplicated).
-% Render (from this directory): ~/.local/bin/tectonic -k paper_ssrn.tex
+% Render (from this directory): tectonic -k paper_ssrn.tex
 \documentclass[11pt]{article}
 \usepackage[margin=2.4cm]{geometry}
 \usepackage{fontspec}
@@ -28,10 +28,10 @@
 \makeatletter\newcommand{\tabin}[1]{\@@input ../../paper/#1 }\makeatother
 \graphicspath{{../../analysis/figures/}}
 
-\title{US Productivity since ChatGPT: Back to the Postwar Pace, Too Early to See AI\\[4pt]
+\title{US Productivity since ChatGPT: Back to the Postwar Pace\\[4pt]
 \large SSRN preprint}
-\author{Marek Kolodziej\thanks{Repository: github.com/mkolod/ai-labor-program,
-\texttt{papers/p18\_productivity\_since\_chatgpt/}. This is an exploratory analysis. The 2022Q4
+\author{Marek Kolodziej\thanks{Repository: github.com/mkolod/productivity-since-chatgpt,
+\texttt{productivity\_since\_chatgpt/}. This is an exploratory analysis. The 2022Q4
 break test and the comparisons with 1947--2004 and 1995--2004 were seen before the analysis plan
 for everything else was written, and the calibrated inference, the robustness checks and the survey
 cross-check were added after two rounds of external reviews (Section~\ref{sec:disclose}). Use of AI tools: see Section~\ref{sec:methods} and the AI use declaration before the

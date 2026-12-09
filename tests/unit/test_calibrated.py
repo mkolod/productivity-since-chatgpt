@@ -1,4 +1,4 @@
-"""Paper 18: the batch OLS + Newey-West routine used for calibration equals statsmodels."""
+"""The batch OLS + Newey-West routine used for calibration equals statsmodels."""
 from __future__ import annotations
 
 import sys
@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 import statsmodels.api as sm
 
-ANA = Path(__file__).resolve().parents[2] / "papers/p18_productivity_since_chatgpt/analysis"
+ANA = Path(__file__).resolve().parents[2] / "productivity_since_chatgpt/analysis"
 sys.path.insert(0, str(ANA))
 pc = pytest.importorskip("prod_calibrated")
 

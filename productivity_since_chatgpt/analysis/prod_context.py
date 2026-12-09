@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from ailabor.utils import io
+from productivity.utils import io
 
 import prod_analysis as pa
 

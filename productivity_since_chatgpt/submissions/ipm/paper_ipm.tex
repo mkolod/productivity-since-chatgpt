@@ -1,8 +1,8 @@
-% P18, International Productivity Monitor version (base for the author's own rewrite).
+% International Productivity Monitor version (base for the author's own rewrite).
 % Built from v8.4 (../../paper/paper.tex): policy-reader framing, IPM conventions (numbered sections,
 % author-year references with the year in parentheses, author note at the end), technical history cut.
 % All numbers come from ../../paper/numbers.tex and ../../paper/tab_*.tex (shared; nothing duplicated).
-% Render: ~/.local/bin/tectonic -k paper_ipm.tex ; blinded copy: paper_ipm_blind.tex
+% Render: tectonic -k paper_ipm.tex ; blinded copy: paper_ipm_blind.tex
 % v8.4: the stationarity pretests (ADF/KPSS paragraph) moved from Methods to an appendix subsection; no numbers changed.
 \documentclass[11pt]{article}
 \usepackage[margin=2.4cm]{geometry}
@@ -30,7 +30,7 @@
 \makeatletter\newcommand{\tabin}[1]{\@@input ../../paper/#1 }\makeatother
 \graphicspath{{../../analysis/figures/}}
 
-\title{US Productivity since ChatGPT: Back to the Postwar Pace, Too Early to See AI}
+\title{US Productivity since ChatGPT: Back to the Postwar Pace}
 \ifnum\blindcopy=1
 \author{[Author withheld for review]}
 \else
@@ -903,7 +903,7 @@ All data are public: BLS Productivity and Costs, the quarterly TFP series of \ci
 St.\ Louis Fed Real-Time Population Survey tracker, the Census BTOS and BLS industry productivity data.
 \ifnum\blindcopy=1 The code, which reproduces every number, table and figure, will be made available
 on publication (repository withheld for review).\else The code, which reproduces every number, table and
-figure, is at \url{https://github.com/mkolod/ai-labor-program}, \texttt{papers/p18\_productivity\_since\_chatgpt/}.\fi
+figure, is at \url{https://github.com/mkolod/productivity-since-chatgpt}, \texttt{productivity\_since\_chatgpt/}.\fi
 
 \section*{AI use declaration}
 During the preparation of this work the author used Claude (Anthropic) to write analysis code, run
@@ -913,7 +913,7 @@ responsibility for the content of the paper. No other generative AI tool was use
 
 \ifnum\blindcopy=1\else
 \section*{Author note}
-Marek Kolodziej. Correspondence through the repository, \url{https://github.com/mkolod/ai-labor-program}.
+Marek Kolodziej. Correspondence through the repository, \url{https://github.com/mkolod/productivity-since-chatgpt}.
 \fi
 
 \bibliographystyle{apalike}

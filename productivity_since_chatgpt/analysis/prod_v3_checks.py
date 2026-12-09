@@ -1,5 +1,5 @@
 """POST-HOC (draft v3, after the second-round reviews of draft v2, 2026-12-05; triage
-docs/notes/p18_v2_critique_triage.md, items N1-N6, N14, N16; author decisions D7-D10). Nothing here
+an internal review note (not shipped), items N1-N6, N14, N16; author decisions D7-D10). Nothing here
 was in the analysis plan; every result is written out and reported, whichever way it comes out.
 
 1. Leverage of 2022Q4 in the slope test without 2023 (N16, D8). The v2 design dummies only the four
@@ -18,9 +18,9 @@ was in the analysis plan; every result is written out and reported, whichever wa
    sampling interval of the launch-to-wave rate, the survey rate as a ratio of the measured shift
    under three baselines, the last-week-user ratio, and mean-shift power at the survey's sizes.
 
-Run (spark-5856, author-approved cores only):
-  cd papers/p18_productivity_since_chatgpt/analysis && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
-    PYTHONPATH=../../../src:. taskset -c 0,2,3,4,10 ~/ai-labor-program/.venv/bin/python prod_v3_checks.py
+Run (single-threaded):
+  cd productivity_since_chatgpt/analysis && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+    PYTHONPATH=../../src:. <repo>/.venv/bin/python prod_v3_checks.py
 Writes output/v3_leverage.csv, v3_leverage_power.csv, v3_wild_weighted.csv, v3_survey_timing.csv,
 v3_checks.json.
 """
@@ -200,8 +200,12 @@ def survey():
 
 
 def main():
-    T, J = survey()
-    T.to_csv(pa.OUT / "v3_survey_timing.csv", index=False)
+    if (pa.OUT / "rps_aggregate.csv").exists():
+        T, J = survey()
+        T.to_csv(pa.OUT / "v3_survey_timing.csv", index=False)
+    else:  # RPS tracker files withheld (WITHHELD.json): keep the stored survey outputs
+        print("rps_aggregate.csv absent (withheld, see WITHHELD.json): survey step skipped, stored outputs kept")
+        T, J = pd.read_csv(pa.OUT / "v3_survey_timing.csv"), json.load(open(pa.OUT / "v3_checks.json"))
     WB = wild_weighted()
     WB.to_csv(pa.OUT / "v3_wild_weighted.csv", index=False)
     L, PW = leverage()

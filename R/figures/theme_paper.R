@@ -1,10 +1,10 @@
-# Program-wide figure house style (docs/figure_style.md, author decision 2026-10-27).
+# Figure house style (the house figure style, author decision 2026-10-27).
 # Every figure in every paper is drawn here, in ggplot2 4.x; Python analyses write tidy files
 # (CSV/Parquet of estimates, quantiles, draws) and an R figure script reads them and calls these
 # helpers. Use:
-#   source("R/figures/theme_ailabor.R")
-#   build <- function(mode) ggplot(...) + ail_bands(..., mode = mode) + theme_ailabor(mode)
-#   ail_save(build, "p1_fan", "papers/p1/figures")
+#   source("R/figures/theme_paper.R")
+#   build <- function(mode) ggplot(...) + ail_bands(..., mode = mode) + theme_paper(mode)
+#   ail_save(build, "fig_fan", "figures")
 # A figure is a *builder*, a function of mode ("light" or "dark"), because band shades, the
 # recession and margin greys and the categorical "black" are pre-mixed against the paper colour
 # of each mode (no alpha anywhere in the house layers).
@@ -13,7 +13,7 @@ suppressPackageStartupMessages({
   library(jsonlite)
 })
 
-AIL_FONT <- "Source Sans 3"           # SIL OFL 1.1, user-level install, docs/uninstall.md
+AIL_FONT <- "Source Sans 3"           # SIL OFL 1.1, user-level install, README.md, Fonts
 AIL_FALLBACK_FONT <- "Liberation Sans"
 AIL_MIN_TEXT_PT <- 8                  # smallest text at final (print) size
 AIL_WIDTH_IN <- 6.5                   # default final width (one text column of a paper)
@@ -56,7 +56,7 @@ AIL_NBER_RECESSIONS <- data.frame(
 ail_font <- function() {
   fams <- tryCatch(systemfonts::system_fonts()$family, error = function(e) character())
   if (AIL_FONT %in% fams) return(AIL_FONT)
-  warning("Source Sans 3 not installed (see docs/uninstall.md); falling back to ",
+  warning("Source Sans 3 not installed (see README.md, Fonts); falling back to ",
           AIL_FALLBACK_FONT, call. = FALSE)
   AIL_FALLBACK_FONT
 }
@@ -114,7 +114,7 @@ format_level <- function(x) as.character(as.numeric(x))
 # Line width in pt -> ggplot2 linewidth units (lwd 1 = 1/96 in; linewidth 1 = .pt lwd).
 ail_lw <- function(pt) pt * 96 / 72.27 / ggplot2::.pt
 
-theme_ailabor <- function(mode = "light", base_size = 9, base_family = ail_font()) {
+theme_paper <- function(mode = "light", base_size = 9, base_family = ail_font()) {
   m <- ail_mode(mode)
   grid_col <- ail_mix(m$ink, m$paper, 0.12)
   small <- ggplot2::rel(AIL_MIN_TEXT_PT / base_size)
@@ -301,7 +301,7 @@ ail_write_png <- function(p, path, width, height, px, mode) {
 
 # Write <name>.pdf (cairo_pdf, embedded font), <name>-light.png, <name>-dark.png and
 # <name>.json (which path the vector/raster rule took and why) into `dir`.
-# Rule (docs/figure_style.md): vector by default; hybrid (rasterise only the dense layer(s) at
+# Rule (the house figure style): vector by default; hybrid (rasterise only the dense layer(s) at
 # raster_dpi, text and axes stay vector) if one layer has > max_marks marks, or the vector PDF
 # exceeds max_pdf_bytes, or poppler renders it at 150 dpi in more than max_render_s seconds.
 ail_save <- function(build, name, dir, width = AIL_WIDTH_IN, height = AIL_HEIGHT_IN,

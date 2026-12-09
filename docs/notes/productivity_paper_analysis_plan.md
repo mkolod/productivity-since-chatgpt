@@ -9,7 +9,7 @@ seeing their own results. Deviations from this plan will be logged in
 
 ## 0. What was already seen (not re-decided here)
 
-Data: BLS PRS85006093 (nonfarm business output per hour, `data/raw/bls_productivity_p7v8/2026-11-29/pr.data.1.AllData`)
+Data: BLS PRS85006093 (nonfarm business output per hour, `data/raw/bls_productivity/2026-11-29/pr.data.1.AllData`)
 and Fernald's quarterly TFP file (vintage produced 2026-11-06, through 2026Q3;
 `data/raw/sffed_tfp/2026-11-12/quarterly_tfp.xlsx`). Growth g<sub>t</sub> = 400·Δln(level), % per year (annual rate).
 
@@ -18,10 +18,10 @@ one dummy per quarter 2020Q2–2021Q4 (pandemic); sample 2005Q1 to the last quar
 with 4 lags. Seen results: output per hour +1.37 pp/yr [90%: 0.70, 2.04]; TFP +1.17 [0.50, 1.83];
 Bonferroni over 8 break dates 2022Q4–2024Q3, p = 0.006 and 0.015; against 1947–2004 the shift is
 small and imprecise, and post-2022Q4 growth is below the 1995–2004 rates; growth rates are I(0)
-(ADF/KPSS), log levels I(1). Scripts: `tools/figures/us_productivity_*.py` (exploratory, brought into
+(ADF/KPSS), log levels I(1). Scripts: earlier exploratory scripts (not shipped) (exploratory, brought into
 this branch unchanged).
 
-Reporting rules (program standards): changes in pp/yr with the base level stated; estimates with
+Reporting rules: changes in pp/yr with the base level stated; estimates with
 90% intervals and continuous p-values (raw, and adjusted where a family is named); no
 "significant/insignificant" verdicts. Pre-set margins of economic interest (Δ, marked on figures):
 **Δ<sub>agg</sub> = 0.5 pp/yr** for aggregate growth shifts (about one third of 2005–2019 output-per-hour
@@ -97,20 +97,20 @@ base year, so post years are 2023…E. Baselines: 2014→2019 ("2015–2019") an
 Outcome Y1<sub>i</sub> = post − 2015–19 baseline; Y2<sub>i</sub> = post − 2005–19 baseline.
 Placebo outcome P<sub>i</sub> = (2014→2019) − (2004→2014).
 
-**Exposure** (occupation level, from data already in the repo; Paper 3/Paper 4 pipeline):
-- E1 (primary): Eloundou et al. human-rated β (`eloundou_human_beta`, P3's OCC2010 file).
-- E2: Anthropic Economic Index observed exposure (`data/raw/aei_p7v8/.../labor_market_impacts_job_exposure.csv`,
-  SOC 2018 detailed → OCC2010 with P4's `soc_to_occ2010`, unweighted mean over SOC codes).
+**Exposure** (occupation level, from data already in the repo; earlier exposure pipeline):
+- E1 (primary): Eloundou et al. human-rated β (`eloundou_human_beta`, the earlier study's OCC2010 file).
+- E2: Anthropic Economic Index observed exposure (`data/raw/aei/.../labor_market_impacts_job_exposure.csv`,
+  SOC 2018 detailed → OCC2010 with the earlier study's `soc_to_occ2010`, unweighted mean over SOC codes).
 - E3: Felten–Raj–Seamans AIOE (`aioe`). E4: Webb AI patent exposure (`webb_pct_ai`; licence: cite
   Webb 2019, never upload raw scores; only derived industry coefficients are committed).
 - E5: Eloundou GPT-4-rated β (`eloundou_gpt4_beta`).
-Each standardized across occupations with OEWS May 2021 weights (P4's `exposure_occ`).
+Each standardized across occupations with OEWS May 2021 weights (the earlier study's `exposure_occ`).
 
 **Industry mapping.** OEWS May 2019 national 4-digit industry staffing
-(`data/raw/p4_oews_2019_ind/.../oesm19in4.zip`, already in the repo) with P4's `oews_staffing`
+(`data/raw/oews_2019_ind/.../oesm19in4.zip`, already in the repo) with the earlier study's `oews_staffing`
 (bridged 2017/2022 NAICS units, broad-group fallback for hybrid SOC codes): E<sub>u</sub> =
 Σ<sub>o</sub> s<sub>uo</sub> e<sub>o</sub>. An ip industry is matched when its NAICS code is a 4-digit code (or a
-list of 4-digit codes) that falls in a P4 unit; an ip industry spanning several units takes their
+list of 4-digit codes) that falls in a an earlier study unit; an ip industry spanning several units takes their
 employment-weighted mean; several ip industries in one unit each take the unit's exposure. 3-, 5- and
 6-digit ip industries are not used (no double counting). Coverage (industries, 2019 employment
 share) is reported.
@@ -149,7 +149,7 @@ fixed assets by type (detailed). They are named in the results note as possible 
 
 ## Figures (presentation only)
 
-Program house style where available (R ggplot via `ail_save`); otherwise a logged deviation.
+House style where available (R ggplot via `ail_save`); otherwise a logged deviation.
 F1 growth-accounting shifts with 90% intervals and the Δ<sub>agg</sub> margin; F2 B2 distribution with
 current and 1995 matching values; F3 industry scatter (E1) with WLS fit and 90% band, and a
 coefficient plot over E1–E5 × C1–C3 + placebo with Δ<sub>ind</sub>; F4 D1/D2 context.
@@ -164,14 +164,14 @@ specification search.
 ## Amendment 1 (2026-12-05, before any new result was computed)
 
 Logged after the plan commit and before any estimate of sections A–E. Sources: an author note on
-break interactions, and the prior-art notes `docs/notes/productivity_prior_art_2026-12-05.md`
+break interactions, and the prior-art notes an internal review note (not shipped)
 (sections 1–3). Still exploratory throughout.
 
 **1a. Data deviation (C).** The approved scripted pull of the BLS ip database returned HTTP 403
-(index and `ip.txt`, program User-Agent with a contact email, 2026-12-05). Per the rule, no other
+(index and `ip.txt`, project User-Agent with a contact email, 2026-12-05). Per the rule, no other
 route was tried. The repo already holds the same BLS data as the author's manual browser download
-`data/raw/manual/p7/labor-productivity-detailed-industries.xlsx` (BLS "Annual labor productivity
-and costs: detailed industries", released 2026-09-24; provenance line `p7_bls_productivity`,
+`data/raw/manual/labor-productivity-detailed-industries.xlsx` (BLS "Annual labor productivity
+and costs: detailed industries", released 2026-09-24; provenance line `bls_productivity_detailed`,
 sha256 9c121392…). Section C uses its MachineReadable sheet (Basis "All workers", Measure "Labor
 productivity" index, and "Hours worked" for weights and the pandemic shock). Nothing else changes in C.
 
@@ -215,7 +215,7 @@ WHOLE sample (2005Q1–T), no X × post terms; the question is whether X absorbs
 read from b with and without X (both reported, with intervals). Dependent series: BLS output per
 hour and dtfp. X candidates from the repo: (i) Fernald's utilization dutil<sub>t</sub>; (ii) the
 four-quarter change in the unemployment rate (Fernald & Li 2022), unemployment rate = 1 − CE16OV/CLF16OV
-from `fred_p16_us` (quarterly means of monthly values; if not through T, `alfred_p12_unrate`, latest
+from `fred_us` (quarterly means of monthly values; if not through T, `alfred_unrate`, latest
 vintage); (iii) capital deepening CD<sub>t</sub> (for output per hour only). Each alone, then (i)+(ii) jointly.
 No other X. D stays descriptive.
 

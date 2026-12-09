@@ -1,10 +1,9 @@
-# Codes, windows, pins and settings referenced by preregistration/p4_missing_juniors.md. Frozen with
-# the tag prereg-p4-v1 (section 0.1 step 5); read by ailabor.analysis.p4_load, p4_layout,
-# p4_analysis and p4_run. Items marked [D#] are pre-freeze implementation choices listed for the
-# author in the freeze PR and in docs/decisions.md (2026-11-05); the values below are the
-# recommended ones. `pending` must be empty before the tag (p4_analysis.config_complete).
-tag: prereg-p4-v1
-preregistration: preregistration/p4_missing_juniors.md
+# Codes, windows, pins and settings referenced by the earlier study's preregistration (not shipped). Frozen with
+# the tag exposure-config-v1 (section 0.1 step 5); read by productivity.analysis.exposure_load, earlier-study code (not shipped). Items marked [D#] are pre-freeze implementation choices listed for the
+# author in the freeze PR and in the originating study's decision log (2026-11-05; not shipped); the values below are the
+# recommended ones. `pending` must be empty before the tag (earlier-study code (not shipped)).
+tag: exposure-config-v1
+preregistration: the earlier study's preregistration (not shipped)
 
 pins:                              # section 0.1 step 5: the data definition
   qwi_release: R2026Q3             # [D1] R2026Q4 had 20 of 51 states at the pull (2026-11-05)
@@ -13,31 +12,31 @@ pins:                              # section 0.1 step 5: the data definition
   acs_years: [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024]
   acs_2021_2022: robustness 7 only (pre window including 2021-2022)
   acs_2025: not released at the pull (HTTP 404, 2026-11-05); joins the first look (section 15)
-  cps_last_month: "2026-09"        # IPUMS extract 3 (Paper 3b's pull), 140 months from 2015-01
+  cps_last_month: "2026-09"        # IPUMS extract 3 (an earlier study's pull), 140 months from 2015-01
   cps_missing_months: ["2025-10"]
   oews_staffing: May 2019 national industry-specific, NAICS 4-digit (oesm19in4.zip)
   exposure_commit: 0471612
 
 raw_sources:                       # every raw pull the run reads (runner checks provenance sha256)
-  - p4_qwi
-  - p4_qwi_firm
-  - p4_j2j
-  - p4_lehd_schema
-  - p4_acs_pums
-  - p4_oews_2019_ind
-  - p4_naics
-  - p4_fred
+  - qwi
+  - qwi_firm
+  - j2j
+  - lehd_schema
+  - acs_pums
+  - oews_2019_ind
+  - naics_concordance
+  - fred_h15
   - fred_dgs2
   - fred_cpi
   - dingel_neiman
   - ipums_cps_monthly
-derived_inputs:                    # Paper 3 derived files, sha256 pinned (same files as Paper 3b)
-  data/interim/p3/exposure_occ2010.parquet: 8c42a5408d38d330b00dee4642ad3a905f2418267367affef71ae6e8e9faf6f5
-  data/interim/p3/census2010_to_occ2010.parquet: 1452332fe855fcc024455b76b0d79306f4f3b50c94e3aa8c491c098976703c36
-  data/interim/p3/census2018_to_occ2010.parquet: 153c682cca92946f51b2e1e63e0120ea1d9e903b308a71940e16eac2353dd435
-  data/interim/p3/census2018_soc_patterns.parquet: a6e2069d20a2abe304099298332a04569a056cefa26e26108c9a3111c40f722a
-  data/interim/p3/census2010_soc_patterns.parquet: 82e6ed3accd1448143be0f3f6db69fb1fa99db3b40ce8e39fa28382f14715c2f
-  data/interim/p3/cps_occ_to_occ2010.parquet: 59f313e24a829f0a7afd4a861df6708634bb2a3cf272429c47e662a05d1a1f1d
+derived_inputs:                    # earlier-study derived files, sha256 pinned (same files as an earlier study)
+  data/interim/derived/exposure_occ2010.parquet: 8c42a5408d38d330b00dee4642ad3a905f2418267367affef71ae6e8e9faf6f5
+  data/interim/derived/census2010_to_occ2010.parquet: 1452332fe855fcc024455b76b0d79306f4f3b50c94e3aa8c491c098976703c36
+  data/interim/derived/census2018_to_occ2010.parquet: 153c682cca92946f51b2e1e63e0120ea1d9e903b308a71940e16eac2353dd435
+  data/interim/derived/census2018_soc_patterns.parquet: a6e2069d20a2abe304099298332a04569a056cefa26e26108c9a3111c40f722a
+  data/interim/derived/census2010_soc_patterns.parquet: 82e6ed3accd1448143be0f3f6db69fb1fa99db3b40ce8e39fa28382f14715c2f
+  data/interim/derived/cps_occ_to_occ2010.parquet: 59f313e24a829f0a7afd4a861df6708634bb2a3cf272429c47e662a05d1a1f1d
 
 states: [ak, al, ar, az, ca, co, ct, dc, de, fl, ga, hi, ia, id, il, in, ks, ky, la, ma, md, me,
          mi, mn, mo, ms, mt, nc, nd, ne, nh, nj, nm, nv, ny, oh, ok, or, pa, ri, sc, sd, tn, tx,
@@ -87,7 +86,7 @@ j2j:
   ownercode: A00                   # the J2J sector files (oslp) carry A00 only (layout); not filtered
   ind_level: S
 
-naics_bridge:                      # [D4] section 3.2 / Paper 2 Q12
+naics_bridge:                      # [D4] section 3.2 / an earlier study Q12
   method: connected components of the Census 2017<->2022 6-digit concordance, projected to
     4-digit codes; every QWI and OEWS 4-digit code of one component forms one unit
   oews_aggregates: OEWS 4-digit codes ending in 0 that combine NAICS 4-digit industries are
@@ -147,10 +146,10 @@ run:
   cpu_set: [9, 15, 16, 17, 18, 19]
   mem_min_gb: 40
 
-decided:                           # author decisions 2026-11-05 (docs/decisions.md), coded in p4_analysis
-  h1_h2_test_of_record: wild_score_inverted   # P4-a: restricted wild score bootstrap p (Webb, B_wild,
+decided:                           # author decisions 2026-11-05 (originating study's decision log, not shipped), coded in earlier-study code (not shipped)
+  h1_h2_test_of_record: wild_score_inverted   # family A: restricted wild score bootstrap p (Webb, B_wild,
                                               # clusters = units), 90/95% intervals inverting it;
                                               # coverage checked 2026-11-07 (design.md section 10)
-  s1_qwi_status: descriptive                  # P4-b: no label, outside the secondary family
+  s1_qwi_status: descriptive                  # family B: no label, outside the secondary family
 
 pending: {}                        # open author decisions; the runner refuses while any is here

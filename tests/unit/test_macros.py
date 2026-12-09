@@ -1,4 +1,4 @@
-"""Paper 18: the numbers in the paper are generated from the analysis outputs (make_macros.py)."""
+"""The numbers in the paper are generated from the analysis outputs (make_macros.py)."""
 from __future__ import annotations
 
 import json
@@ -10,8 +10,8 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-ANA = ROOT / "papers/p18_productivity_since_chatgpt/analysis"
-PAPER = ROOT / "papers/p18_productivity_since_chatgpt/paper"
+ANA = ROOT / "productivity_since_chatgpt/analysis"
+PAPER = ROOT / "productivity_since_chatgpt/paper"
 sys.path.insert(0, str(ANA))
 mm = pytest.importorskip("make_macros")
 
@@ -106,6 +106,11 @@ def test_no_occupation_table_reproduced():
 def test_illustrative_example_uses_one_wave(files):
     """v6 (author decision D3): the tracker's own computer & math savings and adoption, same wave; no
     cross-wave product and no conversion to output."""
+    txt = (PAPER / "paper.tex").read_text()
+    assert "rps-cm-ill" not in txt and "bbd-peruser" not in txt
+    assert "most affected" not in txt
+    if not (ANA / "output/rps_occupation.csv").exists():
+        pytest.skip("RPS tracker file withheld (WITHHELD.json)")
     V = macros(files["numbers.tex"])
     num = lambda s: float(s.replace("−", "-").lstrip("+"))
     RO = pd.read_csv(ANA / "output/rps_occupation.csv").set_index("occupation")
@@ -113,9 +118,6 @@ def test_illustrative_example_uses_one_wave(files):
     assert num(V["rps-cm-s2"]) == pytest.approx(r.saved, abs=0.005)
     assert num(V["rps-cm-se"]) == pytest.approx(r.saved_se, abs=0.005)
     assert V["rps-cm-wave"] == r.wave == "08/26"
-    txt = (PAPER / "paper.tex").read_text()
-    assert "rps-cm-ill" not in txt and "bbd-peruser" not in txt
-    assert "most affected" not in txt
 
 
 def test_v6_filter_same_quarter_averages(files):
@@ -160,7 +162,7 @@ def test_v4_filters_and_explain_table(files):
 
 
 def test_v5_two_model_cyclical_tables(files):
-    """Author specification (2026-12-05, docs/decisions.md): exactly two models, the break model and the
+    """Author specification (2026-12-05, DECISIONS.md): exactly two models, the break model and the
     full model with all cyclical regressors; no one-at-a-time rows, no dropped regressors."""
     V = macros(files["numbers.tex"])
     num = lambda s: float(s.replace("−", "-").lstrip("+"))

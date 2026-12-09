@@ -1,4 +1,4 @@
-# Displaced Worker Supplement coding used by ailabor.build.panels (dws target).
+# Displaced Worker Supplement coding used by productivity.build.panels (dws target).
 # Checked against the 2026-10-24 extract (IPUMS cps extract 1) and the Census technical documentation
 # cpsjanYY.pdf; only special codes and the top tail were inspected, never outcomes by exposure.
 
@@ -15,7 +15,7 @@ special_from:
   EARNWEEK2: 999999.99
 
 # Lost-job weekly earnings are not in the IPUMS Jan 2024 file (every value is 0.00): set to missing
-# here, then filled from the Census public-use file (PRSLWKLY) by ailabor.build.panels.patch_dwweekl.
+# here, then filled from the Census public-use file (PRSLWKLY) by productivity.build.panels.patch_dwweekl.
 unavailable:
   DWWEEKL: [2024]
 

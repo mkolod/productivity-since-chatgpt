@@ -8,8 +8,8 @@ pairing only to document the size of the correction: Table 7 asymptotic interval
 errors, asymptotic and calibrated intervals (fill null, same seeds and draws as prod_v5_joint.py).
 Point estimates are unaffected. About a minute.
 
-Run: cd papers/p18_productivity_since_chatgpt/analysis && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
-  PYTHONPATH=../../../src:. taskset -c 0,2,3,4,10 python prod_v7_hac_fix.py
+Run: cd productivity_since_chatgpt/analysis && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
+  PYTHONPATH=../../src:. python prod_v7_hac_fix.py
 Reads output/E_exogenous_regressors.csv and output/v5_joint_coefs.csv (calendar pairing, v7).
 Writes output/v7_hac_fix.json.
 """

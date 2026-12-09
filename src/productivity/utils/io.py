@@ -21,7 +21,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 PROVENANCE_LOG = ROOT / "data" / "provenance.jsonl"
-USER_AGENT = "ailabor-research/0.1 (+https://github.com/mkolod/ai-labor-program)"
+USER_AGENT = "productivity-research/0.1 (+https://github.com/mkolod/productivity-since-chatgpt)"
 # Connect timeout short enough that a dead IPv6 route falls through to IPv4 quickly.
 TIMEOUT = (10, 300)
 
@@ -129,7 +129,7 @@ def write_parquet(df: pd.DataFrame, path: Path, inputs: list[Path]) -> Path:
             df[col] = df[col].map(lambda v: v if pd.isna(v) else str(v), na_action="ignore")
     table = pa.Table.from_pandas(df, preserve_index=False)
     meta = dict(table.schema.metadata or {})
-    meta[b"ailabor_provenance"] = json.dumps({
+    meta[b"provenance"] = json.dumps({
         "git_commit": git_commit(),
         "created": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
         "inputs": {_rel(p): sha256_file(p) for p in inputs},
@@ -140,4 +140,4 @@ def write_parquet(df: pd.DataFrame, path: Path, inputs: list[Path]) -> Path:
 
 def read_provenance(path: Path) -> dict:
     meta = pq.read_schema(path).metadata or {}
-    return json.loads(meta.get(b"ailabor_provenance", b"{}"))
+    return json.loads(meta.get(b"provenance", meta.get(b"ailabor_provenance", b"{}")))

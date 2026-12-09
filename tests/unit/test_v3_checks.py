@@ -1,4 +1,4 @@
-"""Paper 18 draft v3: the weighted wild cluster bootstrap and the 2022Q4 leverage design."""
+"""The paper draft v3: the weighted wild cluster bootstrap and the 2022Q4 leverage design."""
 from __future__ import annotations
 
 import sys
@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 import statsmodels.api as sm
 
-ANA = Path(__file__).resolve().parents[2] / "papers/p18_productivity_since_chatgpt/analysis"
+ANA = Path(__file__).resolve().parents[2] / "productivity_since_chatgpt/analysis"
 sys.path.insert(0, str(ANA))
 v3 = pytest.importorskip("prod_v3_checks")
 

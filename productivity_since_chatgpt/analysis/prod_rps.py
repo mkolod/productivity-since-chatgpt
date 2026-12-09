@@ -2,12 +2,12 @@
 Real-Time Population Survey (Bick, Blandin and Deming), St. Louis Fed GenAI tracker workbook.
 Descriptive, no estimation. Inputs already in the repo (no download):
   data/raw/stlfed_rps_genai/2026-12-01/genai_tracker_All_Results.xlsx
-  data/raw/fred_p7v3_rps/2026-11-26/RPSGENAITSALL.csv, RPSGENAIASSISTWRKHRSALL.csv (FRED copies; checked equal)
+  data/raw/fred_rps/2026-11-26/RPSGENAITSALL.csv, RPSGENAIASSISTWRKHRSALL.csv (FRED copies; checked equal)
 Conversion: Bick, Blandin and Deming (NBER WP 32966, rev. Feb 2025, section 'The Aggregate
 Productivity Gain from Generative AI'): 1.4% of all work hours saved (Nov 2024) -> 1.1% potential
 aggregate productivity gain, i.e. 1.1 / 1.4 = 0.786 points of productivity per point of hours saved.
 Writes output/rps_aggregate.csv, rps_occupation.csv, rps_summary.json.
-Run: cd papers/p18_productivity_since_chatgpt/analysis && PYTHONPATH=../../../src:. taskset -c 0 python prod_rps.py
+Run: cd productivity_since_chatgpt/analysis && PYTHONPATH=../../src:. python prod_rps.py
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ import pandas as pd
 import prod_analysis as pa
 
 X = pa.RAW / "stlfed_rps_genai/2026-12-01/genai_tracker_All_Results.xlsx"
-FRED = pa.RAW / "fred_p7v3_rps/2026-11-26"
+FRED = pa.RAW / "fred_rps/2026-11-26"
 CONV = 1.1 / 1.4
 WAVE_DATES = {"08/24": "2024-08", "11/24": "2024-11", "02/25": "2025-02", "05/25": "2025-05", "08/25": "2025-08",
               "11/25": "2025-11", "02/26": "2026-02", "05/26": "2026-05", "08/26": "2026-08"}

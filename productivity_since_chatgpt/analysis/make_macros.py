@@ -1,14 +1,15 @@
-"""Paper 18 numbers: every number quoted in paper/paper.tex comes from analysis/output via this file.
+"""The paper numbers: every number quoted in paper/paper.tex comes from analysis/output via this file.
 
 Writes
   paper/numbers.tex   \\V{key} values (an undefined key stops the LaTeX build)
   paper/tab_*.tex     tables built from the same outputs
-Run (no compute): cd papers/p18_productivity_since_chatgpt/analysis && python make_macros.py
-Test: tests/unit/test_p18_macros.py regenerates both and checks them against the outputs.
+Run (no compute): cd productivity_since_chatgpt/analysis && python make_macros.py
+Test: tests/unit/test_macros.py regenerates both and checks them against the outputs.
 """
 from __future__ import annotations
 
 import json
+import re
 import math
 from pathlib import Path
 
@@ -64,6 +65,19 @@ def ordinal(s: str) -> str:
     return f"{n}{suf}"
 
 
+def _rps_csv(name):
+    """RPS tracker files are withheld from the public repository (WITHHELD.json): None when absent."""
+    p = OUT / name
+    return pd.read_csv(p) if p.exists() else None
+
+
+def _stored(keys) -> dict:
+    """Values of keys computed from withheld files, read back from the committed paper/numbers.tex."""
+    txt = (PAPER / "numbers.tex").read_text()
+    return {k: re.search(r"\\csname pv@" + re.escape(k) + r"\\endcsname\{(.*)\}$", txt, re.M).group(1)
+            for k in keys}
+
+
 def load():
     C = pd.read_csv(OUT / "cal_break_slope.csv")
     return dict(
@@ -75,7 +89,7 @@ def load():
         CI=pd.read_csv(OUT / "C_industry_regressions.csv"), CR=pd.read_csv(OUT / "C_robust_regressions.csv"),
         CS=pd.read_csv(OUT / "C_robust_sectors.csv"), CC=json.load(open(OUT / "C_coverage.json")),
         CX=pd.read_csv(OUT / "C_exposure_correlations.csv", index_col=0),
-        RA=pd.read_csv(OUT / "rps_aggregate.csv"), RO=pd.read_csv(OUT / "rps_occupation.csv"),
+        RA=_rps_csv("rps_aggregate.csv"), RO=_rps_csv("rps_occupation.csv"),
         RS=json.load(open(OUT / "rps_summary.json")), FC=pd.read_csv(OUT / "F_forecasts_v2.csv"),
         BT=pd.read_csv(OUT / "D2_btos_ai_use.csv"), META=json.load(open(OUT / "meta.json")),
         B1=pd.read_csv(OUT / "B1_slope_break.csv"), PW1=pd.read_csv(OUT / "power_simulation.csv"),
@@ -254,15 +268,18 @@ def values(D) -> dict[str, str]:
     V["rps-all-ad"] = f(R["all_adoption"], 1); V["rps-all-pu"] = f(R["all_per_user"], 1)
     V["rps-all-s"] = f(R["all_saved"], 1)
     V["rps-pu-med"] = f(R["occ_per_user_median"], 1)
-    RO = D["RO"].set_index("occupation")
-    # v3: one worked example only (author decision, 2026-12-05: no occupation table or figure)
-    V["rps-cm-ad"] = f(RO.loc["Computer & Math", "adoption"], 1); V["rps-cm-s"] = f(RO.loc["Computer & Math", "saved"], 1)
-    # Illustrative example, v6 (author decision D3, 2026-12-05): the tracker's directly measured hours
-    # saved in computer & math occupations (non-users count as zero) and the adoption share, both from
-    # the August 2026 wave, so waves and definitions are not mixed. No conversion to output.
-    V["rps-cm-wave"] = str(RO.loc["Computer & Math", "wave"])
-    V["rps-cm-se"] = f(RO.loc["Computer & Math", "saved_se"], 2)
-    V["rps-cm-s2"] = f(RO.loc["Computer & Math", "saved"], 2)
+    if D["RO"] is not None:
+        RO = D["RO"].set_index("occupation")
+        # v3: one worked example only (author decision, 2026-12-05: no occupation table or figure)
+        V["rps-cm-ad"] = f(RO.loc["Computer & Math", "adoption"], 1); V["rps-cm-s"] = f(RO.loc["Computer & Math", "saved"], 1)
+        # Illustrative example, v6 (author decision D3, 2026-12-05): the tracker's directly measured hours
+        # saved in computer & math occupations (non-users count as zero) and the adoption share, both from
+        # the August 2026 wave, so waves and definitions are not mixed. No conversion to output.
+        V["rps-cm-wave"] = str(RO.loc["Computer & Math", "wave"])
+        V["rps-cm-se"] = f(RO.loc["Computer & Math", "saved_se"], 2)
+        V["rps-cm-s2"] = f(RO.loc["Computer & Math", "saved"], 2)
+    else:  # withheld tracker file: values as last generated
+        V.update(_stored(['rps-cm-ad', 'rps-cm-s', 'rps-cm-wave', 'rps-cm-se', 'rps-cm-s2']))
     V["oecd-lp-lo"] = f(OECD_LP[0], 1); V["oecd-lp-hi"] = f(OECD_LP[1], 1)
     # ---- forecasts and BTOS
     FC = D["FC"].set_index("forecast")
@@ -339,8 +356,11 @@ def values_v3(D) -> dict[str, str]:
     V["tim-b-first"] = f(K3["timing_first_bls"]); V["tim-b-last"] = f(K3["timing_last_bls"])
     V["tim-b-max"] = f(K3["timing_max_bls"])
     V["rps-s0825"] = f(K3["saved_0825"]); V["rps-s0525"] = f(K3["saved_0525"]); V["rps-s1125"] = f(K3["saved_1125"])
-    RA = D["RA"].set_index("wave")
-    V["rps-se-ratio"] = f(D["RS"]["saved_0826_se"] / RA.loc[["11/24", "02/25", "05/25", "08/25", "11/25", "02/26", "05/26"], "saved_se"].mean(), 1)
+    if D["RA"] is not None:
+        RA = D["RA"].set_index("wave")
+        V["rps-se-ratio"] = f(D["RS"]["saved_0826_se"] / RA.loc[["11/24", "02/25", "05/25", "08/25", "11/25", "02/26", "05/26"], "saved_se"].mean(), 1)
+    else:  # withheld tracker file: values as last generated
+        V.update(_stored(['rps-se-ratio']))
     V["rps-se-early-lo"] = f(K3["se_earlier_min"]); V["rps-se-early-hi"] = f(K3["se_earlier_max"])
     # trend filters (prod_filters.py), v4 figure
     for tag, k in [("LP", "bls_lp"), ("TFP", "dtfp")]:

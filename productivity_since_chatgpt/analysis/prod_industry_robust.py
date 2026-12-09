@@ -10,7 +10,7 @@ regressions, primary exposure measure (E1, Eloundou human-rated) unless stated, 
 - sector shares of 2019 hours and of exposure variation (between-sector share of the weighted variance);
 - the industry list: 160 in the file, 151 analysed, the 9 without 2025 data named.
 Writes output/C_robust_regressions.csv, C_robust_sectors.csv, C_robust_dropped.csv.
-Run: cd papers/p18_productivity_since_chatgpt/analysis && PYTHONPATH=../../../src:. taskset -c 0 python prod_industry_robust.py
+Run: cd productivity_since_chatgpt/analysis && PYTHONPATH=../../src:. python prod_industry_robust.py
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ Z = "E1_eloundou_human_z"
 def build():
     U, _ = pi.exposure_units()
     lp, hrs, names = pi.industry_panel()
-    units = {n: pi.p4.unit_of(n, "17") for n in lp.index}
+    units = {n: pi.exl.unit_of(n, "17") for n in lp.index}
     matched = [n for n, u in units.items() if u is not None and u in U.index]
     E = max(y for y in lp.columns if lp.loc[matched, y].notna().mean() >= 0.8)
     df = pd.DataFrame(index=matched)

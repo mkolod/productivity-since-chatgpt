@@ -6,7 +6,7 @@ now shifts on calendar dates (calendar_d4). This script recomputes the old (posi
 document the size of the correction: the 2026Q1-Q3 values and the joint-model break coefficients
 (point estimates, Newey-West(4)) under the old and the corrected series. Deterministic, seconds.
 
-Run: cd papers/p18_productivity_since_chatgpt/analysis && PYTHONPATH=../../../src:. taskset -c 0 python prod_v6_du4_fix.py
+Run: cd productivity_since_chatgpt/analysis && PYTHONPATH=../../src:. python prod_v6_du4_fix.py
 Writes output/v6_du4_fix.json.
 """
 from __future__ import annotations
@@ -21,7 +21,7 @@ import prod_v5_joint as pj
 
 def positional_d4() -> pd.Series:
     """The v1-v5 construction, kept only to measure the bug."""
-    d = pa.RAW / "fred_p16_us/2026-11-26"
+    d = pa.RAW / "fred_us/2026-11-26"
     ce = pd.read_csv(d / "CE16OV.csv", parse_dates=["observation_date"]).set_index("observation_date").iloc[:, 0]
     lf = pd.read_csv(d / "CLF16OV.csv", parse_dates=["observation_date"]).set_index("observation_date").iloc[:, 0]
     u = 100 * (1 - ce / lf)
