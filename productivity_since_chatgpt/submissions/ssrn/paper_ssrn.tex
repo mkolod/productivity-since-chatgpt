@@ -1,5 +1,5 @@
-% SSRN preprint: version 8.4 with an SSRN title page (JEL codes, keywords), a Methods paragraph on
-% AI tools and an AI use declaration. Body otherwise identical to ../../paper/paper.tex (v8.4).
+% SSRN preprint: version 8.4 with an SSRN title page (JEL codes, keywords), the AI disclosure
+% in the title footnote. Body otherwise identical to ../../paper/paper.tex (v8.4).
 % v8.4: the stationarity pretests (ADF/KPSS text and table) moved from Methods to an appendix subsection; no numbers changed.
 % All numbers come from ../../paper/numbers.tex and ../../paper/tab_*.tex (shared; nothing duplicated).
 % Render (from this directory): tectonic -k paper_ssrn.tex
@@ -34,8 +34,7 @@
 \texttt{productivity\_since\_chatgpt/}. This is an exploratory analysis. The 2022Q4
 break test and the comparisons with 1947--2004 and 1995--2004 were seen before the analysis plan
 for everything else was written, and the calibrated inference, the robustness checks and the survey
-cross-check were added after two rounds of external reviews (Section~\ref{sec:disclose}). Use of AI tools: see Section~\ref{sec:methods} and the AI use declaration before the
-references.}}
+cross-check were added after two rounds of external reviews (Section~\ref{sec:disclose}). AI disclosure: the author used an AI assistant (Claude, Anthropic) for coding and drafting and reviewed all content, for which the author is responsible.}}
 \date{Version 8.4, 7 December 2026}
 
 \begin{document}
@@ -218,10 +217,6 @@ and 2026Q1 are two lags apart (drafts v1--v6.1 paired the retained rows; Section
 The model is written out in full in \eqref{eq:cycbreak}--\eqref{eq:cyctfp} in the appendix. Utilization and capital deepening are
 parts of the accounting identities and all three are endogenous, so a smaller shift after adding
 them describes co-movement, not a causal attribution.
-
-\paragraph{Use of AI tools.} Claude (Anthropic), an AI assistant, wrote the analysis code, ran the
-analyses and drafted the text under the author's direction. The author designed the study, made all
-analytical decisions, and verified the code, results and text.
 
 \section{Has growth shifted?}\label{sec:shift}
 
@@ -947,12 +942,6 @@ data-dependent rule; KPSS $p$-values are interpolated from the published table a
 \end{table}
 
 \FloatBarrier
-\section*{AI use declaration}
-During the preparation of this work the author used Claude (Anthropic) to write analysis code, run
-analyses and draft the text under the author's direction. The author designed the study, made all
-analytical decisions, reviewed, verified and edited the content as needed, and takes full
-responsibility for the content of the paper. No other generative AI tool was used.
-
 \bibliographystyle{plainnat}
 \bibliography{../../paper/references}
 \end{document}

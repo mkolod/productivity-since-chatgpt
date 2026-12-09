@@ -131,6 +131,5 @@ documentation. Third-party data keep their own terms (table above).
 
 ## AI assistance
 
-As the paper states, the author used an AI assistant (Claude, Anthropic) for coding and drafting and reviewed all
-content; commits written with it carry a `Co-Authored-By: Claude` line. The second plain-language version also
+AI disclosure: the author used an AI assistant (Claude, Anthropic) for coding and drafting and reviewed all content, for which the author is responsible. Commits written with it carry a `Co-Authored-By: Claude` line. The second plain-language version also
 draws on an external draft written with ChatGPT, as that version and its commit messages state.
