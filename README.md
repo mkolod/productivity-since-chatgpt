@@ -10,8 +10,9 @@ so the recent pace is ordinary by postwar standards. With 16 quarters of data, t
 about 2.1 points a year, so they cannot yet separate an AI contribution of the size forecasters expect (a few
 tenths of a point a year) from none. This is an exploratory analysis.
 
-- Paper (SSRN): `https://ssrn.com/abstract=XXXXXXX` *(placeholder)*
-- Archive (Zenodo): `https://doi.org/10.5281/zenodo.XXXXXXX` *(placeholder)*
+- Paper (SSRN): https://ssrn.com/abstract=7802720 (DOI 10.2139/ssrn.7802720)
+- Archive (Zenodo): https://doi.org/10.5281/zenodo.24992793 (version 8.4; all versions: https://doi.org/10.5281/zenodo.24992792)
+- Companion paper: *Does AI Use Explain the US Productivity Pickup?*, code at https://github.com/mkolod/ai-use-and-productivity
 
 ## How to cite
 
@@ -20,7 +21,9 @@ tenths of a point a year) from none. This is an exploratory analysis.
   author = {Kolodziej, Marek},
   title  = {{US} Productivity since {ChatGPT}: Back to the Postwar Pace},
   year   = {2026},
-  note   = {SSRN working paper (link forthcoming). Code and data: https://github.com/mkolod/productivity-since-chatgpt}
+  note   = {SSRN working paper 7802720. Code and data: https://doi.org/10.5281/zenodo.24992793},
+  doi    = {10.2139/ssrn.7802720},
+  url    = {https://ssrn.com/abstract=7802720}
 }
 ```
 

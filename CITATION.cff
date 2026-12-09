@@ -9,7 +9,7 @@ version: "8.4"
 date-released: 2026-12-08
 license: [MIT, CC-BY-4.0]
 repository-code: "https://github.com/mkolod/productivity-since-chatgpt"
-# doi: 10.5281/zenodo.XXXXXXX   (placeholder, added after the Zenodo release)
+doi: 10.5281/zenodo.24992792
 preferred-citation:
   type: article
   title: "US Productivity since ChatGPT: Back to the Postwar Pace"
@@ -17,4 +17,6 @@ preferred-citation:
     - family-names: Kolodziej
       given-names: Marek
   year: 2026
-  notes: "SSRN working paper; link forthcoming"
+  journal: "SSRN Working Paper"
+  doi: 10.2139/ssrn.7802720
+  url: "https://ssrn.com/abstract=7802720"

@@ -1,0 +1,25 @@
+{
+  "title": "US Productivity since ChatGPT: Back to the Postwar Pace (replication package)",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Kolodziej, Marek",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "license": "MIT",
+  "related_identifiers": [
+    {
+      "identifier": "10.2139/ssrn.7802720",
+      "relation": "isSupplementTo",
+      "scheme": "doi",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "https://github.com/mkolod/ai-use-and-productivity",
+      "relation": "isRelatedTo",
+      "scheme": "url"
+    }
+  ],
+  "description": "Replication package for Kolodziej (2026), 'US Productivity since ChatGPT: Back to the Postwar Pace', SSRN working paper 7802720. Code under MIT; paper text, figures and documentation under CC BY 4.0 (see LICENSE)."
+}
