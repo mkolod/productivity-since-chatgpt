@@ -1,0 +1,25 @@
+{
+ "E_year":2025,
+ "n_4digit_in_file":160,
+ "n_matched":160,
+ "n_analysis":151,
+ "hours_2019_analysis_bn":98.200646,
+ "w_mean_post":-0.3943495762,
+ "w_mean_b1519":0.7372410536,
+ "w_mean_Y1":-1.1315906299,
+ "sector_counts":{
+  "Manufacturing":80,
+  "Retail trade":27,
+  "Wholesale trade":19,
+  "Mining":5,
+  "Information":5,
+  "Transportation and warehousing":4,
+  "Utilities":3,
+  "Arts, entertainment, and recreation":2,
+  "Accommodation and food services":2,
+  "Other services (except public administration)":2,
+  "Administrative and support and waste management and remediation services":1,
+  "Health care and social assistance":1
+ },
+ "aei_min_coverage":0.7399239266
+}

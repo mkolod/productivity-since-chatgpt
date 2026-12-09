@@ -1,0 +1,155 @@
+# Codes, windows, pins and settings referenced by the earlier study's preregistration (not shipped). Frozen with
+# the tag exposure-config-v1 (section 0.1 step 5); read by productivity.analysis.exposure_load, earlier-study code (not shipped). Items marked [D#] are pre-freeze implementation choices listed for the
+# author in the freeze PR and in the originating study's decision log (2026-11-05; not shipped); the values below are the
+# recommended ones. `pending` must be empty before the tag (earlier-study code (not shipped)).
+tag: exposure-config-v1
+preregistration: the earlier study's preregistration (not shipped)
+
+pins:                              # section 0.1 step 5: the data definition
+  qwi_release: R2026Q3             # [D1] R2026Q4 had 20 of 51 states at the pull (2026-11-05)
+  qwi_schema: V4.14.0
+  j2j_release: R2026Q3
+  acs_years: [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024]
+  acs_2021_2022: robustness 7 only (pre window including 2021-2022)
+  acs_2025: not released at the pull (HTTP 404, 2026-11-05); joins the first look (section 15)
+  cps_last_month: "2026-09"        # IPUMS extract 3 (an earlier study's pull), 140 months from 2015-01
+  cps_missing_months: ["2025-10"]
+  oews_staffing: May 2019 national industry-specific, NAICS 4-digit (oesm19in4.zip)
+  exposure_commit: 0471612
+
+raw_sources:                       # every raw pull the run reads (runner checks provenance sha256)
+  - qwi
+  - qwi_firm
+  - j2j
+  - lehd_schema
+  - acs_pums
+  - oews_2019_ind
+  - naics_concordance
+  - fred_h15
+  - fred_dgs2
+  - fred_cpi
+  - dingel_neiman
+  - ipums_cps_monthly
+derived_inputs:                    # earlier-study derived files, sha256 pinned (same files as an earlier study)
+  data/interim/derived/exposure_occ2010.parquet: 8c42a5408d38d330b00dee4642ad3a905f2418267367affef71ae6e8e9faf6f5
+  data/interim/derived/census2010_to_occ2010.parquet: 1452332fe855fcc024455b76b0d79306f4f3b50c94e3aa8c491c098976703c36
+  data/interim/derived/census2018_to_occ2010.parquet: 153c682cca92946f51b2e1e63e0120ea1d9e903b308a71940e16eac2353dd435
+  data/interim/derived/census2018_soc_patterns.parquet: a6e2069d20a2abe304099298332a04569a056cefa26e26108c9a3111c40f722a
+  data/interim/derived/census2010_soc_patterns.parquet: 82e6ed3accd1448143be0f3f6db69fb1fa99db3b40ce8e39fa28382f14715c2f
+  data/interim/derived/cps_occ_to_occ2010.parquet: 59f313e24a829f0a7afd4a861df6708634bb2a3cf272429c47e662a05d1a1f1d
+
+states: [ak, al, ar, az, ca, co, ct, dc, de, fl, ga, hi, ia, id, il, in, ks, ky, la, ma, md, me,
+         mi, mn, mo, ms, mt, nc, nd, ne, nh, nj, nm, nv, ny, oh, ok, or, pa, ri, sc, sd, tn, tx,
+         ut, va, vt, wa, wi, wv, wy]   # [D2] 50 states and DC; Puerto Rico not used
+
+windows:                           # sections 1.4, 6.1, 6.5, 8
+  qwi_pre: ["2015Q1", "2019Q4"]
+  qwi_post: ["2023Q1", "2025Q4"]   # [D1] the last quarter of R2026Q3 (49 of 51 version files
+                                   # end 2025Q4, one 2025Q3; AK ends 2016Q2, MI 2021Q4)
+  qwi_es_refs: ["2019Q1", "2019Q4"]
+  qwi_rate_window: ["2005Q1", "2019Q4"]
+  qwi_placebo: {pre: ["2010Q1", "2014Q4"], post: ["2015Q1", "2017Q4"]}
+  qwi_post_late: "2023Q3"          # robustness 8
+  qwi_pre_2012: "2012Q1"           # robustness 7a
+  qwi_pre_2022: ["2022Q1", "2022Q3"]   # robustness 7b (added to pre)
+  acs_pre: [2015, 2016, 2017, 2018, 2019]
+  acs_post: [2023, 2024]
+  acs_ref: 2019
+  acs_placebo: {pre: [2010, 2011, 2012, 2013], post: [2015, 2016, 2017]}
+  acs_pre_2012: [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019]
+  m1_years: {senior: 2019, junior: 2010, projected: [2032, 2033, 2034]}
+  n_gap: {qwi: 12, acs: 3, qwi_annual: 3}  # excluded periods 2020-2022; the bound on the
+                                   # 2019 -> 2023 step is Mbar x (n_gap + 1) (section 8, variant b)
+  qwi_post_quarters_per_year: [4, 4, 4]   # H1 annual averages (8): 2023, 2024, 2025
+
+bands:                             # section 1.4
+  qwi: {junior: [A03], rung: [A04], senior: [A05, A06], placebo55: [A07]}
+  j2j: {junior: [A04], senior: [A05, A06]}     # S2: 25-34 against 35-54
+  acs: {junior: [22, 25], rung: [26, 34], senior: [35, 54], wide_junior: [22, 29],
+        rung_3134: [31, 34], placebo55: [55, 64], senior_3544: [35, 44], nonjunior_2554: [26, 54]}
+  potential_experience_max: 3      # robustness 6
+
+qwi:
+  ind_level: "4"
+  ownercode: A05                   # [D8] the `op` files named in section 3.1 are "All Private"
+                                   # (A05), not all ownership (A00 is in the `oslp` files)
+  sex_all: 0
+  outcome: HirN                    # H1 (Q7)
+  robust_outcomes: {hira: HirA, hirns: HirNS}   # robustness 1, 17
+  employment_base: EmpS            # robustness 18 (Wu's split: HirNS / EmpS and EmpS)
+  # [D3] flags read as missing: -2 (no data in this category), -1 (not available), 5 (suppressed);
+  # 1, 6, 7, 9, 10, 12 are published values and kept (9: fuzzed, significantly distorted;
+  # counted at the layout check). 0 is not a schema value (earlier placeholder).
+  missing_flags: [-2, -1, 5, 11]
+j2j:
+  outcome: J2JHire                 # EEHire + AQHire, the job-to-job hires (section 4)
+  ownercode: A00                   # the J2J sector files (oslp) carry A00 only (layout); not filtered
+  ind_level: S
+
+naics_bridge:                      # [D4] section 3.2 / an earlier study Q12
+  method: connected components of the Census 2017<->2022 6-digit concordance, projected to
+    4-digit codes; every QWI and OEWS 4-digit code of one component forms one unit
+  oews_aggregates: OEWS 4-digit codes ending in 0 that combine NAICS 4-digit industries are
+    split to their member codes by the component of their first 4 digits
+
+exposure:                          # sections 1.3, 5
+  primary: eloundou_human_beta
+  weight: occ2010_emp_oews2021
+  alternatives: {gpt4_beta: eloundou_gpt4_beta, pre2022: elotask_pre2022_human_beta, aioe: aioe,
+                 sml: sml, webb_ai: webb_pct_ai}
+  placebos: {webb_robot: webb_pct_robot, rti: ad_rti}
+  quintiles: 5
+  oews_soc_fallback: broad group   # [D5] OEWS May 2019 hybrid codes without a Census match take
+                                   # the OEWS-2021-weighted mean e of their SOC broad group
+
+software:                          # sections 1.3, 10 (S1); [D6] OCC2010 cells (layout)
+  acs_main_occ2010: [1010, 1020]   # 15-1251 -> 1010; 15-1252 and 15-1253 -> 1020
+  acs_separate_occ2010: {comp_research_15_1221: [1005], data_scientists_mixed_15_2051: [1240]}
+  qwi_main_naics: ["5415", "5132"] # QWI R2026Q3 codes (NAICS 2022): 5132 = software publishers
+  qwi_related_naics: ["5182"]      # NAICS 518 in 2022 has the single 4-digit 5182
+  pool_m: 20
+
+acs:
+  employed_esr: [1, 2, 4, 5]
+  military_occp: [9800, 9830]
+  wage_salary_cow: [1, 2, 3, 4, 5]
+  enrolled_sch: [2, 3]
+  full_time_hours: 35
+  full_year_wkw_before_2019: 1
+  full_year_wkwn_from_2019: 50
+  group_quarters: {relp_before_2019: [16, 17], relshipp_from_2019: [37, 38]}
+  educ_groups: {less_ba: [0, 20], ba: [21, 21], graduate: [22, 24]}   # SCHL
+  years_school: {1: 0, 2: 0, 3: 0, 4: 1, 5: 2, 6: 3, 7: 4, 8: 5, 9: 6, 10: 7, 11: 8, 12: 9,
+                 13: 10, 14: 11, 15: 12, 16: 12, 17: 12, 18: 13, 19: 13, 20: 14, 21: 16, 22: 18,
+                 23: 19, 24: 20}  # [D7] SCHL -> years of schooling (robustness 6)
+  replicates: 80
+  cpi_base_year: 2021
+
+rates:                             # section 6.5, robustness 9 (descriptive after the dry run)
+  yield_series: DGS2               # quarterly mean of the daily series
+  B: 199
+
+inference:
+  delta: {h1: 0.045, h2: 0.045, h3: 0.03, s1: 0.10, s2: 0.045}
+  alpha: 0.05
+  bh_level: 0.10
+  B_ri: 999
+  B_wild: 999
+  rm_mbar: [0.5, 1.0, 2.0]
+  seed: 20261105
+
+magnitudes:                        # section 11
+  dollars_year: 2021
+  lifetime: {losses: [0.05, 0.09], years: 10, rate: 0.03}
+
+run:
+  cpu_set: [9, 15, 16, 17, 18, 19]
+  mem_min_gb: 40
+
+decided:                           # author decisions 2026-11-05 (originating study's decision log, not shipped), coded in earlier-study code (not shipped)
+  h1_h2_test_of_record: wild_score_inverted   # family A: restricted wild score bootstrap p (Webb, B_wild,
+                                              # clusters = units), 90/95% intervals inverting it;
+                                              # coverage checked 2026-11-07 (design.md section 10)
+  s1_qwi_status: descriptive                  # family B: no label, outside the secondary family
+
+pending: {}                        # open author decisions; the runner refuses while any is here

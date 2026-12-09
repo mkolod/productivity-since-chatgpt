@@ -1,0 +1,95 @@
+{
+ "note": "Files withheld from every commit of this repository: occupation- and wave-level tabulations from the Real-Time Population Survey (Bick, Blandin and Deming; St. Louis Fed) used for the paper's survey cross-check. Redistribution permission was not yet granted, so the files are left out; the paper's quoted aggregates are in productivity_since_chatgpt/analysis/output/rps_summary.json. To rebuild them, download the tracker data from the authors' public release (see productivity_since_chatgpt/analysis/prod_rps.py), run prod_rps.py, and compare the sha256 below. Without them, make_macros.py and prod_v3_checks.py keep the stored values.",
+ "files": [
+  {
+   "path": "productivity_since_chatgpt/analysis/figures/prod_f8_rps_occupations-dark.png",
+   "versions": [
+    {
+     "date": "2026-12-05",
+     "sha256": "35619fd1953a23896e8c2ae61efa532eb6563dd7c52960fed40c78c313b262ec",
+     "bytes": 136323
+    }
+   ]
+  },
+  {
+   "path": "productivity_since_chatgpt/analysis/figures/prod_f8_rps_occupations.json",
+   "versions": [
+    {
+     "date": "2026-12-05",
+     "sha256": "90b23170119450a119c18951ceae867d8203facf68862fb4d36ddd3fec026dd6",
+     "bytes": 836
+    }
+   ]
+  },
+  {
+   "path": "productivity_since_chatgpt/analysis/figures/prod_f8_rps_occupations-light.png",
+   "versions": [
+    {
+     "date": "2026-12-05",
+     "sha256": "105e6a4da42dac9c6bb56cc884497706a14a06fc48b64799ba96374d918a6bc0",
+     "bytes": 131690
+    }
+   ]
+  },
+  {
+   "path": "productivity_since_chatgpt/analysis/figures/prod_f8_rps_occupations.pdf",
+   "versions": [
+    {
+     "date": "2026-12-05",
+     "sha256": "86a99c5fca2f38c415be8bebab04555bf326d3d7c60aea42fd08315d899f5bdf",
+     "bytes": 25690
+    }
+   ]
+  },
+  {
+   "path": "productivity_since_chatgpt/analysis/output/rps_aggregate.csv",
+   "versions": [
+    {
+     "date": "2026-12-05",
+     "sha256": "55bd8f2e13b35e06f9a91b079753ce0257b71482df4f08858403425fba228c6f",
+     "bytes": 1813
+    }
+   ]
+  },
+  {
+   "path": "productivity_since_chatgpt/analysis/output/rps_occupation_0526.csv",
+   "versions": [
+    {
+     "date": "2026-12-05",
+     "sha256": "889f7be38e08e62fd59d1d36c41977f150f553d4dc97782f9f8f8d772a43af26",
+     "bytes": 3927
+    }
+   ]
+  },
+  {
+   "path": "productivity_since_chatgpt/analysis/output/rps_occupation.csv",
+   "versions": [
+    {
+     "date": "2026-12-05",
+     "sha256": "93242941adc31cd00408f42a1c8ebe0064fb0a7075ba60a95f10e050ca6a3c39",
+     "bytes": 3933
+    }
+   ]
+  },
+  {
+   "path": "productivity_since_chatgpt/paper/tab_rps_agg.tex",
+   "versions": [
+    {
+     "date": "2026-12-05",
+     "sha256": "e69a606f19d818e52349b3fccc2451316e1c566a6b8faf595a624ecee4501b16",
+     "bytes": 356
+    }
+   ]
+  },
+  {
+   "path": "productivity_since_chatgpt/paper/tab_rps_occ.tex",
+   "versions": [
+    {
+     "date": "2026-12-05",
+     "sha256": "25f9e4461da99d6ed2c1ddec4f2cc9c39671f81eecc66bcb310c6deee219b5fc",
+     "bytes": 1178
+    }
+   ]
+  }
+ ]
+}

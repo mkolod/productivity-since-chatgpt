@@ -1,0 +1,946 @@
+% US productivity since ChatGPT, version 8.4 (2026-12-07).
+% v8.4: the stationarity pretests (ADF/KPSS text and table) moved from Methods to an appendix subsection; no numbers changed.
+% Render (from this directory): tectonic -k paper.tex
+% Every number comes from ../analysis/output via ../analysis/make_macros.py (numbers.tex, tab_*.tex);
+% tests/unit/test_macros.py checks them. Figures: ../analysis/figures/ (../analysis/figures.R).
+% Map of methods to code: ../METHODS.md. Responses to the reviews (v1, v2, v5,
+% v6.1) are internal notes, not shipped.
+\documentclass[11pt]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage[authoryear,round]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt}
+\usepackage{xurl}
+\usepackage{placeins}
+\setlength{\bibsep}{0pt plus 1pt}
+\renewcommand{\bibfont}{\small}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.8}
+\input{numbers.tex}
+\newcommand{\ci}[2]{[#1,\,#2]}
+\newcommand{\fig}[1]{../analysis/figures/#1.pdf}
+\newcommand{\ind}{\mathbf{1}}
+\makeatletter\newcommand{\tabin}[1]{\@@input #1 }\makeatother
+\graphicspath{{../analysis/figures/}}
+
+\title{US Productivity since ChatGPT: Back to the Postwar Pace\\[4pt]
+\large Version 8.4}
+\author{Marek Kolodziej\thanks{Repository: github.com/mkolod/productivity-since-chatgpt,
+\texttt{productivity\_since\_chatgpt/}. This is an exploratory analysis. The 2022Q4
+break test and the comparisons with 1947--2004 and 1995--2004 were seen before the analysis plan
+for everything else was written, and the calibrated inference, the robustness checks and the survey
+cross-check were added after two rounds of external reviews (Section~\ref{sec:disclose}). AI disclosure: the
+author used an AI assistant (Claude, Anthropic) for coding and drafting, and reviewed all content,
+for which he is responsible.}}
+\date{5 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent US labor productivity has grown fast since late 2022 compared with the two decades
+before, and at an ordinary pace by postwar standards. Output per hour in the nonfarm business
+sector rose \V{post-LP}\% a year from 2022Q4 to 2026Q3, \V{shift-LP} percentage points a year
+faster than its \V{mean-LP-0522}\% pace in 2005--2022. That is close to the fast
+postwar eras (\V{mean-LP-4773}\% in 1947--73, \V{mean-LP-9504}\% in 1995--2004) and above the slow
+one (\V{mean-LP-7395}\% in 1973--95). Against the
+1947--2004 average of \V{mean-LP-4704}\% the gap is \V{wn-LP-4704} points, and the recent rate ranks at the \V{rank-ord} percentile of four-year windows
+before 2005. These data can't yet separate an AI contribution of the size forecasters expect, a few
+tenths of a point a year, from none: with \V{npost} quarters since the break, they can reliably reveal
+only a shift in mean growth of about \V{shiftmde-LP} points a year, or an acceleration of about
+\V{mde-LP} points a year per year. In the Real-Time Population Survey, employed
+adults reported saving \V{rps-s0826}\% of their work hours with generative AI in August 2026. Applying
+the survey authors' conversion, estimated on a November 2024 wave, to that figure, we obtain a
+labor-productivity level gain of about \V{rps-lvl0826}\%, or \V{rps-range-lo}--\V{rps-range-hi} points
+a year depending on the endpoints.
+Left to choose the break date, the data pick \V{supw-LP-date}, ChatGPT's quarter, for output per hour
+and \V{supw-TFP-date}, two quarters later, for TFP (utilization-adjusted TFP shows no recent break), but with the date chosen by the data the evidence for a shift is weaker.
+\end{abstract}
+
+\section{Introduction}
+
+Since ChatGPT was released in November 2022, US labor productivity has grown faster than in any
+four-year span since the early 2000s that excludes the pandemic quarters. Output per hour in the
+nonfarm business sector rose at an average annual rate of \V{post-LP}\% from 2022Q4 to 2026Q3,
+roughly double its \V{mean-LP-0522}\% pace over 2005--2022; the last earlier four-year window as
+fast ended in \V{lastge}. Policymakers have taken note \citep{daly2026, barlevy2026}. Some observers
+read the numbers as an early sign of generative AI; others see mostly a cyclical rise in factor
+utilization \citep{fernald2026} or capital deepening \citep{abdelrahman2026}.
+
+This paper asks a narrower and older question: \emph{compared with which normal?} The answer
+depends on the benchmark. Against 2005--2022, a period that includes the post-2004 slowdown, the
+Great Recession and the pandemic, recent growth is fast: \V{shift-LP} points a year faster for
+output per hour and \V{shift-TFP} for total factor productivity (TFP). Against the postwar record
+before 2005, the picture changes. The 1947--2004 average pools fast eras (1947--73 and 1995--2004)
+and a slow one (1973--95), so we use it as a yardstick of scale, not as a steady state the economy
+should return to. In point estimates, post-2022 growth is close to both fast eras, \V{wn-LP-0522} and
+\V{wn-LP-7395} points above the slow ones (2005--22 and 1973--95), and \V{wn-LP-4704} points above the
+pooled 1947--2004 average. A pickup within the historical range does not by itself require an AI
+explanation, and it does not rule one out.
+
+The paper's second message is about what these data can and can't detect. With \V{npost}
+post-break quarters of noisy growth rates, textbook HAC tests over-reject: at a nominal 10\% level,
+the mean-shift test rejects \V{shift-LP-size}\% of the time under the null and the slope test
+\V{slope-LP-size}\%. We therefore calibrate the tests by simulation
+(Tables~\ref{tab:breaks}--\ref{tab:slope}, \ref{tab:explain} and~\ref{tab:joint} and
+Figures~\ref{fig:normal}--\ref{fig:accounting}), after the
+fact and labeled as such; the capital bridge (Table~\ref{tab:bridge}) keeps asymptotic intervals, which are likely too narrow, and the industry
+regressions have their own inference. Calibrated, the data can reliably reveal only a shift in mean
+growth of about \V{shiftmde-LP} points a year and an acceleration of about \V{mde-LP} points a year
+per year, so gaps of half a point against the long-run regimes, and accelerations of plausible size,
+are beyond what they can resolve. Forecasts of AI's
+contribution to growth, 0.06 to 0.7 points a year for TFP, sit inside that blind spot.
+Applied to worker-survey data, the survey authors' conversion gives a labor-productivity level gain
+of about \V{rps-lvl0826}\% so far, or \V{rps-range-lo}--\V{rps-range-hi} points a year, a fraction of
+the \V{shiftmde-LP}-point shift the aggregate data can reliably reveal.
+
+Our contributions are formal comparisons of the post-2022 mean with each earlier postwar regime,
+for output per hour, TFP, utilization-adjusted TFP and each growth-accounting component, with
+inference calibrated for the short sample; break-date-corrected tests; the smallest shift and
+acceleration the data can detect; a comparison with smooth trend filters; a comparison of the break model
+with and without cyclical indicators (Table~\ref{tab:explain}); a placement of the measured shifts beside published
+forecasts; and a bottom-up cross-check from the Real-Time Population Survey (RPS).
+
+\section{Data}\label{sec:data}
+
+Output per hour is the BLS nonfarm business series PRS85006093, 1947Q1--2026Q3, from the BLS
+Productivity and Costs database (pulled 29 November 2026). TFP and its components come from
+\citet{fernald2014}'s quarterly series for the US business sector, vintage of 6 November 2026, also
+to 2026Q3. Fernald's file provides output and hours growth, capital input growth (also by asset),
+labor composition, the capital share $\alpha$, TFP growth, a utilization estimate and
+utilization-adjusted TFP. Growth rates are annualized log changes, $g_t = 400\,\Delta \ln X_t$, in
+percent a year; differences between them are in percentage points a year (``points'').
+
+The survey cross-check uses the St.\ Louis Fed's generative AI tracker built on the RPS
+\citep{rpstracker}: adoption, the share of work hours spent using generative AI and the share of
+work hours saved, for all employed 18--64-year-olds and for 22 occupation groups, in nine waves
+from August 2024 to August 2026. For context we use the Census Business Trends and Outlook Survey
+(BTOS) question on AI use in production (biweekly to September 2025), unemployment from the BLS
+household survey, and the BLS annual labor productivity data for 4-digit industries (released 24
+September 2026, through 2025 for most industries) with five occupational AI-exposure measures
+(Section~\ref{sec:industry}). The macro data run to 2026Q3, the survey to August 2026, the industry
+data to 2025 and the BTOS series to September 2025.
+
+Each source is a single vintage. We didn't test sensitivity to data revisions, which matter here:
+the Cleveland Fed's regime-switching result changed with the November 2024 revisions
+\citep{cline2025}. We return to this in Section~\ref{sec:disclose}.
+
+\section{Methods}\label{sec:methods}
+
+\paragraph{The break design.} Our basic regression is
+\begin{equation}
+g_t = a + b\,\mathrm{post}_t + \sum_{q \in P} d_q\,\ind\{t=q\} + e_t,
+\qquad \mathrm{post}_t = \ind\{t \ge \text{2022Q4}\},
+\label{eq:break}
+\end{equation}
+estimated on 2005Q1--2026Q3, where $P$ holds the seven pandemic quarters 2020Q2--2021Q4. The
+shift $b$ is the post-2022Q4 mean minus the 2005Q1--2022Q3 mean outside the pandemic quarters.
+Standard errors follow \citet{newey1987}, with four lags. As checks we use 2005Q1--2019Q4 as the benchmark,
+which removes the 2022Q1--Q3 trough (mean \V{mean22Q13}\%), and start the post window in 2023Q1,
+after the launch.
+
+\paragraph{Why growth rates.} All break and regime tests use quarterly growth rates, the quantity the
+question is about: growth rates behave like stationary series and log levels like unit-root series.
+The stationarity pretests are in Appendix~\ref{app:unitroots}.
+
+\paragraph{Which normal?} We compare the post-2022Q4 mean with the means of 1947--73
+(1947Q2--1972Q4), 1947--2004, 1973--95 (1973Q1--1994Q4), 1995--2004 and 2005--22 (outside the
+pandemic). The variance of the difference is the sum of two Newey--West variances, each computed
+within its own contiguous segment, so the variance doesn't take autocovariances across the gap
+between the regime and the post period. We report the difference, its interval, a calibrated $p$-value and
+\citet{benjamini1995} $q$-values across the five regimes in each series (Table~\ref{tab:regimes}). As a reading aid we mark a
+margin of $\pm 0.5$ points a year, fixed before the results.
+
+\paragraph{Calibrated inference.} A simulation planned as a power study showed that the
+asymptotic tests over-reject in our sample. We therefore calibrate the headline statistics (the
+shifts, slopes, date searches and regime comparisons) by simulation, a step added after seeing that result and extended after the external reviews. For
+each series we fit an autoregression to the 2005--22 pre-period (order chosen by the Akaike information criterion, AIC, of \citet{akaike1974}, up to four lags),
+simulate \V{reps} series of the actual length with no break, and compute each statistic on every
+simulated series exactly as on the data. The calibrated critical value is the 90\% quantile of
+$|t|$ under this null; calibrated intervals are the estimate $\pm$ that value times the standard
+error; and the calibrated $p$-value is the share of simulated $|t|$ above the observed one. Adding
+$c$ times a regressor to the data moves the estimate by exactly $c$ and leaves the residuals
+unchanged, so the same draws give the power against any true slope. We summarize power by the
+smallest true effect that the calibrated 10\% test detects four times out of five, and call effects
+of that size or larger reliably detectable. Our main null fills the
+pandemic quarters with the pre-period mean, as in draft v1. Three alternatives fit the
+autoregression on 2005--19 only, fit it by exact maximum likelihood with the pandemic quarters
+missing, or resample its residuals instead of drawing normal shocks
+(Appendix Table~\ref{tab:dgp}). AIC selects white noise (no autoregressive lags) in \V{wn-count} of
+the \V{wn-total} combinations of series and null model, and the calibrated critical values for the
+slope then stay at \V{cvslope-wn-min}--\V{cvslope-wn-max} (\V{cvslope-LP-fill} under the main null for
+output per hour). The over-rejection therefore comes mostly from the small-sample behavior of the
+Newey--West estimator when the regressor of interest is concentrated in the last \V{npost} quarters
+\citep{lazarus2018}, not from assumed persistence. For the regime comparisons, every simulated
+segment is drawn from a zero-mean autoregression, so the two means are equal under the null. The
+regime segment comes from an autoregression fitted to that regime and the post segment from the main
+null, drawn independently, since the earlier regimes end decades before 2022. For 2005--22 we draw
+one continuous path through 2026Q3 from the main null and dummy the pandemic quarters as in the data,
+so dependence across the 2022Q3/Q4 seam is in the null draws even though the variance estimate uses
+separate segments. The growth-accounting bridge is not calibrated:
+its intervals are asymptotic and likely too narrow, because capital-input growth is smooth and the
+Newey--West estimator is biased down in short samples.
+
+\paragraph{Uncertain break dates.} The 2022Q4 date was set by ChatGPT's release, but effects need
+not start on launch day. We also test for a shift at each of the eight quarters 2022Q4--2024Q3
+(the largest $|t|$ in the family, whose simulated critical value replaces the Bonferroni correction
+\citep{bonferroni1936, dunn1961} that the plan used for this family) and run \citeauthor{andrews1993}'s \citeyearpar{andrews1993}
+sup-Wald test for a mean shift at an unknown date with 15\% trimming, both calibrated.
+
+\paragraph{Acceleration.} We add a post-break trend, $c\,\mathrm{post}_t\,\tau_t/4$ with $\tau_t$
+the number of quarters since 2022Q4, to \eqref{eq:break}; $c$ is the change in growth per year
+after the break. We also compute $S_t = \bar g_t - \bar g_{t-8}$, where $\bar g_t$ is four-quarter
+average growth, and compare its latest value with its distribution since 1950.
+
+\paragraph{Growth accounting.} Fernald's data satisfy, every quarter,
+$\Delta\ln(Y/H) = \alpha(\Delta\ln K - \Delta\ln H) + (1-\alpha)\Delta \ln LQ + \Delta \ln \mathrm{TFP}$
+and $\Delta \ln \mathrm{TFP} = \Delta \ln U + \Delta\ln \mathrm{TFP}^{\mathrm{util}}$ (largest
+residual $10^{-14}$). Estimating \eqref{eq:break} for each component splits the output-per-hour
+shift exactly, because OLS is linear.
+
+\paragraph{Co-movement with cyclical indicators.} We add Fernald's utilization, the four-quarter
+change in the unemployment rate \citep{fernaldli2022} and, for output per hour, capital deepening
+together to \eqref{eq:break} over the whole sample, without interacting them with the break dummy.
+The unemployment change is computed on calendar dates: 2025Q4, for which only two monthly
+observations exist, is missing, and so is any change that needs it (from 2026Q4 on, that quarter's
+change too). Drafts v1--v5 shifted by position across that gap, so 2026Q1--Q3 held five-quarter
+changes. With 2025Q4 missing, the Newey--West sums pair observations by calendar distance, so 2025Q3
+and 2026Q1 are two lags apart (drafts v1--v6.1 paired the retained rows; Section~\ref{sec:disclose}).
+The model is written out in full in \eqref{eq:cycbreak}--\eqref{eq:cyctfp} in the appendix. Utilization and capital deepening are
+parts of the accounting identities and all three are endogenous, so a smaller shift after adding
+them describes co-movement, not a causal attribution.
+
+\section{Has growth shifted?}\label{sec:shift}
+
+Relative to 2005--2022, yes. Output per hour grew \V{post-LP}\% a year from 2022Q4 to 2026Q3,
+against \V{mean-LP-0522}\% in 2005--2022 outside the pandemic, a shift of \V{shift-LP} points
+(Table~\ref{tab:breaks} gives the asymptotic and calibrated inference). Fernald's TFP sped up by
+\V{shift-TFP} points from \V{mean-TFP-0522}\% a year. Utilization-adjusted TFP sped up by
+\V{shift-UTFP} points from \V{mean-UTFP-0522}\%, an estimate too noisy to pin down.
+
+\begin{table}[tbp]\centering\small
+\caption{Shift at 2022Q4 relative to 2005--22: asymptotic and calibrated inference}\label{tab:breaks}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{lccccccccc}\toprule
+& \multicolumn{5}{c}{Shift at 2022Q4} & Eight dates & \multicolumn{3}{c}{sup-Wald, 2005--} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-7}\cmidrule(lr){8-10}
+Series & Est. & 90\% asy. & $p$ asy. & 90\% cal. & $p$ cal. & $p$ cal. & stat.\ (date) & $p$ asy. & $p$ cal. \\\midrule
+\tabin{tab_breaks.tex}\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{0.97\linewidth}{\footnotesize Sample 2005Q1--2026Q3; Newey--West(4); pandemic
+dummies. Calibrated (post-hoc): \V{reps} simulations of an autoregression fitted to 2005Q1--2022Q3
+with no break; ``Eight dates'' is the largest $|t|$ over 2022Q4--2024Q3. Power of the calibrated
+10\% shift test for output per hour at a true shift of 0.3, 0.4 and 0.5 points a year:
+\V{shiftpow-030}, \V{shiftpow-040} and \V{shiftpow-050}\%; 80\% power at \V{shiftmde-LP} points.
+Alternative null models in Appendix Table~\ref{tab:dgp}.}
+\end{table}
+
+The pre-set date matters for how firmly the data place a break, not for its size. The sup-Wald
+search over 2008Q3--2023Q2 picks 2022Q4 itself for output per hour, so the estimated shift stays at
+\V{shift-LP} points; for TFP it picks \V{supw-TFP-date}. But a search over many dates finds some
+break by chance more often, so this specification test is stricter: letting the data choose the date,
+among the eight quarters to 2024Q3 or by the sup-Wald search, raises the calibrated $p$-values for
+output per hour to \V{eight-LP-pc} and \V{supw-LP-pc} (TFP: \V{eight-TFP-pc} and \V{supw-TFP-pc}). On the full postwar sample, the largest break in all three series is in
+1973.
+
+The shift doesn't hinge on the 2022 reopening trough or on the launch quarter
+(Table~\ref{tab:timing}). Against a 2005--2019 benchmark (\V{mean0519}\%), the output-per-hour shift
+is \V{shift19-LP} points; with the post window starting in
+2023Q1 (\V{post23}\% over \V{post23-n} quarters), it is \V{shift23-LP}.
+
+A smooth trend filter also shows a rise, spread across several years, and shows why we rely on
+the break model (Figures~\ref{fig:filters} and~\ref{fig:filterstfp}). We use the boosted
+Hodrick--Prescott filter of \citet{phillips2021}, their revision of the HP filter after
+\citeauthor{hamilton2018}'s \citeyearpar{hamilton2018} critique, with its BIC stopping rule. Averaged over
+the break model's own quarters, the filter's trend growth in output per hour is \V{flt-LP-bpre}\% in
+2005--22 (outside the pandemic) and \V{flt-LP-bpost}\% since 2022Q4, a rise of \V{flt-LP-bdiff} points,
+against the break model's \V{flt-LP-sdiff} (\V{flt-LP-pre}\% and \V{flt-LP-post}\%); for TFP the rise is
+\V{flt-TFP-bdiff} against \V{flt-TFP-sdiff}. The two agree on direction more than on size, because the
+smoother spreads the change over many quarters. Its trend growth of \V{flt-LP-bhp22}\% in 2022Q4 (and
+\V{flt-LP-b22q2}\% and \V{flt-LP-b22q3}\% in 2022Q2--Q3) is a local trough after the pandemic swings, not a
+flat pre-2022 level: in 2010--19 it fell as low as \V{flt-LP-bmin1019}\%. It ends at \V{flt-LP-bhp}\% in
+2026Q3 (TFP \V{flt-TFP-bhp}\%, against a post-break mean of \V{flt-TFP-post}\%). The filter's last values
+have no future data to lean on and are revised as quarters arrive: run on data through 2022Q4 with the
+same number of iterations, its 2022Q4 value is \V{flt-LP-btrunc}\%, not \V{flt-LP-bhp22}\%. And the
+filter comes with no test. The break model fits one mean before and one
+after a date set in advance, uses all post-break quarters equally and comes with the calibrated
+inference of Table~\ref{tab:breaks}. The original two-sided HP filter and \citeauthor{hamilton2018}'s regression filter are described in
+the appendix.
+
+\begin{figure}[p]\centering
+\includegraphics[width=0.86\linewidth]{\fig{prod_f9a_filters_lp}}
+\caption{Output per hour: quarterly growth (light), the boosted HP trend (dark) and the break model's
+regime means (dashed). The trend is the boosted HP filter \citep{phillips2021} applied to log levels from
+1947, with the smoothing parameter $\lambda=1600$ that is standard for quarterly data \citep{hodrick1997},
+iterated until the BIC stops improving; trend growth is the annualized quarterly change of the trend.
+Dashed steps: means for 1995--2004, 2005Q1--2022Q3 (outside the pandemic) and 2022Q4--2026Q3. Gray
+bands: NBER recessions, shaded as is customary. Dark bar at the top: the pandemic quarters
+2020Q2--2021Q4, which the break model dummies out (some values there are off scale). Near the end of the
+sample the trend has no future data and will be revised (the end-point problem); the break model, with
+a pre-set date, is the primary specification. Presentation only.}
+\label{fig:filters}
+
+\bigskip
+\includegraphics[width=0.86\linewidth]{\fig{prod_f9b_filters_tfp}}
+\caption{TFP: quarterly growth (light), the boosted HP trend (dark) and the break model's regime means
+(dashed). As in Figure~\ref{fig:filters}.}
+\label{fig:filterstfp}
+\end{figure}
+
+\begin{table}[tbp]\centering\small
+\caption{Benchmark and timing checks: shift in mean growth, points a year [calibrated 90\%]}\label{tab:timing}
+\begin{tabular}{lccc}\toprule
+& Output per hour & TFP & Util.-adj.\ TFP \\\midrule
+\tabin{tab_timing.tex}\bottomrule
+\end{tabular}
+\par\smallskip\parbox{0.9\linewidth}{\footnotesize Excluded quarters (2020Q1--2022Q3 for the 2005--19
+benchmark, 2022Q4 for the later start) get their own dummies, so they leave the means and the
+Newey--West autocovariances. Post-hoc.}
+\end{table}
+
+\section{Which normal?}\label{sec:normal}
+
+Figure~\ref{fig:normal} and Table~\ref{tab:regimes} compare the post-2022Q4 mean with each earlier
+regime. Output per hour since 2022Q4 has grown \V{wn-LP-0522} points a year faster than in 2005--22
+(\V{mean-LP-0522}\%) and \V{wn-LP-7395} faster than in 1973--95 (\V{mean-LP-7395}\%). Against the fast
+regimes the gap is \V{wn-LP-4773} points relative to 1947--73 (\V{mean-LP-4773}\%) and \V{wn-LP-9504}
+relative to 1995--2004 (\V{mean-LP-9504}\%); against the pooled 1947--2004 average
+(\V{mean-LP-4704}\%) it is \V{wn-LP-4704}. The means are close to the fast eras, but the data can't
+yet tell gaps of half a point either way from none. TFP shows the same
+pattern with smaller gaps (\V{wn-TFP-4704} against 1947--2004, \V{wn-TFP-9504} against 1995--2004).
+Utilization-adjusted TFP is below every long-run regime (\V{wn-UTFP-4704} points against 1947--2004),
+by amounts too noisy to pin down.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.88\linewidth]{\fig{prod_f2_which_normal}}
+\caption{Post-2022Q4 mean growth minus the mean of each earlier regime. Points are estimates;
+bars are calibrated 50\%, 90\% and 95\% intervals (post-hoc). Grey: $\pm0.5$ points a year.}
+\label{fig:normal}
+\end{figure}
+
+\begin{table}[tbp]\centering\scriptsize
+\caption{Post-2022Q4 mean minus regime mean, points a year [calibrated 90\%] (calibrated $p$; BH $q$ within series)}\label{tab:regimes}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{lccccc}\toprule
+Regime & Mean, output & Output per hour & TFP & Util.-adj.\ TFP & Capital deepening \\
+& per hour (\%) & \multicolumn{4}{c}{(post mean: \V{post-LP}, \V{post-TFP}, \V{post-UTFP} and \V{post-CD}\%)} \\\midrule
+\tabin{tab_regimes.tex}\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{0.97\linewidth}{\footnotesize Separate Newey--West(4) variances for the post and
+regime means. Calibrated by simulation (post-hoc); in parentheses the calibrated $p$-value and the
+Benjamini--Hochberg $q$-value across the five regimes. Intervals are pointwise. The 2005--22 row differs slightly from Table~\ref{tab:breaks}, which uses one
+Newey--West variance for the contiguous 2005--2026 sample.}
+\end{table}
+
+The recent rate is ordinary in the long view in the sense that it lies in the middle of the
+historical range: it ranks at the \V{rank-ord} percentile of the \V{rank-n} overlapping four-year
+windows ending between \V{rank-first} and 2004Q4 (\V{rank22-ord} among the \V{rank22-n}
+non-pandemic windows to 2022Q3). By that standard the unusual period was 2005--2022, echoing
+\citet{fernald2015}'s reading of the mid-2000s slowdown as a return to pre-1995 rates. None of this
+says the economy ``should'' grow at its postwar average: the slow growth of 2005--22 had structural
+causes, and a return to fast growth needs a positive shock of some kind.
+
+\section{Is growth accelerating?}\label{sec:accel}
+
+Growth isn't visibly accelerating. The post-break trend in output-per-hour growth is \V{slope-LP}
+points a year per year, and for TFP it is \V{slope-TFP} (Table~\ref{tab:slope}). Utilization-adjusted
+TFP has a negative trend of \V{slope-UTFP}, which comes from 2023: without the four quarters of 2023,
+it is \V{slopeno23-UTFP}, and the TFP trend jumps to \V{slopeno23-TFP}, the steepest trend in the
+paper. That design leans on a single quarter: with 2023 dummied,
+2022Q4 is the only post-break quarter before 2024 and anchors the trend. In a further post-hoc check,
+prompted by a reviewer, we also dummy 2022Q4, so the post-break level and trend are fitted on the
+\V{slopeno2223-TFP-n} quarters 2024Q1--2026Q3 alone. The TFP trend then falls to \V{slopeno2223-TFP}
+points a year per year; output per hour is \V{slopeno2223-LP} and utilization-adjusted TFP
+\V{slopeno2223-UTFP} (Table~\ref{tab:slope}). So the \V{slopeno23-TFP} owes part of its
+size to 2022Q4, and we don't read it as evidence that TFP growth accelerated after 2023. With
+\V{slopeno2223-TFP-n} quarters this design sees even less: it can reliably detect only a trend of about
+\V{slopeno2223-LP-mde} points a year per year for output per hour. Descriptively, four-quarter
+average growth in output per hour was \V{a4m8-LP}\% in 2024Q3 and \V{a4-LP}\% in 2026Q3, a change
+of \V{S-LP} points, at the \V{Spct-LP-ord} percentile of all such two-year changes since 1950.
+
+\begin{table}[tbp]\centering\scriptsize
+\caption{Post-break trend in growth (points a year per year) and the power of the slope test}\label{tab:slope}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccccccccccc}\toprule
+& & \multicolumn{3}{c}{Trend, 2005Q1--2026Q3} & Without 2023 & Without 2022Q4--2023 & Cal. & \multicolumn{4}{c}{Power (\%) at a true trend of} & 80\% \\
+\cmidrule(lr){3-5}\cmidrule(lr){9-12}
+Series & Est. & 90\% asy. & 90\% cal. & $p$ cal. & [90\% cal.] & [90\% cal.] & crit. & 0.25 & 0.4 & 1.0 & 1.7 & power at \\\midrule
+\tabin{tab_slope.tex}\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{0.97\linewidth}{\footnotesize Calibrated by simulation (post-hoc): the critical
+value is the 90\% quantile of $|t|$ under the null (asymptotic 1.64); power at a calibrated 10\%
+size. ``Without 2022Q4--2023'' also dummies 2022Q4, so the trend is fitted on 2024Q1--2026Q3 (added
+in draft v3, after the second-round reviews).}
+\end{table}
+
+These tests can see only large accelerations. The slope test can reliably detect an acceleration
+of about \V{mde-LP} points a year per year in output per hour (\V{mde-all-min}--\V{mde-all-max}
+across the three series and four null models), which amounts to about \V{mde-LP-extra} points of
+extra growth by 2026Q3. Accelerations of 0.4 or even 1.0 point a year per year would usually be
+missed (Table~\ref{tab:slope} gives the power). Draft v1 claimed the test could reliably detect
+0.4 points (\V{v1mde-LP} for output per hour, \V{v1mde-TFP} for TFP), from an asymptotic formula
+that ignored the size distortion; that claim was wrong.
+
+Even with more power, a flat trend would say little about AI. If adoption spreads at a steady pace
+and each adopter gets a one-time level gain, aggregate productivity grows at a constant extra
+rate, without accelerating. And the productivity J-curve \citep{brynjolfsson2021} predicts that a
+general-purpose technology first \emph{depresses} measured TFP, while firms invest in unmeasured
+intangibles, and lifts it only later. So we report the trends descriptively and don't count them
+as evidence for or against an AI effect.
+
+\section{Where did the shift come from?}\label{sec:accounting}
+
+Figure~\ref{fig:accounting} splits the \V{shift-FLP}-point shift in Fernald's output per hour
+(slightly larger than the BLS shift because his output measure averages the product and income
+sides). TFP accounts for \V{shift-TFP} points (\V{tfpshare-flp}\%), capital deepening for
+\V{shift-CD} (\V{cdshare-flp}\%), and labor composition for \V{shift-LC-s}. Within TFP, utilization
+contributes \V{shift-UTIL} points, which is \V{utilshare-tfp}\% of the TFP shift and
+\V{utilshare-flp}\% of the output-per-hour shift, and utilization-adjusted TFP \V{shift-UTFP}. Both
+estimates are noisy (Figure~\ref{fig:accounting}). As a point decomposition over the whole window,
+utilization accounts for part of the TFP pickup, not all of it, but the data don't pin down the
+split. \citet{fernald2026}'s fuller attribution may reflect the most recent
+quarters, when utilization-adjusted TFP had slowed.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.85\linewidth]{\fig{prod_f1_growth_accounting}}
+\caption{Growth accounting of the 2022Q4 shift (post-2022Q4 minus 2005Q1--2022Q3 means). Fernald's
+components sum to his output-per-hour shift. Bars: calibrated 50/90/95\% intervals (post-hoc).}
+\label{fig:accounting}
+\end{figure}
+
+Capital deepening is $\alpha(\Delta\ln K - \Delta\ln H)$, so it includes an hours term as well as
+the assets (Table~\ref{tab:bridge}). The asset contributions together changed by
+\V{br-assets-all} points, led by software (\V{br-sw}) and R\&D (\V{br-rd}); slower hours growth adds
+\V{br-hrs} through $-\alpha\Delta\ln H$. Software and R\&D can embody AI as well as other
+innovations, so this split doesn't say how much of the deepening is AI. Information-processing
+equipment contributed slightly less than before (\V{br-ipe}) despite the data-center boom. Two
+measurement features may explain this: much data-center spending is recorded as structures (which
+rose \V{br-st}), and price indexes may not fully capture the quality of AI compute. We don't test among them.
+
+This paper measures labor productivity and TFP, not GDP. Data-center construction contributes
+domestic value added as the work takes place. Imported equipment enters US investment, and its
+foreign-produced value is subtracted through imports in the GDP accounts. Once installed and put to
+productive use, the equipment can provide capital services that raise output per hour. Across the
+business sector, the contribution of capital deepening to annual productivity growth rose by
+\V{br-total} points after late 2022 (Table~\ref{tab:bridge}): slower hours growth accounted for \V{br-hrs} points and
+changes in capital inputs for \V{br-assets-all}. Software and R\&D made the largest positive asset
+contributions to that change; information-processing equipment still contributed \V{br-ipe-post}
+points a year after 2022, a change of \V{br-ipe} from before. These figures cover all business investment.
+Neither the capital accounts nor the TFP residual, which is what remains after measured capital and
+labor inputs and can also absorb price mismeasurement \citep{byrne2016}, isolates the contribution of
+AI or data centers.
+
+\begin{table}[tbp]\centering\small
+\caption{Bridge from asset contributions to capital deepening, points a year (asymptotic intervals)}\label{tab:bridge}
+\begin{tabular}{lcccc}\toprule
+Component & 2005--22 & Since 2022Q4 & Shift & [90\% asy.] \\\midrule
+\tabin{tab_bridge.tex}\bottomrule
+\end{tabular}
+\par\smallskip\parbox{0.9\linewidth}{\footnotesize Asset rows are $\alpha\,w_a\,\Delta\ln K_a$
+(Fernald's capital-input details); ``other assets'' collects artistic originals, residential
+capital, inventories, land and the aggregation residual. The rows sum exactly to the capital
+deepening shift and to the column means in the last row. Intervals are asymptotic (Newey--West(4),
+not calibrated) and likely too narrow: capital-input growth is smooth and highly autocorrelated.
+Post-hoc.}
+\end{table}
+
+Table~\ref{tab:explain} compares two models, written out in full in
+\eqref{eq:cycbreak}--\eqref{eq:cyctfp} in the appendix: the break model
+and the same model with all the cyclical indicators added together, without interacting them with
+the break. For output per hour these are the four-quarter change in unemployment, capital
+deepening and utilization; for TFP, of which capital deepening is not a part, the unemployment
+change and utilization. Both models use \V{J-LP-n} quarters, 2005Q1--2026Q3 without 2025Q4, when the
+October 2025 household survey wasn't collected. The specification was fixed before estimation, and we
+don't drop regressors after seeing their coefficients: that would be a selection step
+(backward elimination or stepwise regression) that biases the remaining coefficients and makes the
+refitted model's intervals too narrow. With endogenous, correlated indicators the individual
+coefficients are noisy anyway; what matters is the set's joint contribution, through the fit and
+how far the break coefficient moves. As a set, the indicators fit the quarters outside the pandemic
+far better (Table~\ref{tab:explain} also gives the joint test): adjusted $R^2$ rises from \V{J-LP-r2nb} to
+\V{J-LP-r2nj} for output per hour and from \V{J-TFP-r2nb} to \V{J-TFP-r2nj} for TFP. The break
+coefficient changes from \V{J-LP-base} to \V{J-LP-brk} for output per hour (\V{J-LP-db} points,
+\V{J-LP-dbsh}\% of it) and from \V{J-TFP-base} to \V{J-TFP-brk} for TFP (\V{J-TFP-db}, \V{J-TFP-dbsh}\%).
+These are changes in point estimates. A better fit and a
+similar break are compatible: an indicator can track quarterly swings while having similar means
+before and after 2022Q4. For output per hour the small net change is a sum of offsetting parts
+(the omitted-variable identity, appendix): the unemployment change accounts for \V{J-LP-ct-du}
+points, offset by capital deepening (\V{J-LP-ct-cd}; its conditional coefficient is negative) and
+utilization (\V{J-LP-ct-u}); unrounded, \V{J-LP-ct3-du} \V{J-LP-ct3-cd} \V{J-LP-ct3-u} = \V{J-LP-db3}. For TFP
+the unemployment change and utilization account for
+\V{J-TFP-ct-du} and \V{J-TFP-ct-u}. In the full model the TFP shift is also estimated less
+precisely; with \V{J-LP-npost-w} post-break quarters in this sample and correlated regressors, that's
+a matter of precision, not size. The indicators are endogenous and two are parts of the accounting identities, so the
+comparison describes co-movement and doesn't attribute any part of the shift to the cycle. All
+coefficients are in the appendix (Table~\ref{tab:joint}).
+
+\begin{table}[tbp]\centering\small
+\caption{Break model with and without the cyclical indicators, points a year}\label{tab:explain}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccc}\toprule
+& \multicolumn{2}{c}{Output per hour} & \multicolumn{2}{c}{TFP} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+& Break model & With indicators & Break model & With indicators \\\midrule
+\tabin{tab_explain.tex}\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{0.95\linewidth}{\footnotesize \V{J-LP-n} quarters (2005Q1--2026Q3 without
+2025Q4); pandemic dummies; Newey--West(4) with lag products on calendar distances. Model:
+\eqref{eq:cycbreak} (break model), \eqref{eq:cyclp} and \eqref{eq:cyctfp} (with indicators), appendix.
+Indicators: four-quarter change in unemployment, capital
+deepening and utilization for output per hour; the unemployment change and utilization for TFP.
+Calibrated intervals and the joint test's calibrated $p$ come from the simulated null models
+(fill null, Section~\ref{sec:methods}); asymptotic standard errors are Newey--West HAC with 4 lags.
+The specification was fixed before estimation and no regressor is dropped. Adjusted $R^2$
+outside the pandemic quarters leaves out the seven quarters the dummies fit exactly. Full
+coefficients: Table~\ref{tab:joint}. Co-movement, not attribution. Post-hoc.}
+\end{table}
+
+Adding the indicators leaves an estimated post-2022 increase of \V{J-LP-brk} points a year in output
+per hour (down from \V{J-LP-base} in the break model) and \V{J-TFP-brk} points in TFP (down from
+\V{J-TFP-base}). AI adoption could contribute to these differences, and so could
+the surge in new-business formation since 2020 \citep{decker2023}, post-pandemic reallocation
+\citep{dao2024}, investment in software and other intangibles \citep{brynjolfsson2021, bontadini2026},
+measurement changes and recovery from an unusually weak 2005--22 \citep{fernald2015}. The regressions
+don't distinguish their contributions. Taken at face value, the post-2022 pace of \V{post-LP}\% a year
+ranks at the \V{rank-ord} percentile of pre-2005 four-year windows and is not above the 1995--2004
+average of \V{mean-LP-9504}\%. The worker survey below offers a separate estimate of the scale of
+potential labor-productivity gains. None of this is a causal estimate.
+
+
+\section{A bottom-up cross-check from worker surveys}\label{sec:rps}
+
+The macro data can't detect a contribution of a few tenths of a point. Worker surveys measure the
+mechanism directly. Since August 2024, the RPS has asked a nationally representative sample of
+working-age adults whether they use generative AI, for how many hours, and how much time it saves.
+In its first wave, generative AI had been adopted faster than PCs or the internet at the same
+stage: about two in five adults used it, and 28\% used it for work \citep{bick2024, bick2024blog, bick2026ms}.
+In November 2024, users said it saved them 5.4\% of their work hours, or 1.4\% of all hours worked
+counting non-users; that implies workers are about 33\% more productive in each hour they use it,
+and \citet{bick2025impact} turn the savings into a potential gain in aggregate productivity of 1.1\%
+using a standard production model with wages, hours and a labor share. Their later update,
+with the 2024 waves reweighted, puts the gain since ChatGPT's release at up to 1.3\% by 2025
+\citep{bick2025state}. Formal adoption by firms lags: in the Census BTOS, the share of businesses
+using AI to produce goods or services was \V{btos-first}\% in September 2023 and \V{btos-last}\% in
+September 2025.
+
+In the tracker \citep{rpstracker}, hours saved with generative AI, averaged over all employed adults
+so that non-users count as zero, were \V{rps-s1124}\% of work hours in November 2024, the first wave
+that asked, and \V{rps-s0826}\% in August 2026, the latest. Savings did not rise in every wave in
+between, and the August 2026 wave is less precise than the earlier ones.
+
+Applying the authors' conversion to the savings gives a cumulative labor-productivity level gain of
+\V{rps-lvl0826}\% by August 2026 (\V{rps-lvl0526}\% in May). The conversion, \V{rps-conv}, is the
+ratio of two rounded, wage-weighted aggregates from the November 2024 wave (1.1\% from 1.4\%), so
+applying it to later waves is an extrapolation: it assumes a similar wage and hours mix among the
+workers who save time. The authors' November 2025 update allows both for less of the saved time being
+used productively and for further gains from reorganizing work \citep{bick2025state}, so the
+conversion could err in either direction. Two clocks turn the level into an annual rate. From launch
+to the wave, which assumes no gain at launch (savings were first measured two years later), it is
+\V{rps-yr0826} points a year through August 2026 and \V{rps-yr0526} through May 2026. Over the
+window the survey actually observes, from November 2024, it is \V{rps-yrobs} through May 2026 and
+\V{rps-yrobs26} through August 2026. We therefore use \V{rps-range-lo}--\V{rps-range-hi} points a year;
+the range is endpoint sensitivity. Sampling error alone is smaller than this range, and neither includes the uncertainty of the
+conversion. We read the estimate as upper-leaning for measured output. Time saved
+need not become output: salaried workers whose reported hours stay fixed and who absorb the time saved
+as lower work intensity or as unmeasured quality leave measured output per hour unchanged. Danish
+evidence finds only small pass-through to earnings \citep{humlum2025}, and the survey covers all
+employed adults, including government, not just the nonfarm business sector.
+
+An illustrative example: computer and mathematical occupations, a focus of current discussion and
+among the groups where generative AI is used most. In the tracker's August 2026 wave, \V{rps-cm-ad}\%
+of workers in this group used generative AI for work at some frequency, and the group saved
+\V{rps-cm-s2}\% of its work hours, averaged over all its workers with
+non-users counted as zero \citep{rpstracker}. Both numbers come from the same wave and the tracker's
+own definitions. We don't convert the group's savings into output: the authors' conversion is a
+national, wage-weighted aggregate, and applying it to one occupation would add an assumption. The
+example doesn't feed any conclusion. The quantitative cross-check is the all-worker aggregate:
+\V{rps-s0826}\% of all work hours saved in August 2026, a level gain of \V{rps-lvl0826}\% or \V{rps-yr0826} points a year since
+launch, against the measured \V{shift-LP}-point shift. Dividing aggregate savings by the tracker's
+any-frequency adoption gives \V{rps-all-pu}\% per adopter (\V{rps-lwratio}\% dividing by last-week use); this ratio is our construction
+and isn't the share of users' hours saved, because the savings question is asked of last-week users and
+the ratio isn't hours-weighted. Across the tracker's 22 occupation groups, adoption and savings correlate
+\V{rps-corr}, so differences in savings across occupations go together with differences in adoption.
+
+
+Set against the time series, the survey has to be compared in matching units. Hours saved is a
+level, so its contribution to four-quarter growth is \V{rps-conv} times the four-quarter change in
+savings (Table~\ref{tab:survtiming}). That implied contribution fell from \V{tim-g-first} to
+\V{tim-g-last} points between 2025Q4 and 2026Q3, while BLS four-quarter growth in output per hour went
+from \V{tim-b-first}\% to \V{tim-b-last}\% (peaking at \V{tim-b-max}\% in 2026Q1). Both fell, so the
+survey and the macro data don't contradict each other, and four overlapping observations say little
+about co-movement.
+
+\begin{table}[tbp]\centering\small
+\caption{Survey-implied and measured four-quarter growth}\label{tab:survtiming}
+\begin{tabular}{lcc}\toprule
+Quarter (wave) & Implied four-quarter & BLS four-quarter \\
+& gain (points) & growth (\%) \\\midrule
+\tabin{tab_survey_timing.tex}\bottomrule
+\end{tabular}
+\par\smallskip\parbox{0.9\linewidth}{\footnotesize Waves mapped to quarters: November to Q4, February
+to Q1, May to Q2, August to Q3. Implied gain: \V{rps-conv} $\times$ the four-quarter change in hours
+saved. BLS: 100 times the four-quarter log change in output per hour. The survey is not seasonally
+adjusted. Post-hoc (draft v3).}
+\end{table}
+
+On scale, the survey's launch-to-August rate of \V{rps-yr0826-unr} points a year is \V{rps-ratio-0522}\%
+of the \V{rps-shift-unr}-point shift against 2005--22, \V{rps-ratio-0519}\% of the \V{rps-shift19-unr}-point
+shift against 2005--19 and \V{rps-ratio-4704}\% of the \V{rps-gap47-unr}-point gap against 1947--2004.
+These ratios divide different descriptive quantities and depend on the baseline; identifying an AI
+share of the pickup would need a counterfactual that this design doesn't have. The survey range of
+\V{rps-range-lo}--\V{rps-range-hi} points a year of labor productivity overlaps the OECD's
+labor-productivity range of \V{oecd-lp-lo}--\V{oecd-lp-hi} points a year \citep{filippucci2024} only from
+\V{oecd-lp-lo} to \V{rps-range-hi}, and the two cover different horizons: realized gains so far against a
+projection over about a decade. The OECD's TFP range is used for the TFP comparisons in
+Section~\ref{sec:forecasts} (Figure~\ref{fig:forecasts}; forecasts other than Goldman Sachs's are TFP). The relevant yardstick for detection is the mean-shift test,
+since the survey describes a shift in the level of growth, not an acceleration, and that test can
+reliably detect only a shift of about \V{shiftmde-LP} points a year in output per hour, four or more
+times the survey range (Table~\ref{tab:breaks} gives the power at 0.3--0.5 points).
+
+For the buyer, purchased AI services, such as subscriptions and cloud or API fees, are mostly
+intermediate inputs, so they don't add to the buyer's capital deepening; only capitalized software
+enters capital deepening (software \V{br-sw}). That classification doesn't decide where the aggregate
+gain appears. Providers invest in hardware and software, and value added can change on both sides of
+the transaction, so gains can show up in the buyer's or the provider's measured productivity, in the
+provider's capital, or as reallocation of value added between industries.
+
+\section{How does the shift compare with AI forecasts?}\label{sec:forecasts}
+
+Published forecasts of AI's annual contribution over about a decade differ in kind
+(Figure~\ref{fig:forecasts}). \citet{acemoglu2025} gives an upper bound of 0.66\% cumulative TFP
+over ten years, about \V{fc-acem} points a year; \citet{filippucci2024} give a scenario range of
+\V{fc-oecd-lo}--\V{fc-oecd-hi} points of TFP a year; \citet{aghion2024} give a median of \V{fc-ab};
+and \citet{briggs2023} project about \V{fc-gs} points a year of labor productivity over ten years
+after widespread adoption. Our numbers are four-year realized differences, a different estimand,
+so the comparison is one of scale, not a test. The TFP shift against 2005--22 (\V{mean-TFP-0522}\%
+a year), \V{shift-TFP} points, is larger than every TFP forecast, but four years of data can't tell it
+apart from most of the OECD range or from Aghion and Bunel's median.
+Against the 1947--2004 average of \V{mean-TFP-4704}\% the TFP gap is \V{wn-TFP-4704}. Utilization-adjusted
+TFP, the closest available measure of technology, shifted by \V{shift-UTFP} points against 2005--22
+and \V{wn-UTFP-4704} against 1947--2004, too noisy to set against any forecast.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.85\linewidth]{\fig{prod_f5_forecasts}}
+\caption{Measured shifts (blue; calibrated 50/90/95\% intervals) beside forecasts of AI's annual
+contribution over about ten years and our survey-based range (red; labor productivity). Different
+estimands.}
+\label{fig:forecasts}
+\end{figure}
+
+\section{Industry context}\label{sec:industry}
+
+The industries with BLS output-per-hour data are not where the aggregate pickup happened, and not
+where generative AI is used most. Our \V{ind-n} industries are mostly manufacturing (\V{ind-man}),
+retail (\V{ind-ret}) and wholesale (\V{ind-whl}); only \V{ind-info} are in information, and finance
+and professional services are absent. Hours-weighted growth was \V{ind-post}\% a year in 2022--2025,
+against \V{ind-pre}\% in 2014--2019. The RPS points the same way: production and office occupations
+save far fewer hours than computer and mathematical ones \citep{rpstracker}. We therefore
+treat this section as context, not as evidence on the aggregate question.
+
+Within the sample, the association with AI exposure depends on the specification (Appendix
+Table~\ref{tab:ind}). Regressing the change in growth relative to
+2014--2019 on one standard deviation of exposure (the human-rated measure of \citealp{eloundou2024})
+gives \V{ind-c1-w} points a year weighted by hours and \V{ind-c1-u}
+unweighted. Adding baseline growth and the pandemic hours shock gives \V{ind-c2-w}; the baseline control does almost all the work (\V{ind-base-w}
+alone, \V{ind-hrs-w} with the hours shock alone). Because the outcome subtracts baseline growth,
+this specification equals a regression of post-2022 growth on exposure and the two controls, and
+shared measurement error in the baseline could create the pattern, so the change between
+specifications can't be read as mean reversion. The conditional estimate holds up when retail or
+wholesale is dropped but shrinks without manufacturing (\V{ind-c2noman-w}); Appendix
+Table~\ref{tab:ind} also reports inference clustered by sector. Most of the exposure variation (\V{ind-between}\%) is
+between sectors. Exposed industries were already on different paths before 2019 (placebo
+\V{ind-plac}, weighted). The conditional association is positive in this sample, and the sample
+says little about services, where AI exposure and the recent growth concentrate
+\citep{cakirmelek2026}.
+
+\section{Related work}\label{sec:lit}
+
+Several Federal Reserve studies estimate the probability that the economy has entered a
+high-growth regime. \citet{cline2025} put it at about 40\% in late 2024; \citet{abdelrahman2026}
+find about 57\% for labor productivity but only 21\% for utilization-adjusted TFP in 2025Q4 and
+note that probabilities rose similarly in 1996--97. \citet{titcomb2026} find trend labor
+productivity edging up since 2015 while trend TFP plateaus. These models report regime
+probabilities; we test the post-2022 mean against each earlier regime with calibrated inference,
+and agree with their caution: the evidence for a new regime is weaker than the raw numbers
+suggest. A paper in the Generative Economic Review, a venue whose papers state that they are
+written and reviewed by AI agents, runs a single-date test against 2010--2019
+\citep{nakamura2026}; we don't know of a human-authored study that corrects for the choice of break date
+in this episode. The break literature for US productivity goes back to \citet{hansen2001};
+\citet{fernald2015} and \citet{mccririck2016} discuss the 1973 and 2004 breaks.
+
+On the sources of growth, \citet{fernald2026} attributes the recent TFP pickup to rising
+utilization; our whole-window point estimate gives utilization a smaller share. \citet{cakirmelek2024}
+found the pickup TFP-led but modest by historical standards; \citet{bontadini2026} emphasize
+software and R\&D, as our bridge does; and \citet{carollo2026} conclude that AI's measured effect
+is small so far, consistent with our bottom-up estimate. Industry studies \citep{hobijn2025,
+leukhina2025, dao2024, cakirmelek2026} find growth within industries and weak links to AI use.
+\citet{bick2024, bick2026ms, bick2025impact, bick2025state} document fast adoption and modest time savings;
+our cross-check sets their numbers beside the aggregate shift and its decomposition. On the
+end-point problems of trend filters, see \citet{hamilton2018} and \citet{phillips2021}.
+
+\FloatBarrier
+\section{Limits and disclosure}\label{sec:disclose}
+
+The study is exploratory, and the order of work matters. Before any plan was written we computed
+trend filters, unit-root tests and the mean-shift test at 2022Q4 against 2005--2022, then the
+Bonferroni family over eight dates and the comparisons with 1947--2004 and 1995--2004, which carry
+the key message. Only then did we commit an analysis plan (with an amendment before any new result)
+fixing the growth accounting, the acceleration tests, the other regime comparisons, the sup-Wald
+test, the cyclical regressors, the industry regressions and the forecast comparison. All are
+reported. After two external reviews of draft v1 we added, post-hoc: calibrated intervals,
+$p$-values and power for every headline test under four null models; separate-variance regime
+comparisons; the 2005--19 benchmark, the 2023Q1 start and the slope without 2023; the window rank;
+the capital bridge; the industry robustness checks; and the RPS cross-check. Every result of these
+additions is reported here or in the results note, whichever way it came out. After the second round
+of reviews (draft v2) we added, also post-hoc: the slope without 2023 with 2022Q4 also dummied, the
+hours-weighted wild cluster bootstrap, the matched-unit survey comparison, the survey's sampling
+error and the mean-shift power at survey sizes. Draft v4 adds, at the author's request, the
+stationarity pretests in Appendix~\ref{app:unitroots} and the trend-filter figures, presenting results
+computed before or under the plan. Draft v5 replaces v4's table of cyclical regressors added one at a
+time with a post-hoc comparison, specified by the author with no selection among regressors, of the break
+model and the model with all the regressors together, with calibrated intervals and a joint test
+(Tables~\ref{tab:explain} and~\ref{tab:joint}).
+
+Draft v6 corrects a coding error found while answering a reviewer's question about lag distances. The
+four-quarter unemployment change dropped 2025Q4 (two months of data) and then took the change by
+position, so 2026Q1--Q3 held five-quarter changes (\V{fix-old-2026Q1}, \V{fix-old-2026Q2} and
+\V{fix-old-2026Q3} instead of \V{fix-new-2026Q1}, \V{fix-new-2026Q2} and \V{fix-new-2026Q3}). Computed on
+calendar dates, the break coefficient of the full cyclical model moves from \V{fix-brk-old-LP} to
+\V{fix-brk-new-LP} for output per hour and from \V{fix-brk-old-TFP} to \V{fix-brk-new-TFP} for TFP;
+Tables~\ref{tab:explain} and~\ref{tab:joint} and the decomposition report the corrected numbers.
+Version 7 corrects a second coding error in the same sample, found by a reviewer. With 2025Q4
+missing, the Newey--West sums paired the 86 retained rows by position, so 2025Q3 and 2026Q1 got the
+lag-one weight instead of the lag-two weight, in the observed and the simulated statistics. Pairing by
+calendar distance leaves every point estimate unchanged and moves the uncertainty bounds shown in
+Tables~\ref{tab:explain} and~\ref{tab:joint} by at most \V{hfix-t11max} points
+(computed on unrounded values). The standard error of the output-per-hour break goes from \V{hfix-LP-base-se-old}
+to \V{hfix-LP-base-se-new} without the indicators and from \V{hfix-LP-brk-se-old} to
+\V{hfix-LP-brk-se-new} with them; for TFP with the indicators it goes from \V{hfix-TFP-brk-se-old}
+to \V{hfix-TFP-brk-se-new}. The 87-quarter regressions have no gap and
+are unchanged. Draft v6 also adds, post-hoc and at a reviewer's request, the same-quarter filter averages and the
+filter's end-point check in Section~\ref{sec:shift} and the pretests on observed growth.
+
+The main limits follow from the data. Sixteen post-break quarters can't resolve accelerations of
+plausible size or differences of half a point. All series are single vintages; a revision check
+that holds the endpoint fixed across vintages and then extends it is left for the next version,
+and the results could change with the annual revisions. The calibration rests on null models fitted
+to 2005--22; AIC selects white noise in most of them, and the four variants agree closely. The capital
+bridge keeps asymptotic intervals. The survey conversion from
+hours saved to output is the authors' model, not a measurement. The industry sample misses most
+services.
+
+\section{Conclusion}\label{sec:conclusion}
+
+US productivity growth since late 2022 has been fast by the standard of 2005--2022 and ordinary by
+postwar standards: in point estimates it is close to the fast eras and above the slow ones. The data can't yet separate an
+AI contribution of the size most forecasts expect from none. Workers report saving about \V{rps-s0826}\% of their hours
+with generative AI, which the survey authors' conversion puts at \V{rps-range-lo}--\V{rps-range-hi}
+points a year of labor productivity so far, a fraction of the roughly \V{shiftmde-LP} points a year
+the aggregate data can reliably detect. Whether AI lifts growth further will take more years of data, and
+microdata that link adoption to measured output, to see.
+
+\appendix
+\FloatBarrier
+\section{Additional results}\label{app:extra}
+
+\begin{table}[h]\centering\scriptsize
+\caption{Calibrated results under four null models}\label{tab:dgp}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{lccccccccc}\toprule
+& \multicolumn{3}{c}{Output per hour} & \multicolumn{3}{c}{TFP} & \multicolumn{3}{c}{Util.-adj.\ TFP} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Null model (AR orders) & $p$ shift & slope [90\%] & 80\% at & $p$ shift & slope [90\%] & 80\% at & $p$ shift & slope [90\%] & 80\% at \\\midrule
+\tabin{tab_dgp.tex}\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{0.97\linewidth}{\footnotesize \V{reps} simulations each; ``80\% at'' is the true
+slope with 80\% power at a calibrated 10\% size. Post-hoc.}
+\end{table}
+
+\begin{table}[h]\centering\scriptsize
+\caption{Industry regressions: robustness, primary exposure measure, points a year per SD [90\%]}\label{tab:ind}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}\toprule
+Specification & Weighted by 2019 hours & $n$ & Unweighted & $n$ \\\midrule
+\tabin{tab_ind.tex}\bottomrule
+\end{tabular}
+\par\smallskip\parbox{0.97\linewidth}{\footnotesize HC3 unless stated; sector-clustered rows use CR1
+with \V{ind-G} NAICS sectors and a wild cluster bootstrap (Rademacher, null imposed, all
+\V{wild3-draws} sign vectors; weighted by transforming with $\sqrt{w}$). \V{ind-nfile} industries in the
+file; \V{ind-ndrop} without 2025 data are dropped: \V{ind-dropped-names}. Post-hoc except the first and fourth rows.}
+\end{table}
+
+
+\FloatBarrier
+\paragraph{The cyclical-regression model, in full.} Tables~\ref{tab:explain} and~\ref{tab:joint}
+estimate three equations by ordinary least squares. The break model is
+\begin{equation}
+g_t = \alpha + \delta\,\ind[t \ge \text{2022Q4}] + \sum_{k \in P} \gamma_k\,\mathrm{Pandemic}_{k,t} + \varepsilon_t,
+\label{eq:cycbreak}
+\end{equation}
+with $\mathrm{Pandemic}_{k,t} = \ind[t = k]$, one dummy for each of the seven pandemic quarters
+$P = \{$2020Q2, 2020Q3, 2020Q4, 2021Q1, 2021Q2, 2021Q3, 2021Q4$\}$. The
+full model for output per hour adds the three indicators,
+\begin{equation}
+g^{\mathrm{LP}}_t = \alpha + \delta\,\ind[t \ge \text{2022Q4}] + \sum_{k \in P} \gamma_k\,\mathrm{Pandemic}_{k,t}
++ \beta_1\,\Delta U4_t + \beta_2\,\mathrm{CD}_t + \beta_3\,\mathrm{UTIL}_t + \varepsilon_t,
+\label{eq:cyclp}
+\end{equation}
+and the TFP version leaves out capital deepening, which is not part of TFP:
+\begin{equation}
+g^{\mathrm{TFP}}_t = \alpha + \delta\,\ind[t \ge \text{2022Q4}] + \sum_{k \in P} \gamma_k\,\mathrm{Pandemic}_{k,t}
++ \beta_1\,\Delta U4_t + \beta_3\,\mathrm{UTIL}_t + \varepsilon_t.
+\label{eq:cyctfp}
+\end{equation}
+Here $\alpha$ is the intercept (not the capital share) and $\delta$ the break, both in points a year,
+and \eqref{eq:cycbreak} is \eqref{eq:break} on this sample.
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item $g_t = 400\,\Delta\ln X_t$, percent a year: $X$ is BLS nonfarm business output per hour
+(PRS85006093) for $g^{\mathrm{LP}}$ and \citet{fernald2014}'s business-sector TFP for $g^{\mathrm{TFP}}$.
+\item $\Delta U4_t = u_t - u_{t-4}$, in percentage points, where $u_t$ is the quarterly mean of the
+monthly unemployment rate $100\,(1 - \text{employment}/\text{labor force})$ from the household survey,
+for quarters with all three months. The difference is taken on calendar quarters. $u_{\text{2025Q4}}$
+is missing (no October 2025 survey), so $\Delta U4_{\text{2025Q4}}$ is missing, and from 2026Q4 on
+$\Delta U4_{\text{2026Q4}}$ would be too. $\beta_1$ is in points a year per percentage point.
+\item $\mathrm{CD}_t = \alpha^K_t\,(g^K_t - g^H_t)$, in points a year, same quarter as $g_t$, where
+$\alpha^K_t$ is Fernald's capital share and $g^K_t$ and $g^H_t$ are Fernald's annualized growth rates of
+capital input and hours, in percent a year.
+\item $\mathrm{UTIL}_t$ is Fernald's annualized growth of factor utilization, percent a year, same
+quarter as $g_t$.
+\end{itemize}
+The sample is 2005Q1--2026Q3 without 2025Q4: $n = \V{J-LP-n}$ quarters, \V{J-LP-npost-w} of them from
+2022Q4 on, for every equation, so the break model and the full models are compared on the same
+quarters. With $x_t$ the regressors of quarter $t$, $\hat e_t$ the residual and $\tau_t$ the quarter's
+calendar position, the Newey--West(4) covariance is
+\begin{equation}
+\hat V = Q^{-1}\Big[\sum_{s,t} w(\tau_t - \tau_s)\,x_t \hat e_t \hat e_s x_s'\Big]Q^{-1},
+\qquad Q = \sum_t x_t x_t', \qquad w(j) = \max\{0,\, 1 - |j|/5\},
+\label{eq:cycnw}
+\end{equation}
+with no small-sample factor. Because the weight depends on calendar distance, 2025Q3 and 2026Q1 are
+two lags apart (weight 0.6). Asymptotic 90\% intervals are $\hat\beta_j \pm 1.645\,\hat s_j$, with
+$\hat s_j^2$ the $j$th diagonal element of $\hat V$. For the calibrated intervals the regressors are
+held fixed at their observed values. Growth is simulated \V{reps} times from each null autoregression
+of Section~\ref{sec:methods} (no break, $\delta = \beta = 0$) along the full 2005Q1--2026Q3 calendar
+path. 2025Q4 is then dropped, and \eqref{eq:cycbreak}--\eqref{eq:cyctfp} and \eqref{eq:cycnw} are
+recomputed on the same quarters. The critical value $c_j$ is the 90\% quantile of the simulated
+$|\hat\beta^*_j/\hat s^*_j|$, and the interval is $\hat\beta_j \pm c_j\,\hat s_j$. The joint test uses
+$W = \hat\beta_J'\hat V_{JJ}^{-1}\hat\beta_J$ for the indicator coefficients $J$, with its calibrated $p$
+the share of simulated $W^*$ at or above the observed value. Reported results use the fill null; the
+other three nulls are summarized in the note to Table~\ref{tab:joint}.
+
+\begin{table}[h]\centering\scriptsize
+\caption{Cyclical regressors entered together: coefficients, points a year per unit [90\% intervals]}\label{tab:joint}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{lcccccc}\toprule
+& \multicolumn{3}{c}{Output per hour} & \multicolumn{3}{c}{TFP} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Term & Coef. & [asy.] & [calibrated] & Coef. & [asy.] & [calibrated] \\\midrule
+\tabin{tab_joint.tex}\bottomrule
+\end{tabular}}
+\par\smallskip\parbox{0.97\linewidth}{\footnotesize Same model and \V{J-LP-n} quarters as
+Table~\ref{tab:explain}, equations \eqref{eq:cyclp} and \eqref{eq:cyctfp} (2005Q1--2026Q3 without 2025Q4;
+pandemic dummies; Newey--West(4)). Asymptotic intervals use Newey--West HAC standard errors with 4 lags
+(Bartlett kernel, lag products on calendar distances); calibrated intervals are the estimate
+$\pm$ the simulated null critical value times that standard error, from the null models of
+Section~\ref{sec:methods}. Only these two models are reported, as fixed before estimation; no
+regressor is dropped after seeing its significance, since such a selection step would bias the
+remaining coefficients and make the refit's intervals too narrow. Capital
+deepening is not part of TFP and is left out of the TFP model. Calibration: the observed regressors are
+held fixed; growth is simulated from the unconditional autoregressive null (no break, every regressor
+coefficient zero) on the full 2005Q1--2026Q3 path, and 2025Q4 is dropped afterwards, as in the data;
+the observed and simulated Newey--West sums both pair observations by calendar distance. The restricted
+model for the joint test is the break model (indicator coefficients zero). The true indicator coefficients
+are set to zero in the simulation (the simulated estimates vary across draws), so each simulated $t$ is
+centered on its own zero generating value, and the estimate $\pm$ the
+critical value times the standard error inverts that test. The joint test of the indicator coefficients
+is unchanged by adding the intercept, break or pandemic columns to growth, so the null's mean and break
+don't matter. The four null models vary only
+the process for growth; the joint behavior of the indicators and the growth innovations is not modeled,
+so the calibrated $p$-values are conditional on the indicator paths. Calibrated intervals and $p$ use the
+fill null model and the same \V{reps} draws as Table~\ref{tab:dgp}; across the four null models the
+calibrated $p$ of the joint test runs from \V{J-LP-wpcmin} to \V{J-LP-wpcmax} (output per hour) and
+\V{J-TFP-wpcmin} to \V{J-TFP-wpcmax} (TFP). The reduction is the break-only coefficient minus the joint
+one. Adjusted $R^2$ outside the pandemic quarters leaves out the seven quarters the dummies fit
+exactly. Post-hoc.}
+\end{table}
+
+\paragraph{Cyclical regressors together.} Table~\ref{tab:joint} enters the cyclical regressors
+jointly. As a set they improve the fit outside the pandemic quarters substantially (the joint Wald
+test is in Table~\ref{tab:explain}). Individually they are noisier. For output per hour the
+unemployment change has the largest coefficient, \V{J-LP-du} points per point of unemployment
+change; capital deepening (\V{J-LP-cd}) and utilization (\V{J-LP-u}) enter with negative
+coefficients. Capital
+deepening contains $-\alpha\,\Delta\ln H$, so it moves with hours and unemployment, and the three
+regressors share much of their variation. For TFP utilization enters at \V{J-TFP-u} points per
+point, and the unemployment change's coefficient is noisy (Table~\ref{tab:joint}).
+
+Substantively, what matters is how far they move the shift. Its reduction splits exactly into
+coefficient times the regressor's own post-2022Q4 shift (the omitted-variable identity). For output
+per hour the unemployment change accounts for \V{J-LP-ct-du} points (\V{J-LP-cs-du}\% of the
+break-only shift), offset by capital deepening (\V{J-LP-ct-cd}, \V{J-LP-cs-cd}\%) and utilization
+(\V{J-LP-ct-u}, \V{J-LP-cs-u}\%), for a net \V{J-LP-db} points (\V{J-LP-dbsh}\%; the terms are
+rounded, and unrounded they sum to \V{J-LP-db3}). For TFP the unemployment change and utilization take \V{J-TFP-ct-du} and \V{J-TFP-ct-u}
+points (\V{J-TFP-cs-du}\% and \V{J-TFP-cs-u}\%), \V{J-TFP-db} in all (\V{J-TFP-dbsh}\%). So the set
+improves the fit meaningfully even where single coefficients are noisy, yet leaves most of the shift
+in place: about nine-tenths for output per hour and three-quarters for TFP. These regressors are
+endogenous and two are parts of the accounting identities, so these splits describe co-movement,
+not attribution.
+
+\paragraph{Trend filters.} Before the plan we computed the boosted HP trends in
+Figures~\ref{fig:filters}--\ref{fig:filterstfp}, the original two-sided HP filter \citep[$\lambda = 1600$;][]{hodrick1997}
+and the \citet{hamilton2018} regression filter ($h = 8$, $p = 4$, on log levels). The two-sided HP trend
+smears the shift backward and flattens it at the end: for output per hour it is already
+\V{flt-LP-hp22}\% in 2022Q4 and only \V{flt-LP-hp}\% in 2026Q3. Hamilton's trend is a
+two-year-ahead forecast from past data, so with frozen coefficients and a fixed data vintage it needs no
+future observations (re-estimating the coefficients or revised data can still change past fitted
+values), but its quarterly trend growth
+is \V{flt-LP-hamsd} times as volatile as the data for output per hour and \V{flt-TFP-hamsd} times for TFP
+(since 2005, outside the pandemic), so it adds little beside the break model. The boosted HP filter
+stops after \V{flt-LP-iter} iterations for output per hour and \V{flt-TFP-iter} for TFP.
+
+\subsection{Stationarity pretests}\label{app:unitroots}
+All break and regime tests use quarterly growth rates, because the
+log levels behave like unit-root series and the growth rates like stationary ones
+(Table~\ref{tab:unitroots}). We use the augmented Dickey--Fuller test \citep{dickey1979, said1984}, with
+a constant for growth and a constant and trend for log levels and the lag order chosen by AIC up to
+$\lceil 12(n/100)^{1/4}\rceil$ (\V{ur-LP-2005-g-max} lags since 2005, \V{ur-LP-1947-g-max} since 1947),
+and the KPSS test of stationarity \citep{kwiatkowski1992} with the same deterministic terms. For output
+per hour since 2005, the ADF statistic is \V{ur-LP-2005-l-adf} for the log level ($p = \V{ur-LP-2005-l-adfp}$)
+and \V{ur-LP-2005-g-adf} for growth ($p = \V{ur-LP-2005-g-adfp}$), and the KPSS statistic for growth is
+\V{ur-LP-2005-g-kpss} ($p$ \V{ur-LP-2005-g-kpssp}). On the full sample since 1947, growth has an ADF
+statistic of \V{ur-LP-1947-g-adf} ($p$ \V{ur-LP-1947-g-adfp}), but its KPSS statistic is
+\V{ur-LP-1947-g-kpss} ($p = \V{ur-LP-1947-g-kpssp}$; TFP \V{ur-TFP-1947-g-kpss}). For these pretests
+only, the seven pandemic growth rates are replaced by a linear interpolation of the growth rates
+(not of log levels). With interpolated growth, the KPSS rejection is evidence against a single
+constant mean over 1947--2026. With the observed growth rates, the ADF statistic is
+\V{ur-LP-1947-go-adf} since 1947 and \V{ur-LP-2005-go-adf} since 2005 ($p = \V{ur-LP-2005-go-adfp}$),
+so the rejection of a unit root survives, but the full-sample KPSS statistic falls to
+\V{ur-LP-1947-go-kpss} ($p$ \V{ur-LP-1947-go-kpssp}; TFP \V{ur-TFP-1947-go-kpss}, $p = \V{ur-TFP-1947-go-kpssp}$),
+because the pandemic swings inflate the long-run variance; the statistics depend on the treatment of
+those quarters. We read the pretests as diagnostics. They support working in growth rates, the
+quantity the question is about, but ADF and KPSS rejections are both compatible with a mean that
+changes over time; they don't date breaks or identify a unique process.
+
+\begin{table}[tbp]\centering\scriptsize
+\caption{Stationarity pretests}\label{tab:unitroots}
+\begin{tabular}{lllccccc}\toprule
+Series & Form & Sample & ADF stat. & ADF $p$ & Lags & KPSS stat. & KPSS $p$ \\\midrule
+\tabin{tab_unit_roots.tex}\bottomrule
+\end{tabular}
+\par\smallskip\parbox{0.92\linewidth}{\footnotesize ADF null: unit root; KPSS null: (level or trend)
+stationarity. Growth: constant; log levels: constant and trend. ``Interp.'': the seven pandemic growth
+rates replaced by linear interpolation of growth; ``observed'': no interpolation (added in draft v6). ADF lags by AIC; KPSS bandwidth by the
+data-dependent rule; KPSS $p$-values are interpolated from the published table and bounded to
+[0.01, 0.10]. Log levels are cumulated log differences. Code: \texttt{analysis/prod\_unit\_roots.py}.}
+\end{table}
+
+\FloatBarrier
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

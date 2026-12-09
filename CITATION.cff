@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper."
+title: "US Productivity since ChatGPT: Back to the Postwar Pace"
+type: software
+authors:
+  - family-names: Kolodziej
+    given-names: Marek
+version: "8.4"
+date-released: 2026-12-08
+license: [MIT, CC-BY-4.0]
+repository-code: "https://github.com/mkolod/productivity-since-chatgpt"
+# doi: 10.5281/zenodo.XXXXXXX   (placeholder, added after the Zenodo release)
+preferred-citation:
+  type: article
+  title: "US Productivity since ChatGPT: Back to the Postwar Pace"
+  authors:
+    - family-names: Kolodziej
+      given-names: Marek
+  year: 2026
+  notes: "SSRN working paper; link forthcoming"

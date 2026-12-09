@@ -1,0 +1,133 @@
+# US Productivity since ChatGPT: Back to the Postwar Pace
+
+Data, code and paper sources for Marek Kolodziej, *US Productivity since ChatGPT: Back to the Postwar Pace*
+(2026, version 8.4).
+
+**Summary.** US labor productivity has grown fast since ChatGPT's release in late 2022: output per hour in the
+nonfarm business sector rose 2.67% a year from 2022Q4 to 2026Q3, 1.37 percentage points a year faster than its
+1.29% pace in 2005–2022. That is close to the fast postwar eras (2.76% a year in 1947–73, 2.87% in 1995–2004),
+so the recent pace is ordinary by postwar standards. With 16 quarters of data, the series can only reveal a shift of
+about 2.1 points a year, so they cannot yet separate an AI contribution of the size forecasters expect (a few
+tenths of a point a year) from none. This is an exploratory analysis.
+
+- Paper (SSRN): `https://ssrn.com/abstract=XXXXXXX` *(placeholder)*
+- Archive (Zenodo): `https://doi.org/10.5281/zenodo.XXXXXXX` *(placeholder)*
+
+## How to cite
+
+```bibtex
+@unpublished{kolodziej2026productivity,
+  author = {Kolodziej, Marek},
+  title  = {{US} Productivity since {ChatGPT}: Back to the Postwar Pace},
+  year   = {2026},
+  note   = {SSRN working paper (link forthcoming). Code and data: https://github.com/mkolod/productivity-since-chatgpt}
+}
+```
+
+`CITATION.cff` has the same information for GitHub's "Cite this repository" button.
+
+## Repository map
+
+| Folder | Contents |
+|--|--|
+| `productivity_since_chatgpt/paper/` | the paper (`paper.tex`), generated numbers (`numbers.tex`), generated tables (`tab_*.tex`), references |
+| `productivity_since_chatgpt/submissions/` | the SSRN version and the journal versions (named and blind) |
+| `productivity_since_chatgpt/popsci/` | two plain-language versions |
+| `productivity_since_chatgpt/analysis/` | analysis scripts, `output/` (every estimate the paper uses), `figures/`, `figures.R`, `make_macros.py` |
+| `productivity_since_chatgpt/METHODS.md` | each method in the paper mapped to its script and output |
+| `src/productivity/` | shared loaders and helpers (Python package) |
+| `tests/` | unit tests |
+| `config/` | data sources with URLs and terms (`sources.yaml`), paths, settings for the exposure measures |
+| `docs/notes/` | the analysis plan and the results notes, written as the work went |
+| `R/`, `renv/` | figure style and the pinned R environment |
+| `DECISIONS.md`, `WITHHELD.json` | the author's decisions for this paper; the files left out of the repository |
+
+## Requirements and setup
+
+- Python ≥ 3.11 and [uv](https://docs.astral.sh/uv/). `uv sync --locked --extra dev` installs the exact versions in `uv.lock`.
+- R 4.6 with `renv` (`Rscript -e 'renv::restore()'`), only to redraw the figures; the committed figures are used otherwise.
+- [Tectonic](https://tectonic-typesetting.github.io/) to build the PDFs.
+- The plain-language versions and the figures use the font Source Sans 3 (SIL Open Font License 1.1; Google Fonts
+  or github.com/adobe-fonts/source-sans). Install it as a user font before building `popsci/*.tex`; they do not
+  compile without it. The paper and its submission versions need no extra font.
+
+## Reproduce
+
+**Quick check (no raw data needed, under a minute):** regenerate the paper's numbers and tables from the
+committed outputs and build the paper.
+
+```bash
+uv sync --locked --extra dev
+.venv/bin/python -m pytest tests -q                     # ~5 s
+cd productivity_since_chatgpt/analysis && PYTHONPATH=../../src:. ../../.venv/bin/python make_macros.py
+git status --short ../paper                             # empty: numbers.tex and tables are byte-identical
+cd ../paper && tectonic -X compile paper.tex            # ~1 min per PDF
+```
+
+**Full run from raw data.** Download the public sources listed below into `data/raw/<source>/<date>/` (the exact
+paths are at the top of each script), then run, from the repository root (about 2–3 minutes in total; the slowest
+scripts are marked):
+
+```bash
+PYTHONPATH=src .venv/bin/python productivity_since_chatgpt/analysis/prod_analysis.py
+cd productivity_since_chatgpt/analysis && PYTHONPATH=../../src:. ../../.venv/bin/python prod_industry.py
+PYTHONPATH=../../src:. ../../.venv/bin/python prod_context.py
+PYTHONPATH=../../src:. ../../.venv/bin/python prod_size_check.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=../../src:. ../../.venv/bin/python prod_calibrated.py   # ~30 s
+PYTHONPATH=../../src:. ../../.venv/bin/python prod_v2_checks.py
+PYTHONPATH=../../src:. ../../.venv/bin/python prod_industry_robust.py
+PYTHONPATH=../../src:. ../../.venv/bin/python prod_rps.py
+PYTHONPATH=../../src:. ../../.venv/bin/python prod_unit_roots.py
+PYTHONPATH=../../src:. ../../.venv/bin/python prod_filters.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=../../src:. ../../.venv/bin/python prod_v5_joint.py   # ~5 s
+PYTHONPATH=../../src:. ../../.venv/bin/python prod_analysis.py E   # Table 7 only (v6)
+PYTHONPATH=../../src:. ../../.venv/bin/python prod_v6_du4_fix.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=../../src:. ../../.venv/bin/python prod_v7_hac_fix.py
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=../../src:. ../../.venv/bin/python prod_v3_checks.py   # ~1 min
+../../.venv/bin/python make_macros.py
+cd ../..
+Rscript productivity_since_chatgpt/analysis/figures.R productivity_since_chatgpt/analysis   # from repo root
+cd productivity_since_chatgpt/paper && tectonic -X compile paper.tex
+```
+
+Download scripts are not included: each source is a single public file or page, listed with its URL in
+`config/sources.yaml`.
+
+## Data
+
+Raw data are not redistributed; derived estimates are in `productivity_since_chatgpt/analysis/output/`.
+
+| Source | Used for | Terms |
+|--|--|--|
+| BLS productivity and costs (`download.bls.gov/pub/time.series/pr/`) | output per hour, nonfarm business | US government work, public domain; cite BLS |
+| BLS detailed industry productivity (`download.bls.gov/pub/time.series/ip/`) | industry regressions | public domain; cite BLS |
+| San Francisco Fed quarterly TFP (Fernald) | TFP, utilization-adjusted TFP | reproduction allowed with credit, not for private gain (SF Fed site policies) |
+| FRED (St. Louis Fed): employment, labor force, interest rates and other cyclical series | cyclical regressors | underlying public-domain series; FRED asks users to cite the source |
+| Census Business Trends and Outlook Survey, AI use | AI adoption context | public domain; cite the Census Bureau |
+| Anthropic Economic Index | AI use by task, context | as stated by the publisher |
+| Occupation exposure (Eloundou et al. 2024; Webb 2020) | industry exposure measures | pre-built file, see below; cite the original authors |
+| Real-Time Population Survey (Bick, Blandin and Deming; St. Louis Fed) | survey cross-check | withheld, see below |
+
+**Exposure input.** The industry regressions read a pre-built occupation exposure file
+(`data/interim/derived/exposure_occ2010.parquet`, sha256 pinned in `config/exposure.yaml`), built in an earlier study
+from the published Eloundou et al. and Webb measures. Its build code is not part of this repository; the
+regression estimates are in `analysis/output/`.
+
+**Withheld files.** Nine files with wave- and occupation-level tabulations of the Real-Time Population Survey are
+left out of every commit until redistribution is agreed. `WITHHELD.json` lists them with their sha256. To rebuild
+them, download the St. Louis Fed's GenAI tracker workbook (Real-Time Population Survey) and the FRED series
+`RPSGENAITSALL` and `RPSGENAIASSISTWRKHRSALL`, then run `prod_rps.py`. Without them, `prod_rps.py` cannot run and
+the occupation example and one standard-error ratio cannot be recomputed; `make_macros.py` and `prod_v3_checks.py`
+then keep the stored values, and the aggregates the paper quotes remain in `analysis/output/rps_summary.json`. The national wave-level values in `analysis/output/v3_survey_timing.csv` and `v3_checks.json` are the
+published FRED series `RPSGENAITSALL`.
+
+## Licence
+
+One `LICENSE` file: MIT for the code; CC BY 4.0 for the paper text, figures, tables, derived estimates and
+documentation. Third-party data keep their own terms (table above).
+
+## AI assistance
+
+As the paper states, the author used an AI assistant (Claude, Anthropic) for coding and drafting and reviewed all
+content; commits written with it carry a `Co-Authored-By: Claude` line. The second plain-language version also
+draws on an external draft written with ChatGPT, as that version and its commit messages state.

@@ -1,0 +1,42 @@
+.env
+.env.*
+!.env.example
+*.swp
+*.swo
+*~
+.venv/
+__pycache__/
+*.pyc
+renv/library
+data/raw/*
+data/interim/*
+data/processed/*
+data/external/licensed/*
+!data/**/.gitkeep
+logs/
+*.aux
+*.log
+*.out
+*.toc
+.ipynb_checkpoints/
+
+# Manual downloads dropped in the repo root before they are filed under data/raw
+/*.zip
+
+# Paper PDFs are build outputs, never committed
+productivity_since_chatgpt/paper/*.pdf
+
+# Local tool builds
+.local/
+
+# LaTeX build artifacts of the papers
+productivity_since_chatgpt/paper/*.bbl
+productivity_since_chatgpt/paper/*.out
+productivity_since_chatgpt/paper/*.log
+
+# Submission builds: sources committed, PDFs are build outputs
+productivity_since_chatgpt/submissions/*/*.pdf
+productivity_since_chatgpt/submissions/*/*.bbl
+productivity_since_chatgpt/submissions/*/*.out
+productivity_since_chatgpt/submissions/*/*.log
+productivity_since_chatgpt/submissions/*/*.blg
