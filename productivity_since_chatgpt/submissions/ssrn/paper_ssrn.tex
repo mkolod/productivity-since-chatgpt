@@ -1,5 +1,7 @@
 % SSRN preprint: version 8.4 with an SSRN title page (JEL codes, keywords), the AI disclosure
 % in the title footnote. Body otherwise identical to ../../paper/paper.tex (v8.4).
+% v8.5 (10 Dec 2026): BLS output per hour updated to the 8 December 2026 release (BLS Public Data API pull,
+% 9 December 2026); only 2026Q3 changed; every number regenerated from code; seven reference fixes.
 % v8.4: the stationarity pretests (ADF/KPSS text and table) moved from Methods to an appendix subsection; no numbers changed.
 % All numbers come from ../../paper/numbers.tex and ../../paper/tab_*.tex (shared; nothing duplicated).
 % Render (from this directory): tectonic -k paper_ssrn.tex
@@ -35,7 +37,7 @@
 break test and the comparisons with 1947--2004 and 1995--2004 were seen before the analysis plan
 for everything else was written, and the calibrated inference, the robustness checks and the survey
 cross-check were added after two rounds of external reviews (Section~\ref{sec:disclose}). AI disclosure: the author used an AI assistant (Claude, Anthropic) for coding and drafting and reviewed all content, for which the author is responsible.}}
-\date{Version 8.4, 7 December 2026}
+\date{Version 8.5, 10 December 2026}
 
 \begin{document}
 \maketitle
@@ -112,7 +114,11 @@ forecasts; and a bottom-up cross-check from the Real-Time Population Survey (RPS
 \section{Data}\label{sec:data}
 
 Output per hour is the BLS nonfarm business series PRS85006093, 1947Q1--2026Q3, from the BLS
-Productivity and Costs database (pulled 29 November 2026). TFP and its components come from
+Productivity and Costs program, as published in the 8 December 2026 release (pulled through the BLS
+Public Data API on 9 December 2026). Version 8.4 used a 29 November 2026 pull; the two vintages are
+identical in every quarter except 2026Q3, which BLS revised up (the index from 121.922 to 122.317), so
+four-quarter growth in 2026Q3 rises from 2.04\% to 2.36\% (log changes) and the 2022Q4--2026Q3
+rate from 2.67\% to \V{post-LP}\% a year. TFP and its components come from
 \citet{fernald2014}'s quarterly series for the US business sector, vintage of 6 November 2026, also
 to 2026Q3. Fernald's file provides output and hours growth, capital input growth (also by asset),
 labor composition, the capital share $\alpha$, TFP growth, a utilization estimate and

@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: Kolodziej
     given-names: Marek
-version: "8.4"
-date-released: 2026-12-08
+version: "8.5"
+date-released: 2026-12-10
 license: [MIT, CC-BY-4.0]
 repository-code: "https://github.com/mkolod/productivity-since-chatgpt"
 doi: 10.5281/zenodo.24992792

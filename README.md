@@ -94,8 +94,11 @@ Rscript productivity_since_chatgpt/analysis/figures.R productivity_since_chatgpt
 cd productivity_since_chatgpt/paper && tectonic -X compile paper.tex
 ```
 
-Download scripts are not included: each source is a single public file or page, listed with its URL in
-`config/sources.yaml`.
+Download scripts are not included, with one exception: each source is a single public file or page, listed with its URL in
+`config/sources.yaml`. Since version 8.5, output per hour (BLS PRS85006093) comes from the BLS Public Data API:
+`productivity_since_chatgpt/analysis/fetch_bls_api.py` pulls it (v2 with a free BLS registration key in `BLS_API_KEY`,
+otherwise v1) into `data/raw/bls_productivity/<date>/` and writes the file the analysis reads. The version 8.5 pull
+(9 December 2026, after the 8 December release) matches the earlier bulk file in every quarter except the revised 2026Q3.
 
 ## Data
 
@@ -103,7 +106,7 @@ Raw data are not redistributed; derived estimates are in `productivity_since_cha
 
 | Source | Used for | Terms |
 |--|--|--|
-| BLS productivity and costs (`download.bls.gov/pub/time.series/pr/`) | output per hour, nonfarm business | US government work, public domain; cite BLS |
+| BLS productivity and costs (Public Data API, `api.bls.gov`, series PRS85006093; release of 8 December 2026) | output per hour, nonfarm business | US government work, public domain; cite BLS |
 | BLS detailed industry productivity (`download.bls.gov/pub/time.series/ip/`) | industry regressions | public domain; cite BLS |
 | San Francisco Fed quarterly TFP (Fernald) | TFP, utilization-adjusted TFP | reproduction allowed with credit, not for private gain (SF Fed site policies) |
 | FRED (St. Louis Fed): employment, labor force, interest rates and other cyclical series | cyclical regressors | underlying public-domain series; FRED asks users to cite the source |

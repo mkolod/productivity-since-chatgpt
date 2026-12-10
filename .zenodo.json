@@ -22,5 +22,5 @@
     }
   ],
   "description": "Replication package for Kolodziej (2026), 'US Productivity since ChatGPT: Back to the Postwar Pace', SSRN working paper 7802720. Code under MIT; paper text, figures and documentation under CC BY 4.0 (see LICENSE).",
-  "version": "8.4.1"
+  "version": "8.5"
 }

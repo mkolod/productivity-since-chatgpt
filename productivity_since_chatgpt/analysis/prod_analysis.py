@@ -29,7 +29,9 @@ BREAK = pd.Period("2022Q4", "Q")
 PAND = list(pd.period_range("2020Q2", "2021Q4", freq="Q"))
 START = pd.Period("2005Q1", "Q")
 FERNALD = RAW / "sffed_tfp/2026-11-12/quarterly_tfp.xlsx"
-BLS_PR = RAW / "bls_productivity/2026-11-29/pr.data.1.AllData"
+# BLS Public Data API pull after the 8 Dec 2026 release (fetch_bls_api.py); identical to the
+# 2026-11-29 bulk vintage (pr.data.1.AllData) in every quarter except the revised 2026Q3.
+BLS_PR = RAW / "bls_productivity/2026-12-09/pr.data.PRS85006093.api.tsv"
 REGIMES = {"1947-73": ("1947Q2", "1972Q4"), "1947-2004": ("1947Q2", "2004Q4"),
            "1973-95": ("1973Q1", "1994Q4"), "1995-2004": ("1995Q1", "2004Q4"),
            "2005-22": ("2005Q1", "2022Q3")}

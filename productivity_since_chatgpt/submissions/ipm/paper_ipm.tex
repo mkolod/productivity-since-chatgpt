@@ -112,7 +112,11 @@ forecasts; and a bottom-up cross-check from the Real-Time Population Survey (RPS
 \section{Data}\label{sec:data}
 
 Output per hour is the BLS nonfarm business series PRS85006093, 1947Q1--2026Q3, from the BLS
-Productivity and Costs database (pulled 29 November 2026). TFP and its components come from
+Productivity and Costs program, as published in the 8 December 2026 release (pulled through the BLS
+Public Data API on 9 December 2026). Version 8.4 used a 29 November 2026 pull; the two vintages are
+identical in every quarter except 2026Q3, which BLS revised up (the index from 121.922 to 122.317), so
+four-quarter growth in 2026Q3 rises from 2.04\% to 2.36\% (log changes) and the 2022Q4--2026Q3
+rate from 2.67\% to \V{post-LP}\% a year. TFP and its components come from
 \citet{fernald2014}'s quarterly series for the US business sector, vintage of 6 November 2026, also
 to 2026Q3. Fernald's file provides output and hours growth, capital input growth (also by asset),
 labor composition, the capital share $\alpha$, TFP growth, a utilization estimate and
