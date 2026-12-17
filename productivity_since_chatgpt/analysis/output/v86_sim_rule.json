@@ -1,0 +1,37 @@
+{
+ "limit": 0.286,
+ "late_candidates": "2023Q3-2025Q4",
+ "reps": 20000,
+ "rows": [
+  {
+   "series": "bls_lp",
+   "late_share_S1": 0.55155,
+   "late_share_S2": 0.29865,
+   "last_candidate_share_S1": 0.18925,
+   "last_candidate_share_S2": 0.05655
+  },
+  {
+   "series": "dtfp",
+   "late_share_S1": 0.536,
+   "late_share_S2": 0.30185,
+   "last_candidate_share_S1": 0.18025,
+   "last_candidate_share_S2": 0.0576
+  },
+  {
+   "series": "dtfp_util",
+   "late_share_S1": 0.5432,
+   "late_share_S2": 0.2949,
+   "last_candidate_share_S1": 0.1862,
+   "last_candidate_share_S2": 0.05755
+  },
+  {
+   "series": "fernald_dLP",
+   "late_share_S1": 0.56105,
+   "late_share_S2": 0.29815,
+   "last_candidate_share_S1": 0.20165,
+   "last_candidate_share_S2": 0.05955
+  }
+ ],
+ "any_series_over_limit": true,
+ "primary": "S2"
+}

@@ -8,7 +8,7 @@
   "dLP=CD+LC+dtfp": 1.0658141036401503e-14,
   "dtfp=dutil+dtfp_util": 4.440892098500626e-15
  },
- "identity_resid_mean_2005_22": -2.329416002811673e-16,
- "A_sum_of_component_shifts": 1.4349786070207518,
- "A_dLP_shift": 1.4349786070207515
+ "identity_resid_mean_2005_22": -9.06454098010416e-17,
+ "A_sum_of_component_shifts": 1.5006703247755642,
+ "A_dLP_shift": 1.5006703247755637
 }

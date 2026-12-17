@@ -7,7 +7,7 @@ pr.data.1.AllData (series_id, year, period, value, footnote_codes), which prod_a
 Each file is logged with URL (no key), time and SHA-256 in data/provenance.jsonl.
 
 Run: python fetch_bls_api.py --raw <data/raw> --date YYYY-MM-DD [--compare <old AllData file>]
-The key is never printed or saved; the User-Agent names the program and a contact address.
+The key is never printed or saved; the User-Agent names the project repository.
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ SOURCE = "bls_productivity"
 Y0, Y1 = 1947, 2026
 V1 = "https://api.bls.gov/publicAPI/v1/timeseries/data/"
 V2 = "https://api.bls.gov/publicAPI/v2/timeseries/data/"
-UA = "ailabor-research/0.1 (+https://github.com/mkolod/productivity-since-chatgpt; contact mkolod@gmail.com)"
+UA = "ailabor-research/0.1 (+https://github.com/mkolod/productivity-since-chatgpt)"
 ROOT = Path(__file__).resolve().parents[2]
 CONVERTED = "pr.data.PRS85006093.api.tsv"
 

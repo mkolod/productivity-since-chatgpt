@@ -13,6 +13,7 @@ import re
 import math
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
@@ -104,7 +105,11 @@ def load():
         # v6: dU4 lag-bug disclosure, prod_v6_du4_fix.py
         FX=json.load(open(OUT / "v6_du4_fix.json")),
         # v7: Newey-West calendar-pairing disclosure, prod_v7_hac_fix.py
-        HF=json.load(open(OUT / "v7_hac_fix.json")))
+        HF=json.load(open(OUT / "v7_hac_fix.json")),
+        # v8.6: extended break-date search, prod_v86_search.py
+        XS=pd.read_csv(OUT / "v86_search.csv"), XP=pd.read_csv(OUT / "v86_path.csv"),
+        XD=pd.read_csv(OUT / "v86_dates.csv"), XW=pd.read_csv(OUT / "v86_power.csv"),
+        XE=pd.read_csv(OUT / "v86_endtest.csv"), XR=json.load(open(OUT / "v86_sim_rule.json")))
 
 
 def cal(C, s, stat, dgp="fill"):
@@ -435,10 +440,65 @@ def values_v5(D) -> dict[str, str]:
             V[f"hfix-{tag}-{key}-se-old"] = f(h["se_old"], 3); V[f"hfix-{tag}-{key}-se-new"] = f(h["se_new"], 3)
             V[f"hfix-{tag}-{key}-clo-old"] = f(h["lo_old"]); V[f"hfix-{tag}-{key}-chi-old"] = f(h["hi_old"])
             V[f"hfix-{tag}-{key}-clo-new"] = f(h["lo_new"]); V[f"hfix-{tag}-{key}-chi-new"] = f(h["hi_new"])
+    # ---- v8.6: extended break-date search (S2 primary by the pre-set rule, S1 = raw sup-Wald)
+    assert D["XR"]["primary"] == "S2"
+    V["ext-late-S1"] = pct(D["XR"]["rows"][0]["late_share_S1"])
+    V["ext-late-S2"] = pct(D["XR"]["rows"][0]["late_share_S2"])
+    for tag in ["LP", "FLP", "TFP", "UTFP"]:
+        x = ext(D, tag)
+        a, b = x["S2"], x["S1"]
+        V[f"ext-{tag}-date"] = a.date; V[f"ext-{tag}"] = f(a.est); V[f"ext-{tag}-p"] = fp(a.p_family)
+        V[f"ext-{tag}-lo"] = f(a.sim_lo90); V[f"ext-{tag}-hi"] = f(a.sim_hi90)
+        V[f"ext-{tag}-pmin"] = fp(x["S2p"].min()); V[f"ext-{tag}-pmax"] = fp(x["S2p"].max())
+        V[f"ext-{tag}-S1date"] = b.date; V[f"ext-{tag}-S1p"] = fp(b.p_family)
+        V[f"ext-{tag}-25"] = f(x["q25"].est); V[f"ext-{tag}-25p"] = fp(x["q25"].p_pointwise)
+        V[f"ext-{tag}-end"] = fp(x["end"].p_family); V[f"ext-{tag}-near"] = pct(x["near"])
+        V[f"ext-{tag}-nset"] = str(x["nset"])
+    V["ext-ncand"] = str(D["XP"].date.nunique())
+    for size, key in [(1.5, "15"), (2.0, "20"), (3.0, "30")]:
+        w = D["XW"]; w = w[(w.series == "bls_lp") & (w.stat == "S2") & (w.true_date == "2022Q4") & np.isclose(w["shift"], size)]
+        V[f"ext-pow-{key}"] = pct(w.reject10.iloc[0])
+        w = D["XW"]; w = w[(w.series == "bls_lp") & (w.stat == "S2") & (w.true_date == "2025Q1") & np.isclose(w["shift"], size)]
+        V[f"ext-pow25-{key}"] = pct(w.reject10.iloc[0])
     return V
 
 
+def ext(D, tag) -> dict:
+    """One series of the v8.6 search: main-null rows, range over the five nulls, date uncertainty."""
+    k = SER[tag]; S = D["XS"][D["XS"].series == k]; P = D["XP"][(D["XP"].series == k) & (D["XP"].null == "fill")]
+    d = D["XD"][D["XD"].series == k]; sel = pd.Period(d.true_date.iloc[0], "Q")
+    near = [abs((pd.Period(q, "Q") - sel).n) <= 2 for q in d.date]
+    return {"S2": S[(S.stat == "S2") & (S.null == "fill")].iloc[0], "S1": S[(S.stat == "S1") & (S.null == "fill")].iloc[0],
+            "S2p": S[S.stat == "S2"].p_family, "S1p": S[S.stat == "S1"].p_family,
+            "q25": P[P.date == "2025Q1"].iloc[0],
+            "end": D["XE"][(D["XE"].series == k) & (D["XE"].null == "fill")].iloc[0],
+            "near": float(d.share[near].sum()), "nset": int(d.in_90_set.sum())}
+
+
 # ------------------------------------------------------------------ tables
+NAMES3 = {"LP": "Output per hour", "FLP": "Output per hour (Fernald)", "TFP": "TFP", "UTFP": "Util.-adj.\\ TFP"}
+
+
+def tab_search(D):
+    """Table 1: the date search (primary), then the fixed-date test and the shorter searches."""
+    rows = []
+    for tag, nm in NAMES3.items():
+        x = ext(D, tag); a = x["S2"]; c = cal(D["C"], SER[tag], "shift")
+        e = cal(D["C"], SER[tag], "max|t|_8dates"); w = cal(D["C"], SER[tag], "supW_2005")
+        rows.append(f"{nm} & {a.date} & {f(a.est)} & [{f(a.sim_lo90)}, {f(a.sim_hi90)}] & {fp(a.p_family)} & "
+                    f"{f(c.est)} & [{f(c.lo90)}, {f(c.hi90)}] & {fp(c.p_cal)} & {fp(e.p_cal)} & {fp(w.p_cal)} ({w.date}) \\\\")
+    return "\n".join(rows)
+
+
+def tab_extsearch(D):
+    """Appendix: both statistics, the range over five nulls, 2025Q1, the 2026 test, date uncertainty."""
+    rows = []
+    for tag, nm in NAMES3.items():
+        x = ext(D, tag); a, b = x["S2"], x["S1"]
+        rg = lambda p: f"{fp(p.min())}--{fp(p.max())}"  # noqa: E731
+        rows.append(f"{nm} & {a.date} & {fp(a.p_family)} & {rg(x['S2p'])} & {b.date} & {fp(b.p_family)} & {rg(x['S1p'])} & "
+                    f"{f(x['q25'].est)} ({fp(x['q25'].p_pointwise)}) & {fp(x['end'].p_family)} & {pct(x['near'])} & {x['nset']} \\\\")
+    return "\n".join(rows)
 def tab_breaks(D):
     C = D["C"]; rows = []
     names = {"LP": "Output per hour", "TFP": "TFP", "UTFP": "Util.-adj.\\ TFP"}
@@ -626,7 +686,7 @@ def tab_survey_timing(D):
     return "\n".join(rows)
 
 
-TABLES = {"tab_breaks": tab_breaks, "tab_timing": tab_timing, "tab_slope": tab_slope, "tab_regimes": tab_regimes,
+TABLES = {"tab_search": tab_search, "tab_extsearch": tab_extsearch, "tab_breaks": tab_breaks, "tab_timing": tab_timing, "tab_slope": tab_slope, "tab_regimes": tab_regimes,
           "tab_dgp": tab_dgp, "tab_bridge": tab_bridge,
           "tab_ind": tab_ind, "tab_survey_timing": tab_survey_timing,
           "tab_unit_roots": tab_unit_roots, "tab_explain": tab_explain, "tab_joint": tab_joint}

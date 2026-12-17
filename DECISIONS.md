@@ -60,3 +60,18 @@ renamed paths. Entries for other studies are not included; review notes they cit
   The observed-growth full-sample KPSS no longer rejects for output per hour (p ≥ 0.10; TFP p = 0.068);
   reported in §3.
 
+## 2026-12-17: Version 8.6, the data choose the break date (adapted from the author's log)
+
+- The calibrated break-date search replaces the fixed-date test at 2022Q4 as the primary inference; the fixed-date test and
+  the two shorter searches of versions through 8.5 are kept as secondary results.
+- Design fixed before the run: `docs/notes/v86_extended_break_search_design.md`. One search over 2008Q3-2025Q4 selects the
+  date; a separate test covers 2026 and cannot select one. All components use the output-per-hour date.
+- Statistic chosen by a pre-set rule on simulated data: with no break, the raw sup-Wald search picks one of the last ten
+  dates in 55% of draws (limit 28.6%), so the smallest candidate-specific p-value is primary. It still picks them in 30% of draws,
+  slightly above the same limit, which the rule applied only to the raw search. Both are reported.
+- Result, as it came out: output per hour 2022Q4, p 0.159; Fernald's output per hour 2023Q1, 0.121; TFP 2023Q1, 0.206;
+  utilization-adjusted TFP 2008Q3, 0.571. The shift in output per hour is no longer significant at 10%.
+- Fernald's data move to the vintage of 11 December 2026: the TFP shift at 2022Q4 goes from 1.17 to 1.22 points and the
+  utilization-adjusted one from 0.80 to 0.86.
+- Corrections to version 8.5: utilization-adjusted TFP growth is not below every long-run regime (it is above 1973-95), and
+  the statement that no study corrects for the break-date choice now cites Legate-Yang et al. (2026).

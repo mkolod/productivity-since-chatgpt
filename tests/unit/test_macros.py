@@ -190,3 +190,29 @@ def test_v5_two_model_cyclical_tables(files):
     assert "tab_joint.tex" in txt and "tab_explain.tex" in txt
     assert "E-LP-du" not in txt and "J1-" not in txt  # no one-at-a-time numbers
     assert "+ change in unemployment" not in files["tab_explain.tex"]
+
+
+def test_v86_search_values_against_outputs(files):
+    """v8.6: the extended break-date search (prod_v86_search.py); S2 is primary by the pre-set rule."""
+    V = macros(files["numbers.tex"])
+    num = lambda s: float(s.replace("−", "-").lstrip("+"))
+    assert json.loads((ANA / "output/v86_sim_rule.json").read_text())["primary"] == "S2"
+    S = pd.read_csv(ANA / "output/v86_search.csv")
+    for tag, k in [("LP", "bls_lp"), ("TFP", "dtfp"), ("UTFP", "dtfp_util")]:
+        a = S[(S.series == k) & (S.stat == "S2") & (S.null == "fill")].iloc[0]
+        assert V[f"ext-{tag}-date"] == a.date
+        assert num(V[f"ext-{tag}-p"]) == pytest.approx(a.p_family, abs=0.005)
+        assert num(V[f"ext-{tag}-lo"]) == pytest.approx(a.sim_lo90, abs=0.005)
+    # the search and the fixed-date design give the same shift for output per hour
+    C = pd.read_csv(ANA / "output/cal_break_slope.csv")
+    c = C[(C.series == "bls_lp") & (C.stat == "shift") & (C.dgp == "fill")].iloc[0]
+    a = S[(S.series == "bls_lp") & (S.stat == "S2") & (S.null == "fill")].iloc[0]
+    assert a.est == pytest.approx(c.est, abs=1e-10) and a.se == pytest.approx(c.se, abs=1e-10)
+
+
+def test_v86_no_event_set_date():
+    """The break date is never described as set by an event or as pre-set (author, 2026-12-17)."""
+    for f in (PAPER / "paper.tex", PAPER.parent / "submissions/ssrn/paper_ssrn.tex"):
+        txt = " ".join(f.read_text().split())
+        for bad in ("set by ChatGPT", "pre-set date", "launch quarter", "after a date set in advance"):
+            assert bad not in txt, f"{f.name}: {bad}"

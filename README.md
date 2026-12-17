@@ -1,18 +1,25 @@
 # US Productivity since ChatGPT: Back to the Postwar Pace
 
 Data, code and paper sources for Marek Kolodziej, *US Productivity since ChatGPT: Back to the Postwar Pace*
-(2026, version 8.4).
+(2026, version 8.6).
 
-**Summary.** US labor productivity has grown fast since ChatGPT's release in late 2022: output per hour in the
-nonfarm business sector rose 2.67% a year from 2022Q4 to 2026Q3, 1.37 percentage points a year faster than its
-1.29% pace in 2005–2022. That is close to the fast postwar eras (2.76% a year in 1947–73, 2.87% in 1995–2004),
-so the recent pace is ordinary by postwar standards. With 16 quarters of data, the series can only reveal a shift of
-about 2.1 points a year, so they cannot yet separate an AI contribution of the size forecasters expect (a few
-tenths of a point a year) from none. This is an exploratory analysis.
+**Summary.** Output per hour in the US nonfarm business sector rose 2.75% a year from 2022Q4 to 2026Q3, 1.45 percentage
+points a year faster than its 1.29% pace in 2005–2022. That is close to the fast postwar eras (2.76% a year in 1947–73,
+2.87% in 1995–2004), so the recent pace is ordinary by postwar standards. A search over every quarter from 2008Q3 to
+2025Q4 selects 2022Q4 as the break date for output per hour and 2023Q1 for TFP, but once the choice of date is accounted
+for, neither shift is significant at the 10% level (p = 0.16 and 0.21). Even at a known date, the data can reliably reveal
+only a shift of about 2.1 points a year, so they cannot yet separate an AI contribution of the size forecasters expect (a
+few tenths of a point a year) from none. This is an exploratory analysis.
+
+**Changes in version 8.6 (17 December 2026).** The break-date search is now the primary inference and reaches 2025Q4
+(design note: `docs/notes/v86_extended_break_search_design.md`); versions through 8.5 reported a test at 2022Q4 as the
+primary one. TFP uses Fernald's vintage of 11 December 2026. The paper compares its results with Legate-Yang et al.
+(2026). The journal and plain-language versions in `submissions/ipm/` and `popsci/` still have the text of version 8.5 or
+earlier; they read the shared numbers file, so build them from commit `03a34ad`.
 
 - Paper (SSRN): https://ssrn.com/abstract=7802720 (DOI 10.2139/ssrn.7802720)
 - Working-paper PDF: [`working-paper/us_productivity_since_chatgpt.pdf`](working-paper/us_productivity_since_chatgpt.pdf), a copy for convenience; the canonical version is on SSRN (abstract 7802720).
-- Archive (Zenodo): https://doi.org/10.5281/zenodo.24992793 (version 8.4; all versions: https://doi.org/10.5281/zenodo.24992792)
+- Archive (Zenodo): https://doi.org/10.5281/zenodo.24992792 (all versions; resolves to the latest)
 - Companion paper: *Does AI Use Explain the US Productivity Pickup?* (SSRN 7802820), code at https://github.com/mkolod/ai-use-and-productivity
 
 ## How to cite
@@ -22,7 +29,7 @@ tenths of a point a year) from none. This is an exploratory analysis.
   author = {Kolodziej, Marek},
   title  = {{US} Productivity since {ChatGPT}: Back to the Postwar Pace},
   year   = {2026},
-  note   = {SSRN working paper 7802720. Code and data: https://doi.org/10.5281/zenodo.24992793},
+  note   = {SSRN working paper 7802720. Code and data: https://doi.org/10.5281/zenodo.24992792},
   doi    = {10.2139/ssrn.7802720},
   url    = {https://ssrn.com/abstract=7802720}
 }
@@ -88,6 +95,8 @@ PYTHONPATH=../../src:. ../../.venv/bin/python prod_analysis.py E   # Table 7 onl
 PYTHONPATH=../../src:. ../../.venv/bin/python prod_v6_du4_fix.py
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=../../src:. ../../.venv/bin/python prod_v7_hac_fix.py
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=../../src:. ../../.venv/bin/python prod_v3_checks.py   # ~1 min
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=../../src:. ../../.venv/bin/python prod_v86_search.py sim
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=../../src:. ../../.venv/bin/python prod_v86_search.py data   # ~30 s
 ../../.venv/bin/python make_macros.py
 cd ../..
 Rscript productivity_since_chatgpt/analysis/figures.R productivity_since_chatgpt/analysis   # from repo root
@@ -108,7 +117,7 @@ Raw data are not redistributed; derived estimates are in `productivity_since_cha
 |--|--|--|
 | BLS productivity and costs (Public Data API, `api.bls.gov`, series PRS85006093; release of 8 December 2026) | output per hour, nonfarm business | US government work, public domain; cite BLS |
 | BLS detailed industry productivity (`download.bls.gov/pub/time.series/ip/`) | industry regressions | public domain; cite BLS |
-| San Francisco Fed quarterly TFP (Fernald) | TFP, utilization-adjusted TFP | reproduction allowed with credit, not for private gain (SF Fed site policies) |
+| San Francisco Fed quarterly TFP (Fernald; vintage produced 11 December 2026) | TFP, utilization-adjusted TFP | reproduction allowed with credit, not for private gain (SF Fed site policies) |
 | FRED (St. Louis Fed): employment, labor force, interest rates and other cyclical series | cyclical regressors | underlying public-domain series; FRED asks users to cite the source |
 | Census Business Trends and Outlook Survey, AI use | AI adoption context | public domain; cite the Census Bureau |
 | Anthropic Economic Index | AI use by task, context | as stated by the publisher |
