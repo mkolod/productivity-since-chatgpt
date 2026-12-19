@@ -1,0 +1,335 @@
+% !TeX program = xelatex
+% --------------------------------------------------------------------
+% Paper begin
+% --------------------------------------------------------------------
+% US Productivity since ChatGPT | Working paper
+% All figures below are editable TikZ, with values from the author's v8.6.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[textwidth=470pt,top=66pt,bottom=67pt,headheight=30pt,headsep=19pt]{geometry}
+\newcommand{\edition}{(working paper)}
+
+% --------------------------------------------------------------------
+% Design
+% --------------------------------------------------------------------
+% Shared type, color, and footer settings. Compile with XeLaTeX.
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,fix-cm,booktabs,array,graphicx}
+\usepackage{xcolor,tikz,ragged2e,fancyhdr}
+\usepackage[unicode,colorlinks=true,bookmarksnumbered=false]{hyperref}
+\usepackage{bookmark}
+\defaultfontfeatures{Ligatures=TeX}
+\IfFileExists{fonts/lora/Lora_400Regular.ttf}{
+  \setmainfont{Lora}[Path=fonts/lora/,UprightFont=Lora_400Regular.ttf,
+    BoldFont=Lora_700Bold.ttf,ItalicFont=Lora_400Regular_Italic.ttf,
+    BoldItalicFont=Lora_700Bold_Italic.ttf]
+  \setsansfont{Inter}[RawFeature={-calt},Path=fonts/inter/,UprightFont=Inter_400Regular.ttf,
+    BoldFont=Inter_700Bold.ttf,ItalicFont=Inter_400Regular_Italic.ttf,
+    BoldItalicFont=Inter_700Bold_Italic.ttf]
+}{
+  % A single-file copy uses installed fonts. For exact typography use the ZIP.
+  \IfFontExistsTF{Lora}{\setmainfont{Lora}}{\setmainfont{TeX Gyre Pagella}[Scale=0.98]}
+  \IfFontExistsTF{Inter}{\setsansfont{Inter}}{\setsansfont{TeX Gyre Heros}}
+}
+\definecolor{Ink}{HTML}{202A2C}
+\definecolor{Sub}{HTML}{495B5F}
+\definecolor{Rule}{HTML}{AEBFBE}
+\definecolor{Grid}{HTML}{D3E0DE}
+\definecolor{Wash}{HTML}{F2F7F6}
+\definecolor{Blue}{HTML}{147B79}
+\definecolor{Deep}{HTML}{103F49}
+\definecolor{Clay}{HTML}{AC502A}
+\definecolor{Sky}{HTML}{8EB7B4}
+\definecolor{Cloud}{HTML}{CCE0DF}
+\definecolor{Shade}{HTML}{819694}
+\hypersetup{pdfauthor={Marek Kolodziej},pdfsubject={US nonfarm business output per hour, economic growth and generative AI},
+  pdftitle={US Productivity since ChatGPT: Back to the Postwar Pace \edition},
+  linkcolor=Deep,urlcolor=Deep,citecolor=Deep,pdfdisplaydoctitle=true,pdfstartview=FitH}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\footskip}{34pt}
+\setlength{\headheight}{30pt}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\RaggedRightRightskip}{0pt plus 3.25em}
+\setlength{\RaggedRightParindent}{0pt}
+\renewcommand{\headrulewidth}{0pt}
+\pagestyle{fancy}
+\fancyhf{}
+\newcommand{\footfont}{\sffamily\fontsize{8.5}{11}\selectfont\color{Sub}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{Blue}\rule{30pt}{1.1pt}\color{Grid}\leaders\hrule height 1.1pt\hfill}}
+\newcommand{\footerline}[1]{%
+  \fancyhead[L]{\footfont\bfseries\color{Deep}US productivity since ChatGPT\strut}%
+  \fancyhead[R]{\footfont #1\strut}%
+  \fancyfoot[L]{\footfont Marek Kolodziej\quad\textperiodcentered\quad December 2026}%
+  \fancyfoot[R]{\footfont\bfseries\color{Deep}\ifnum\value{page}<10 0\fi\thepage}}
+\fancypagestyle{opening}{\fancyhf{}\renewcommand{\headrule}{}%
+ \fancyfoot[L]{\footfont US productivity since ChatGPT}%
+ \fancyfoot[R]{\footfont\bfseries\color{Deep}01}}
+\newcommand{\archiveURL}{https://doi.org/10.5281/zenodo.24992792}
+\newcommand{\repoURL}{https://github.com/mkolod/productivity-since-chatgpt}
+\newcommand{\reportURL}{https://www.anthropic.com/research/economic-index-december-2026-report}
+\newcommand{\chartfont}{\sffamily\fontsize{9.2}{11.5}\selectfont}
+\newcommand{\tickfont}{\sffamily\fontsize{8.4}{10.5}\selectfont}
+\newcommand{\labelfont}{\sffamily\bfseries\fontsize{9.4}{11.8}\selectfont}
+\tikzset{gridline/.style={line width=.4pt,draw=Grid},
+  zero/.style={line width=.7pt,draw=Shade},
+  guide/.style={line width=.6pt,draw=Shade,dash pattern=on 2pt off 2pt}}
+\newcommand{\chartbase}[2]{%
+\path[use as bounding box] (0,0) rectangle (#1,#2);
+\fill[Wash] (0,0) rectangle (#1,#2);}
+
+\raggedbottom
+\AtBeginDocument{\color{Ink}\frenchspacing\lefthyphenmin=3\righthyphenmin=3\hyphenpenalty=2200\exhyphenpenalty=300}
+
+\footerline{Working paper}
+\newcommand{\maintext}{\normalfont\fontsize{11.6}{16.15}\selectfont\raggedright\setlength{\parskip}{7pt}\hyphenpenalty=6000}
+\newcommand{\captext}[3]{{\bfseries\color{Deep}Figure #1\enspace #2.}\enspace #3}
+\newcommand{\linknote}[1]{\enspace\mbox{\textit{Appendix #1.}}}
+\newenvironment{sheet}[1]{\clearpage\pdfbookmark[0]{#1}{page-\thepage}\maintext\ignorespaces}{\par}
+\newcommand{\heading}[1]{\par\addvspace{11pt}{\sffamily\color{Deep}\fontsize{13.5}{17}\selectfont\bfseries #1\par}\nobreak}
+\newcommand{\starthead}[1]{{\color{Deep}\fontsize{21.8}{26.4}\selectfont\bfseries #1\par}\vspace{2pt}}
+\newcounter{findingno}
+\newcommand{\finding}[1]{\par\stepcounter{findingno}\hangindent=32pt\hangafter=1\noindent
+  \makebox[32pt][l]{\sffamily\color{Clay}\bfseries\fontsize{11.2}{14}\selectfont 0\thefindingno}\textbf{#1} }
+\newcommand{\displaychart}[2]{\par\addvspace{12pt}\noindent
+  \begin{tikzpicture}[x=1.32pt,y=1pt,every node/.style={font=\chartfont,inner sep=0pt,text=Ink,scale=1.09}]
+  #2
+  \end{tikzpicture}\par\nobreak
+  {\sffamily\raggedright\color{Sub}\fontsize{9.1}{12.4}\selectfont#1\par}\addvspace{13pt}\ignorespaces}
+\begin{document}
+
+
+% --------------------------------------------------------------------
+% Intro
+% --------------------------------------------------------------------
+\begin{sheet}{Key findings}
+\thispagestyle{opening}
+{\sffamily\bfseries\fontsize{9.4}{12}\selectfont\color{Blue}\addfontfeatures{LetterSpace=12}WORKING PAPER\par}
+\vspace{2pt}
+{\color{Deep}\bfseries\fontsize{30.4}{35}\selectfont US productivity since ChatGPT\par}
+{\color{Deep}\itshape\fontsize{22.8}{28}\selectfont Back to the postwar pace\par}
+\vspace{4pt}
+{\sffamily\fontsize{10.1}{13}\selectfont\textbf{Marek Kolodziej}\hfill\color{Sub}17 December 2026\quad\textperiodcentered\quad Version 8.6\par}
+{\color{Grid}\rule{\linewidth}{.8pt}\par}
+\heading{Key findings}
+US productivity growth has roughly doubled since ChatGPT appeared in late 2022. How unusual is that, and how much of the increase can we trace to AI? The analysis is exploratory.
+
+\finding{Productivity has grown this fast before.}Output per hour in the nonfarm business sector rose 2.75\% a year from late 2022 through the third quarter of 2026. That is up from 1.29\% between 2005 and late 2022, excluding seven pandemic quarters. It almost matches the 2.76\% pace of the early postwar years.
+
+\finding{The timing is uncertain.}A search across 63 possible dates picks the quarter ChatGPT came out. Once we account for the choice of date, the data leave open the possibility that the underlying pace never changed.
+
+\finding{Workers report saving about 2\% of their work hours.}Using the survey authors' model, which translates those savings into potential output, generative AI could have added 0.3 to 0.5 percentage points a year, probably on the high side for measured output. The payoff depends on how workers use that time.
+
+\finding{Four years of national data tell us little about a gain of that size.}Even if we knew when it began, a sustained increase of 0.4 percentage points a year would register in our statistical test only 14\% of the time.
+
+\heading{What four years of faster growth mean}
+Suppose an hour of work in the US nonfarm business sector produced \$100 worth of goods and services in the third quarter of 2022. At the pace of growth we had seen since 2005, that hour would have produced about \$105 four years later, after adjusting for inflation. Instead, it produced about \$112.
+
+How much of that gap should we credit to AI? Before we can answer, we need to know what an hour of work would have produced without it. Much depends on whether the slow growth that preceded ChatGPT would have continued.
+\end{sheet}
+
+
+% --------------------------------------------------------------------
+% History
+% --------------------------------------------------------------------
+\begin{sheet}{Growth in historical perspective}
+\starthead{How unusual is 2.75\% growth?}
+Output per hour grew 1.45 percentage points faster each year than it did from 2005 to late 2022. If we exclude periods that overlap the pandemic, the last four-year stretch this strong ended in 2005.
+
+Could a slump just before ChatGPT's release explain the contrast? Output per hour fell at a 2.66\% annual rate in the first three quarters of 2022. But even if we end the comparison period in 2019, growth still rises from 1.54\% a year to 2.75\%.
+
+\displaychart{\captext{1}{US labor productivity over five periods}{Bureau of Labor Statistics data on nonfarm business output per hour. The last two periods meet at the start of 2022Q4. We exclude 2020Q2 through 2021Q4 and compute changes before rounding.\linknote{A--C}}}{
+\chartbase{356}{218}
+\node[anchor=west,font=\labelfont] at (14,200) {Annual growth in output per hour};
+\foreach \i in {0,1,2,3}{
+ \draw[gridline] (91+70*\i,26)--(91+70*\i,167);
+ \node[anchor=north,font=\tickfont,text=Sub] at (91+70*\i,21) {\i\%};}
+\foreach \era/\value/\j/\ink in {1947--73/2.76/0/Sky,1973--95/1.48/1/Sky,1995--2004/2.87/2/Sky,2005--22/1.29/3/Sky,2022--26/2.75/4/Blue}{
+ \node[anchor=east] at (82,153-28*\j){\era};
+ \fill[\ink] (91,146-28*\j) rectangle (91+70*\value,160-28*\j);
+ \node[anchor=west,font=\labelfont] at (97+70*\value,153-28*\j){\value\%};}
+\draw[draw=Clay,dash pattern=on 2pt off 1.6pt,line width=.9pt] (251.3,26)--(251.3,169);
+\node[anchor=south,font=\tickfont,text=Clay] at (251.3,173){1947--2004 average of 2.29\%};
+\draw[zero] (91,26)--(91,167);
+}
+\heading{Growth before the slowdown}
+From 1947 through 2004, productivity grew 2.29\% a year, just 0.46 percentage points below the recent pace. That average combines two fast periods with a long slowdown between them. The recent pace is close to both the 2.76\% of the early postwar years and the 2.87\% of the technology boom that began in the mid-1990s.
+
+Among 216 overlapping four-year periods ending before 2005, the recent pace would rank at the 68th percentile. About one in three of those periods saw faster growth. The comparison gives us a sense of scale, though the data are still too noisy to establish that today's pace matches either of the faster eras.
+
+A return to a familiar pace still calls for an explanation. When did growth change, and how closely did that change track the adoption of AI?
+\end{sheet}
+
+
+% --------------------------------------------------------------------
+% Timing
+% --------------------------------------------------------------------
+\begin{sheet}{The timing of the pickup}
+\starthead{When did growth pick up?}
+We searched for a change in average growth in every quarter from mid-2008 through the end of 2025. The search used no outside information and picked ChatGPT's release quarter, the last three months of 2022, which we had tested before designing it.
+
+Few firms could have put the tool to work fast enough to lift national productivity that quarter. Even in September 2023, just 3.7\% of US businesses told the Census Bureau that they used AI to produce goods or services.
+
+\heading{The cost of looking at many dates}
+If we divide a noisy series in enough places, some division will make the two periods look unusually different. How often would we see evidence at least this strong if the pace of growth had stayed the same?
+
+\displaychart{\captext{2}{Dating the change}{The 90\% intervals come from 20,000 simulations. Allowing for the choice among 63 dates widens the interval to include zero.\linknote{B and D}}}{
+\chartbase{356}{177}
+\node[anchor=west,font=\labelfont] at (14,159){Increase in annual growth, percentage points};
+\foreach \i in {0,1,2,3}{
+ \draw[gridline] (110+64*\i,27)--(110+64*\i,126);
+ \node[anchor=north,font=\tickfont,text=Sub] at (110+64*\i,21){\i};}
+\draw[zero] (110,27)--(110,126);
+\foreach \desc/\lo/\hi/\at/\ink in {Date fixed/0.57/2.33/104/Blue,After search/-0.17/3.08/54/Clay}{
+ \node[anchor=west] at (14,\at) {\desc};
+ \draw[draw=\ink,line width=1.55pt] (110+64*\lo,\at)--(110+64*\hi,\at);
+ \foreach \x in {\lo,\hi}{
+  \draw[draw=\ink,line width=1.35pt] (110+64*\x,\at-4)--(110+64*\x,\at+4);
+  \node[anchor=south,font=\tickfont,text=Sub] at (110+64*\x,\at+8){\ifdim\x pt<0pt −0.17\else\x\fi};}
+ \fill[\ink] (202.8,\at) circle (3.9pt);
+ \node[anchor=south,font=\labelfont,text=\ink] at (202.8,\at+8){+1.45};}
+}
+If we test that quarter alone, the answer is a little over 1 time in 100. When we repeat the full search on simulated data with no change in growth, it rises to 11--16 times in 100 across models. That exceeds our cutoff of 10 in 100, so the evidence falls short of statistical significance.
+
+The test also misses real changes. When we build an increase of 1.5 percentage points into the simulated data in late 2022, the search detects a shift just 37\% of the time. In a separate simulation with a shift of the size we observed, the search comes within two quarters of the right date only 25\% of the time.
+
+The date is a useful divider, but its coincidence with a product launch tells us little about the cause.
+\end{sheet}
+
+
+% --------------------------------------------------------------------
+% Components
+% --------------------------------------------------------------------
+\begin{sheet}{What changed in the growth accounts?}
+\starthead{Where did the extra output come from?}
+Workers can produce more per hour when they have more equipment or better software. Productivity can also rise when a larger share of hours goes to more experienced workers, or when firms find ways to get more out of the people and equipment they already have.
+
+We use economist John Fernald's accounts to separate these contributions. In his data, annual growth in output per hour rose by 1.50 points between 2005--22 and the latest four years, close to the 1.45 points we find in the official series.
+
+\displaychart{\captext{3}{Contributions to faster growth}{Fernald averages output measured by production and income. Components add to his estimate. The changes in capacity use and adjusted TFP add up to the change in total factor productivity. Both estimates are imprecise.\linknote{E and F}}}{
+\chartbase{356}{206}
+\node[font=\labelfont,anchor=west] at (14,188){Change in annual growth, percentage points};
+\foreach \n/\lab in {0/0,0.5/0.5,1/1.0,1.5/1.5}{
+ \draw[gridline] (33,51+65*\n)--(342,51+65*\n);
+ \node[anchor=east,font=\tickfont,text=Sub] at (26,51+65*\n) {\lab};}
+\draw[zero] (33,51)--(342,51);
+\foreach \x/\st/\fiin/\hue/\t/\top in {62/0/.38/Blue/+0.38/.38,124/.38/.28/Clay/−0.10/.38,186/.28/.64/Blue/+0.36/.64,248/.64/1.50/Blue/+0.86/1.5,310/0/1.50/Deep/+1.50/1.5}{
+ \fill[\hue] (\x-19,51+65*\st) rectangle (\x+19,51+65*\fiin);
+ \node[font=\labelfont,text=\hue,anchor=south] at (\x,56+65*\top) {\t};}
+\foreach \x/\n in {62/.38,124/.28,186/.64,248/1.50}{
+ \draw[guide] (\x+19,51+65*\n)--(\x+43,51+65*\n);}
+\foreach \x/\s in {62/{Capital per\\hour},124/{Labor\\composition},186/{Capacity\\use},248/{Adjusted\\TFP},310/{Output\\per hour}}{
+ \node[anchor=north,align=center,font=\tickfont] at (\x,42){\s};}
+}
+\heading{Why the largest piece is hard to interpret}
+More capital per hour added 0.38 points. About half came from slower growth in hours worked. Among investments, software and research and development made the largest positive contributions. Changes in the mix of workers offset 0.10 points of the increase.
+
+That leaves 1.22 points of what economists call total factor productivity, or TFP. Some of it could come from using existing resources more intensively. Think of a factory running its machines for more of each shift. Fernald's estimates put that contribution at 0.36 points.
+
+The remaining 0.86 points, an estimate too noisy to rule out zero, could include better ways of organizing work, new technologies and errors in measuring prices. Gains from AI could appear here as well as in software investment. The accounts give us no way to isolate those gains.
+\end{sheet}
+
+
+% --------------------------------------------------------------------
+% Workers
+% --------------------------------------------------------------------
+\begin{sheet}{Time saved at work}
+\starthead{What workers say AI saves them}
+In August 2026, employed Americans aged 18--64 reported saving 2.08\% of their work hours with generative AI. That amounts to 50 minutes in a 40-hour week, including nonusers in the average. The survey covers government workers as well as those in the private sector.
+
+In November 2024, workers told the Real-Time Population Survey they saved about 1.4\% of their hours. Taking account of wages, hours and labor's share of income, the survey researchers estimated that this could raise output per hour by 1.1\%.
+
+If the mix of wages and hours among workers saving time stayed similar, the same calculation implies a 1.6\% gain in the level of productivity by August 2026. How much would that add to annual growth?
+
+\displaychart{\captext{4}{Two ways to count the gain}{The first row assumes no savings when ChatGPT launched. The second counts only the increase since November 2024. The range reflects the choice of dates and leaves out uncertainty in the conversion.\linknote{G}}}{
+\chartbase{356}{165}
+\node[font=\labelfont,anchor=west] at (14,146){Estimated contribution, percentage points per year};
+\fill[Clay] (17,124) circle (3pt);
+\node[anchor=west,font=\tickfont] at (25,124) {Through May 2026};
+\fill[Blue] (159,121) rectangle (165,127);
+\node[anchor=west,font=\tickfont] at (171,124) {Through August 2026};
+\foreach \i/\t in {0/0,1/0.1,2/0.2,3/0.3,4/0.4,5/0.5}{
+ \draw[gridline] (106+43*\i,30)--(106+43*\i,99);
+ \node[anchor=north,font=\tickfont,text=Sub] at (106+43*\i,21) {\t};}
+\foreach \lab/\leftpt/\rightpt/\y in {Since launch/0.44/0.49/82,Since Nov. 2024/0.30/0.40/44}{
+ \node[anchor=west] at (14,\y){\lab};
+ \draw[line width=1.6pt,draw=Rule] (106+430*\leftpt,\y)--(106+430*\rightpt,\y);
+ \fill[Blue] (103+430*\leftpt,\y-3) rectangle (109+430*\leftpt,\y+3);
+ \fill[Clay] (106+430*\rightpt,\y) circle (3.5pt);
+ \node[anchor=east,font=\labelfont,text=Deep,fill=Wash,inner sep=1pt] at (100+430*\leftpt,\y) {\leftpt};
+ \node[anchor=west,font=\labelfont,text=Clay,fill=Wash,inner sep=1pt] at (112+430*\rightpt,\y) {\rightpt};}
+}
+Starting from zero at launch gives 0.44 percentage points a year through August. The survey first measured savings two years after launch. Counting only the increase since that first observation gives 0.30 points a year.
+
+\heading{What happens to those 50 minutes?}
+An accountant who uses the time to finish another client's tax return adds to measured output. One who spends it double-checking a tricky return may improve the quality of the work in ways the statistics miss. A third might simply slow down, filing as many returns in the same hours as before.
+
+The survey suggests a potential gain of 0.3 to 0.5 points a year. We can't see how much extra output those minutes actually bought.
+\end{sheet}
+
+
+% --------------------------------------------------------------------
+% Detection
+% --------------------------------------------------------------------
+\begin{sheet}{What four years of data can reveal}
+\starthead{Would a gain that size show up?}
+Imagine that generative AI has raised annual productivity growth by 0.4 percentage points, near the middle of the range suggested by workers' answers. Assume we even know the quarter the increase began. How often would four years of national data let us detect it?
+
+We simulated the quarterly ups and downs of US productivity thousands of times, adding an increase of exactly that size to each series. Our test picked it up 14\% of the time. Even with no increase at all, it would flag a change 10\% of the time.
+
+\displaychart{\captext{5}{How often the test detects a change}{The test takes 2022Q4 as given. The first bar shows the false positive rate, the next three span the survey range, and the last shows the increase needed for 80\% detection.\linknote{D}}}{
+\chartbase{356}{194}
+\node[anchor=west,font=\labelfont] at (14,175){True increase};
+\node[anchor=west,font=\labelfont] at (120,175){Share of tests finding a change};
+\node[anchor=west,font=\tickfont,text=Sub] at (14,160){Points per year};
+\foreach \x in {0,20,40,60,80}{
+ \draw[gridline] (120+2.26*\x,23)--(120+2.26*\x,148);
+ \node[font=\tickfont,text=Sub] at (120+2.26*\x,160) {\x\%};}
+\foreach \lab/\r/\j/\ink in {No increase/10/0/Shade,0.3/12/1/Blue,0.4/14/2/Blue,0.5/16/3/Blue,About 2.1/80/4/Clay}{
+ \node[anchor=west] at (14,137-26*\j) {\lab};
+ \fill[\ink] (120,131-26*\j) rectangle (120+2.26*\r,143-26*\j);
+ \node[anchor=west,font=\labelfont,fill=Wash,inner sep=1pt] at (124+2.26*\r,137-26*\j){\r\%};}
+\draw[zero] (120,23)--(120,148);
+}
+We would need an increase of about 2.1 points a year to detect it reliably. That is larger than the entire pickup since 2022. And a test that did detect a change would still leave us to work out how much to credit to AI.
+
+\heading{Is growth itself speeding up?}
+A technology can lift growth for years without making it accelerate. Suppose the same number of workers start using a tool each year and each gets a one-time boost. Productivity could then grow at a steady, faster pace as more people adopt it.
+
+We see little sign of acceleration so far. Output per hour grew 3.1\% over the year to September 2024 and 2.4\% over the year to September 2026. That decline is well within the historical range. We would need the annual growth rate to rise by about 1.7 percentage points each year to detect that acceleration reliably.
+\end{sheet}
+
+
+% --------------------------------------------------------------------
+% Industry
+% --------------------------------------------------------------------
+\begin{sheet}{What industry comparisons can add}
+\starthead{Where to look for evidence of AI}
+If AI helped drive the pickup, industries where it can perform many tasks might have pulled ahead of those where it can perform few. We compared growth in 2022--25 with growth in 2014--19 across 151 industries.
+
+The two simplest comparisons give positive estimates, but both intervals include zero. Accounting for earlier growth strengthens the link, though errors in measuring earlier growth could explain that. More exposed industries were already on different paths before 2019.
+
+\displaychart{\captext{6}{AI exposure and the change in industry growth}{Dots show the difference associated with one standard deviation more exposure. Bars give 90\% intervals. The final two rows weight industries by 2019 hours. The last also accounts for earlier growth and the pandemic shock to hours.\linknote{H}}}{
+\chartbase{356}{162}
+\node[anchor=west,font=\labelfont] at (14,144) {Estimated difference, percentage points per year};
+\foreach \x/\lab in {-1/−1,0/0,1/1,2/2}{
+ \draw[gridline] (189+55*\x,26)--(189+55*\x,125);
+ \node[anchor=north,font=\tickfont,text=Sub] at (189+55*\x,20){\lab};}
+\draw[zero] (189,26)--(189,125);
+\foreach \s/\l/\m/\r/\y in {Equal weights/-0.58/0.09/0.76/106,Hours weighted/-0.49/0.62/1.73/73,With both controls/0.44/1.16/1.87/40}{
+ \node[anchor=west] at (14,\y) {\s};
+ \draw[draw=Blue,line width=1.2pt] (189+55*\l,\y)--(189+55*\r,\y);
+ \foreach \x in {\l,\r}{\draw[draw=Blue,line width=1.2pt] (189+55*\x,\y-3.5)--(189+55*\x,\y+3.5);}
+ \fill[Blue] (189+55*\m,\y) circle (3.3pt);
+ \node[anchor=east,font=\labelfont,text=Deep] at (342,\y) {+\m};}
+}
+The sample misses the national pickup: 80 industries are in manufacturing, and finance and professional services are absent. Weighted by hours worked, output per hour fell 0.4\% a year across these industries from 2022 through 2025.
+
+In \href{\reportURL}{\emph{Undercurrents}}, Legate-Yang and coauthors at Anthropic find that the more exposed of 63 industries pulled ahead from 2025, a start date partly chosen from the data, which they correct for. Industry gaps can widen later than national growth picks up. Both studies use the same productivity data and worker survey.
+
+\heading{What would change the picture?}
+In our opening example, the value of an hour's work rose from \$100 to \$112. How much of that would have happened without AI? Comparing output and hours at similar businesses that adopted AI at different times could help answer that.
+\par\vspace{2pt}
+{\sffamily\fontsize{9.1}{12.3}\selectfont\color{Sub}\textbf{Research materials}\quad The technical appendix gives methods, sources and the history of this exploratory analysis; the \href{\archiveURL}{replication archive} and \href{\repoURL}{code} are online. Results could change with annual data revisions. AI disclosure: the author used an AI assistant (Claude, Anthropic) for coding and drafting and reviewed all content, for which the author is responsible.\par}
+\end{sheet}
+
+\end{document}
